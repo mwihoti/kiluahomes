@@ -37,5 +37,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 3,
+    "title": "Large villa illustration",
+    "category": "Concept",
+    "width": 422,
+    "height": 199,
+    "sha256": "3e0fa0771e5292a28b1de40ca177dfb31911e2862b54c13364500d72e71af266",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
