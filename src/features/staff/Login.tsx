@@ -21,10 +21,10 @@ export function Login({
         }
       }}
     >
-      <h2>Staff sign in</h2>
+      <h2>Marketing CRM</h2>
       {demo && (
         <div className="notice">
-          Use a test role and the local sandbox password.
+          Sign in with a sandbox account. Use fictional buyer details only.
         </div>
       )}
       <label>

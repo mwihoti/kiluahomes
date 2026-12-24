@@ -1,217 +1,507 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useEffect, useState, useRef } from "react";
+import {
+  LayoutDashboard,
+  UsersRound,
+  Megaphone,
+  ContactRound,
+  ClipboardClock,
+  CalendarDays,
+  LandPlot,
+  ChartNoAxesCombined,
+  LogOut,
+  ArrowUpRight,
+  ChevronDown,
+  Search as SearchIcon,
+  Plus,
+  RefreshCw,
+  Menu,
+  X,
+  ArrowLeft,
+  MapPin,
+} from "lucide-react";
 import { request } from "@/lib/client";
 import { Brand } from "../explorer/Nav";
+import Dialog from "../explorer/Dialog";
 import { Login } from "./Login";
 import { LeadDetail } from "./LeadDetail";
 import Inventory, { type Register } from "./Inventory";
 import Report, { type Summary } from "./Report";
-import { time, type Queue, type Lead, type Save } from "./types";
+import type { Lead, Save } from "./types";
+import {
+  initial,
+  type Page,
+  type Campaign,
+  type Dashboard,
+  type Section,
+  type Search,
+  type Go,
+} from "../marketing/types";
+import { Avatar } from "../marketing/common";
+import Overview from "../marketing/Overview";
+import { Directory, NewLead } from "../marketing/Directory";
+import Campaigns, {
+  CampaignDetails,
+  CampaignForm,
+} from "../marketing/Campaigns";
+const navigation = [
+  ["Overview", LayoutDashboard, false],
+  ["Leads", UsersRound, false],
+  ["Campaigns", Megaphone, true],
+  ["Audience", ContactRound, true],
+  ["Follow-ups", ClipboardClock, false],
+  ["Visits", CalendarDays, false],
+  ["Inventory", LandPlot, true],
+  ["Reports", ChartNoAxesCombined, true],
+] as const;
+type Modal = "lead" | "campaign" | "detail" | "edit";
 export default function Inbox({ demo }: { demo: boolean }) {
-  const [team, load] = useState<Queue>(),
-    [auth, sign] = useState(true),
+  const [data, load] = useState<Dashboard>();
+  const [login, sign] = useState(false),
     [error, warn] = useState(""),
-    [message, say] = useState("");
-  const [filter, choose] = useState("All"),
-    [page, go] = useState(0),
-    [target, select] = useState(""),
+    [message, notify] = useState("");
+  const [section, select] = useState<Section>("Overview"),
+    [menu, toggle] = useState(false);
+  const [browse, change] = useState<Search>(initial),
+    [page, show] = useState<Page>();
+  const [id, choose] = useState(""),
+    [lead, showLead] = useState<Lead>();
+  const [register, inventory] = useState<Register>(),
+    [summary, report] = useState<Summary>();
+  const [modal, dialog] = useState<Modal>(),
+    [campaignId, focus] = useState("");
+  const [range, period] = useState(30),
     [refresh, inc] = useState(0),
     [busy, lock] = useState(false);
-  const [lead, show] = useState<Lead>(),
-    [register, view] = useState<Register>(),
-    [summary, report] = useState<Summary>();
-  const reload = () => inc((n) => n + 1);
+  const input = useRef<HTMLInputElement>(null);
+  const campaign = data?.campaigns.find((c) => c.id === campaignId);
+  const reload = () => {
+    inc((n) => n + 1);
+    warn("");
+  };
+  const directory = ["Leads", "Follow-ups", "Audience", "Visits"].includes(
+    section,
+  );
+  function fail(e: unknown) {
+    const msg = (e as Error).message;
+    if (msg.startsWith("Sign in")) {
+      sign(true);
+      load(undefined);
+      choose("");
+      showLead(undefined);
+      dialog(undefined);
+      select("Overview");
+      show(undefined);
+      change(initial);
+      inventory(undefined);
+      report(undefined);
+      notify("");
+    } else warn(msg);
+  }
   useEffect(() => {
     let stale = false;
-    warn("");
-    async function read() {
-      const data = await request<Queue>(
-        "staff/leads?filter=" + filter + "&page=" + page,
-      );
-      if (stale) return;
-      load(data);
-      sign(true);
-      if (!target) return;
-      const result = await request<Lead | Register | Summary>(
-        "staff/" + target,
-      );
-      if (stale) return;
-      if ("plots" in result) view(result);
-      else if ("campaigns" in result) report(result);
-      else show(result);
-    }
-    read().catch((e) => {
-      if (stale) return;
-      if (e.message.startsWith("Sign in")) {
-        sign(false);
-        load(undefined);
-        select("");
-      } else warn(e.message);
-    });
+    request<Dashboard>("staff/marketing?days=" + range)
+      .then((r) => {
+        if (!stale) {
+          load(r);
+          sign(false);
+        }
+      })
+      .catch((e) => {
+        if (!stale) fail(e);
+      });
     return () => {
       stale = true;
     };
-  }, [target, refresh, filter, page]);
-  const save: Save = async (path, data, method = "POST") => {
+  }, [range, refresh]);
+  useEffect(() => {
+    if (!data) return;
+    let stale = false;
+    async function read() {
+      if (id) {
+        const r = await request<Lead>("staff/leads/" + id);
+        if (!stale) showLead(r);
+      } else if (section === "Inventory") {
+        const r = await request<Register>("staff/plots");
+        if (!stale) inventory(r);
+      } else if (section === "Reports") {
+        const r = await request<Summary>("staff/reports");
+        if (!stale) report(r);
+      } else if (directory) {
+        const r = await request<Page>("staff/search", browse);
+        if (!stale) show(r);
+      }
+    }
+    const delay = setTimeout(
+      () =>
+        read().catch((e) => {
+          if (!stale) fail(e);
+        }),
+      browse.query && !id ? 200 : 0,
+    );
+    return () => {
+      stale = true;
+      clearTimeout(delay);
+    };
+  }, [data, id, section, directory, browse]);
+  useEffect(() => {
+    if (!message) return;
+    const t = setTimeout(() => notify(""), 3800);
+    return () => clearTimeout(t);
+  }, [message]);
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (
+        e.key === "/" &&
+        !modal &&
+        !["INPUT", "SELECT", "TEXTAREA"].includes(
+          document.activeElement?.tagName || "",
+        )
+      ) {
+        e.preventDefault();
+        input.current?.focus();
+      }
+      if (e.key === "Escape") toggle(false);
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [modal]);
+  function close() {
+    dialog(undefined);
+    warn("");
+  }
+  function view(next: string) {
+    choose(next);
+    showLead(undefined);
+    warn("");
+    window.scrollTo(0, 0);
+  }
+  const go: Go = (s, extra) => {
+    toggle(false);
+    close();
+    select(s);
+    view("");
+    show(undefined);
+    notify("");
+    change({
+      ...initial,
+      filter:
+        s === "Follow-ups" || s === "Audience" || s === "Visits" ? s : "All",
+      ...extra,
+    });
+  };
+  function openCampaign(c: Campaign) {
+    focus(c.id);
+    dialog("detail");
+  }
+  async function mutate(run: () => Promise<void>) {
     if (busy) return;
     lock(true);
     warn("");
-    say("");
+    notify("");
     try {
-      await request("staff/" + path, data, method);
+      await run();
       reload();
-      say("Saved");
     } catch (e) {
-      warn((e as Error).message);
+      fail(e);
     } finally {
       lock(false);
     }
-  };
-  function route(t: string) {
-    select(t);
-    show(undefined);
-    say("");
-    warn("");
-    view(undefined);
-    report(undefined);
   }
+  const save: Save = (path, b, method = "POST") =>
+    mutate(async () => {
+      await request("staff/" + path, b, method);
+      notify("Saved");
+    });
+  function submit(b: object) {
+    mutate(async () => {
+      if (modal === "lead") {
+        const r = await request<{ ref: string }>("staff/manual", b);
+        go("Leads", { query: r.ref });
+        notify("Lead saved · " + r.ref);
+      } else {
+        const edit = modal === "edit";
+        const r = await request<{ id: string }>(
+          "staff/campaigns" + (edit ? "/" + campaignId : ""),
+          b,
+          edit ? "PATCH" : "POST",
+        );
+        focus(r.id);
+        dialog("detail");
+        notify(edit ? "Campaign saved" : "Campaign created");
+      }
+    });
+  }
+  if (!data)
+    return (
+      <div className="m-auth">
+        <div>
+          <Brand />
+          {login ? (
+            <Login demo={demo} refresh={reload} />
+          ) : error ? (
+            <div role="alert">
+              {error}
+              <button onClick={reload}> Retry</button>
+            </div>
+          ) : (
+            <p>Opening staff workspace…</p>
+          )}
+          <a href="/">← Return to villa explorer</a>
+        </div>
+        <div className="m-auth-photo">
+          <span>Kuruwitu, Vipingo</span>
+        </div>
+      </div>
+    );
+  const manager = data.me.manager;
+  const heading = id
+    ? "Lead details"
+    : section === "Overview"
+      ? "Marketing overview"
+      : section;
   return (
-    <main className="staff wrap">
-      <div className="summary">
-        <Brand />
-        {team && (
+    <div className="crm">
+      {menu && (
+        <button
+          className="m-shade"
+          aria-label="Close navigation"
+          onClick={() => toggle(false)}
+        />
+      )}
+      <aside className={"m-side " + (menu ? "shown" : "")}>
+        <div className="m-row">
+          <Brand />
           <button
-            className="link"
+            className="m-toggle"
+            aria-label="Close menu"
+            onClick={() => toggle(false)}
+          >
+            <X />
+          </button>
+        </div>
+        <div className="m-site">
+          <MapPin size={15} />
+          {data.me.development === "vipingo"
+            ? "Kuruwitu, Vipingo"
+            : data.me.development}
+        </div>
+        <div className="m-links" role="navigation" aria-label="CRM">
+          {navigation.map(([s, Icon, restricted]) =>
+            restricted && !manager ? null : (
+              <div key={s}>
+                {(s === "Overview" || s === "Follow-ups") && (
+                  <small>{s === "Overview" ? "Marketing" : "Operations"}</small>
+                )}
+                <button
+                  aria-current={section === s ? "page" : undefined}
+                  onClick={() => go(s)}
+                >
+                  <Icon size={19} />
+                  {s}
+                  {s === "Follow-ups" && data.overdue > 0 && (
+                    <span aria-label={data.overdue + " overdue"}>
+                      {data.overdue}
+                    </span>
+                  )}
+                </button>
+              </div>
+            ),
+          )}
+        </div>
+        <div className="m-sidefoot">
+          <a href="/" target="_blank" rel="noreferrer">
+            Villa explorer <ArrowUpRight size={17} />
+          </a>
+          <button
             onClick={async () => {
-              await request("staff/session", {}, "DELETE");
-              location.replace("/staff");
+              try {
+                await request("staff/session", {}, "DELETE");
+                location.replace("/staff");
+              } catch (e) {
+                fail(e);
+              }
             }}
           >
-            Sign out
+            <LogOut size={17} /> Sign out
           </button>
-        )}
-      </div>
-      {!auth && <Login demo={demo} refresh={reload} />}
-      {team && (
-        <>
-          <div className="summary">
-            <h2>
-              {target === "plots"
-                ? "Inventory"
-                : target === "reports"
-                  ? "Reports"
-                  : target
-                    ? "Enquiry"
-                    : "Inbox"}
-            </h2>
-            <small>{team.me.name} · Nairobi</small>
-          </div>
-          <div className="row tools">
-            <button
-              className="link"
-              onClick={() => {
-                route("");
-                reload();
+        </div>
+      </aside>
+      <div className="m-shell">
+        <div className="m-top">
+          <button
+            className="m-toggle"
+            aria-label="Open menu"
+            aria-expanded={menu}
+            onClick={() => toggle(true)}
+          >
+            <Menu />
+          </button>
+          <div className="m-find">
+            <SearchIcon size={18} />
+            <input
+              aria-label="Search leads"
+              type="search"
+              autoComplete="off"
+              ref={input}
+              maxLength={100}
+              placeholder="Search leads or plots"
+              value={browse.query}
+              onChange={(e) => {
+                if (!directory || id) go("Leads", { query: e.target.value });
+                else change({ ...browse, query: e.target.value, page: 0 });
               }}
-            >
-              Inbox
+            />
+            <kbd>/</kbd>
+          </div>
+          <div className="m-account">
+            {demo && <span className="m-sandbox">Sandbox</span>}
+            <button title="Refresh" aria-label="Refresh" onClick={reload}>
+              <RefreshCw size={17} />
             </button>
-            {team.me.manager && (
-              <>
-                <button className="link" onClick={() => route("plots")}>
-                  Inventory
-                </button>
-                <button className="link" onClick={() => route("reports")}>
-                  Reports
-                </button>
-              </>
-            )}
-            <button className="link" onClick={reload}>
-              Refresh
+            <Avatar name={data.me.name} />
+            <span>
+              <b>{data.me.name}</b>
+              <small>{data.me.role}</small>
+            </span>
+          </div>
+        </div>
+        <main className="m-main">
+          {id && (
+            <button className="m-more" onClick={() => view("")}>
+              <ArrowLeft size={17} />
+              Back to {section.toLowerCase()}
             </button>
-          </div>
-        </>
-      )}
-      {error && <div role="alert">{error}</div>}
-      {message && <div role="status">{message}</div>}
-      {team && !target && (
-        <>
-          <div className="tabs">
-            {[
-              "All",
-              "Review",
-              "Overdue",
-              "Visits",
-              "Duplicates",
-              "Unattributed",
-            ].map((f) => (
-              <button
-                key={f}
-                aria-pressed={filter === f}
-                onClick={() => {
-                  choose(f);
-                  go(0);
-                }}
-              >
-                {f}
-              </button>
-            ))}
-          </div>
-          <div className="queue">
-            {!team.rows.length && <p>No enquiries in this queue.</p>}
-            {team.rows.map((l) => (
-              <button
-                key={l.id}
-                className="board"
-                onClick={() => route("leads/" + l.id)}
-              >
-                <strong>
-                  {l.name} · {l.code}
-                </strong>
-                <span>
-                  {l.ref} {l.test ? "· Test" : ""}
-                </span>
-                <span>
-                  {l.decision || "Unreviewed"} · {l.stage}
-                  {l.duplicate ? " · Possible duplicate" : ""}
-                </span>
-                <small>
-                  {l.status || l.kind} ·{" "}
-                  {l.starts
-                    ? time(l.starts)
-                    : l.preferred || l.task + " by " + time(l.due)}
-                </small>
-              </button>
-            ))}
-          </div>
-          <div className="row">
-            <button
-              className="link"
-              disabled={!page}
-              onClick={() => go(page - 1)}
-            >
-              Previous
-            </button>{" "}
-            {page + 1}{" "}
-            <button
-              className="link"
-              disabled={team.rows.length < 25}
-              onClick={() => go(page + 1)}
-            >
-              Next
-            </button>
-          </div>
-        </>
-      )}
-      {team && target && (
-        <fieldset disabled={busy}>
-          {lead && <LeadDetail team={team} lead={lead} save={save} />}
-          {register && (
-            <Inventory register={register} save={save} demo={demo} />
           )}
-          {summary && <Report summary={summary} />}
-        </fieldset>
+          <div className="m-row m-head">
+            <h1>{heading}</h1>
+            <div className="row">
+              {!id && section === "Overview" && (
+                <div className="m-select">
+                  <CalendarDays size={17} />
+                  <select
+                    aria-label="Reporting period"
+                    value={range}
+                    onChange={(e) => period(+e.target.value)}
+                  >
+                    {[7, 30, 90].map((d) => (
+                      <option value={d} key={d}>
+                        Last {d} days
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={15} />
+                </div>
+              )}
+              {!id && manager && section === "Campaigns" && (
+                <button
+                  className="m-primary"
+                  onClick={() => dialog("campaign")}
+                >
+                  <Plus size={17} />
+                  New campaign
+                </button>
+              )}
+              {!id &&
+                manager &&
+                data.me.development === "vipingo" &&
+                ["Overview", "Leads", "Visits"].includes(section) && (
+                  <button className="m-primary" onClick={() => dialog("lead")}>
+                    <Plus size={17} />
+                    Add lead
+                  </button>
+                )}
+            </div>
+          </div>
+          {message && !modal && (
+            <div className="m-toast" role="status">
+              {message}
+            </div>
+          )}
+          {error && !modal && <div role="alert">{error}</div>}
+          {id ? (
+            <fieldset disabled={busy} className="staff">
+              {lead ? (
+                <LeadDetail
+                  team={data}
+                  lead={lead}
+                  save={save}
+                  campaigns={data.campaigns}
+                />
+              ) : (
+                !error && "Loading lead…"
+              )}
+            </fieldset>
+          ) : section === "Overview" ? (
+            <Overview data={data} go={go} view={view} />
+          ) : section === "Campaigns" ? (
+            <Campaigns data={data} open={openCampaign} />
+          ) : directory ? (
+            <Directory
+              save={save}
+              section={section}
+              data={data}
+              page={page}
+              browse={browse}
+              change={change}
+              view={view}
+            />
+          ) : (
+            <fieldset className="staff" disabled={busy}>
+              {section === "Inventory" && register && (
+                <Inventory demo={demo} register={register} save={save} />
+              )}
+              {section === "Reports" && summary && <Report summary={summary} />}
+            </fieldset>
+          )}
+          <small className="m-foot">
+            {demo ? "Synthetic data · " : ""}Times shown in Nairobi ·{" "}
+            {section === "Overview"
+              ? "Site visits include confirmed and attended bookings. Recent leads and follow-ups cover all dates."
+              : "Kilua Homes CRM"}
+          </small>
+        </main>
+      </div>
+      {modal && (
+        <Dialog
+          wide={false}
+          title={
+            modal === "lead"
+              ? "Add lead"
+              : modal === "campaign"
+                ? "New campaign"
+                : modal === "edit"
+                  ? "Edit campaign"
+                  : campaign?.name || "Campaign"
+          }
+          close={() => {
+            if (!busy) close();
+          }}
+        >
+          <fieldset disabled={busy}>
+            {error && <div role="alert">{error}</div>}
+            {modal === "lead" ? (
+              <NewLead demo={demo} data={data} submit={submit} />
+            ) : modal === "detail" ? (
+              campaign ? (
+                <CampaignDetails
+                  c={campaign}
+                  go={go}
+                  edit={() => dialog("edit")}
+                />
+              ) : (
+                <p className="m-empty">Loading campaign…</p>
+              )
+            ) : (
+              <CampaignForm
+                campaign={modal === "edit" ? campaign : undefined}
+                data={data}
+                submit={submit}
+              />
+            )}
+          </fieldset>
+        </Dialog>
       )}
-    </main>
+    </div>
   );
 }

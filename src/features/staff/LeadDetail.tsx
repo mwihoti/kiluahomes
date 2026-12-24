@@ -7,15 +7,19 @@ import {
   type Queue,
   type Save,
 } from "./types";
+import Outreach from "../marketing/Outreach";
+import type { Campaign } from "../marketing/types";
 import { Appointment } from "./Appointment";
 import { Decision } from "./Decision";
 export function LeadDetail({
   lead,
   team,
+  campaigns,
   save,
 }: {
   lead: Lead;
-  team: Queue;
+  team: Pick<Queue, "me" | "members">;
+  campaigns: Campaign[];
   save: Save;
 }) {
   const manager = team.me.manager;
@@ -28,7 +32,11 @@ export function LeadDetail({
         <strong>
           {lead.ref} · {lead.code} · {lead.kind}
         </strong>
-        <a href={"tel:" + lead.phone}>{lead.phone}</a>
+        {lead.test ? (
+          <span>{lead.phone} · Test</span>
+        ) : (
+          <a href={"tel:" + lead.phone}>{lead.phone}</a>
+        )}
         <p>{lead.message}</p>
         <p>Referral · {name(lead.representative) || "Unattributed"}</p>
         {(["first", "last"] as const).map((k) => (
@@ -39,7 +47,14 @@ export function LeadDetail({
               .join(" / ") || "Direct"}
           </small>
         ))}
-        <p>Marketing · {lead.marketing ? "Opted in" : "Off"}</p>
+        <p>
+          Marketing ·{" "}
+          {manager
+            ? lead.eligible
+              ? "Opted in"
+              : "Off"
+            : "Managed by coordinator"}
+        </p>
         <strong>
           Owner · {lead.decision || "Awaiting review"} {lead.reason}
         </strong>
@@ -49,6 +64,9 @@ export function LeadDetail({
           </small>
         ))}
       </div>
+      {manager && lead.eligible && (
+        <Outreach campaigns={campaigns} lead={lead} save={save} />
+      )}
       {manager && !lead.decision && <Decision lead={lead} save={save} />}
       {manager && <Appointment lead={lead} save={save} />}
       {(manager || team.me.id === lead.assigned) &&
@@ -116,12 +134,6 @@ export function LeadDetail({
               Notes, sale evidence or loss reason
               <textarea name="note" />
             </label>
-            {manager && lead.marketing && (
-              <label className="check">
-                <input name="optOut" type="checkbox" />
-                Record withdrawal of marketing consent
-              </label>
-            )}
             <button className="pill">Save follow-up</button>
           </form>
         )}
