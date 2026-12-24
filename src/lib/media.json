@@ -1,0 +1,15 @@
+[
+  {
+    "id": 0,
+    "title": "Aerial photograph with plot markings",
+    "category": "Estate",
+    "width": 1600,
+    "height": 900,
+    "sha256": "92f73363048923b1755b29a1dc380ee50d798c0cb508004acdb6b6443443ce9c",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
+  }
+]
