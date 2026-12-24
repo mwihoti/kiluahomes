@@ -24,3 +24,12 @@ h1{font-size:clamp(68px,7.1vw,123px);font-weight:420;letter-spacing:-.055em;line
 .white:hover{background:#f5ead2}
 .glass{background:#18231b44;border:1px solid #ffffffa6;backdrop-filter:blur(10px);color:white}
 .glass:hover{background:#ffffff44}
+.heroFoot{position:absolute;bottom:6%;left:0;right:0;justify-content:space-between}
+.counter{font-size:14px;font-weight:550;font-variant-numeric:tabular-nums;gap:15px;color:#ffffffbf}
+.counter span{color:#fff}
+.bar{display:flex}
+.bar button{width:23px;height:36px;display:grid;align-items:center}
+.bar button:before{content:'';height:2px;background:#ffffff62}
+.bar button.lit:before,.bar button:hover:before{background:white;height:3px}
+.pager{margin-left:auto}
+.pager span{margin-right:12px;font-size:14px;font-weight:500;text-shadow:0 1px 4px #0009}
