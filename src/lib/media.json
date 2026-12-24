@@ -141,5 +141,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 10,
+    "title": "Open living area and staircase",
+    "category": "Inside",
+    "width": 694,
+    "height": 522,
+    "sha256": "963251df4c557620a30bd331dba486174ec1b342b7a71b0ff0c83780932742a5",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
