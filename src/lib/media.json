@@ -24,5 +24,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 1,
+    "title": "Standard villa illustration",
+    "category": "Concept",
+    "width": 412,
+    "height": 199,
+    "sha256": "395330614e883e8ced8784448d89387097d9e295077d704c2f126e4ed02ddadb",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
