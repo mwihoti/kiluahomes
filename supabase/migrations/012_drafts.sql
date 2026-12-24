@@ -31,3 +31,4 @@ insert into kh.plots(development,code,x,y,status) values ('vipingo','L08',1058,1
 insert into kh.plots(development,code,x,y,status) values ('vipingo','L09',1166,189,'unverified');
 insert into kh.plots(development,code,x,y,status) values ('vipingo','L10',1218,189,'unverified');
 insert into kh.plots(development,code,x,y,status) values ('vipingo','L11',1327,189,'unverified');
+insert into kh.plots(development,code,x,y,status) values ('vipingo','L12',1380,189,'unverified');
