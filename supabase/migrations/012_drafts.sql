@@ -1,2 +1,3 @@
 insert into kh.organizations values ('kilua','Kilua Homes');
 insert into kh.developments values ('vipingo','kilua');
+insert into kh.plots(development,code,x,y,status) values ('vipingo','S01',351,519,'sold');
