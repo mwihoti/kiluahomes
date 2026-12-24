@@ -3,3 +3,4 @@ insert into kh.developments values ('vipingo','kilua');
 insert into kh.plots(development,code,x,y,status) values ('vipingo','S01',351,519,'sold');
 insert into kh.plots(development,code,x,y,status) values ('vipingo','S02',336,580,'sold');
 insert into kh.plots(development,code,x,y,status) values ('vipingo','S03',317,642,'unverified');
+insert into kh.plots(development,code,x,y,status) values ('vipingo','S04',305,712,'unverified');
