@@ -17,3 +17,16 @@ input[type=range]{padding:0}
 .breakdown{display:grid;gap:12px;background:var(--paper);padding:18px;border-radius:12px}
 .success{text-align:center;justify-items:center;padding-block:45px}
 .villaImage{width:100%;border-radius:14px}
+.plan,.gallery,.single,.tour{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.map,.plotList{overflow:auto;max-height:51dvh;border-radius:12px}
+.map>div{position:relative;min-width:900px;container-type:inline-size}
+.map img{width:100%}
+.map button{position:absolute;transform:translate(-50%,-50%);background:white;padding:0;border-radius:8px;font-size:1.25cqw;font-weight:700;width:3.1cqw;height:2.5cqw;border:1px solid #0002}
+.map button.sold,.map button.reserved{background:#7a3123;color:white}
+.map button[aria-pressed=true],.map button:hover{background:var(--ink);color:white;box-shadow:0 0 0 3px #efce92;z-index:1}
+.mapTools small{margin-right:auto}
+.planFoot{display:flex;align-items:flex-end;gap:20px}
+.planFoot label{flex:1;min-width:0}
+.plotList{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:9px}
+.plotList button{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+.plotList b{display:block}
