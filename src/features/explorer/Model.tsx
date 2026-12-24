@@ -1,0 +1,35 @@
+import {useEffect,useRef,useState} from 'react'
+import {Plus,Minus,RotateCcw,Orbit} from 'lucide-react'
+import {presets,type View} from './angles'
+import type {createVillaViewer} from './viewer'
+export default function Model({photos}:{photos:()=>void}){
+ const canvas=useRef<HTMLCanvasElement>(null),viewer=useRef<ReturnType<typeof createVillaViewer>|null>(null)
+ const [spinning,set]=useState(false),[state,load]=useState('loading')
+ useEffect(()=>{
+ let alive=true
+ const fail=()=>{if(alive)load('failed')}
+ const timer=setTimeout(fail,10000)
+ import('./viewer').then(({createVillaViewer})=>{
+ if(!alive||!canvas.current)return
+ viewer.current=createVillaViewer(canvas.current,fail)
+ clearTimeout(timer);load('ready')
+ }).catch(fail)
+ return()=>{alive=false;clearTimeout(timer);viewer.current?.destroy();viewer.current=null}
+ },[])
+ function spin(v:boolean){set(v);viewer.current?.spin(v)}
+ function reset(){spin(false);viewer.current?.view('Poolside')}
+ return <><div className="model">
+ <canvas tabIndex={0} aria-label="Rotate with arrow keys. Use plus and minus to zoom." ref={canvas} onKeyDown={e=>{
+ const keys:Record<string,[number,number,number?]>={ArrowLeft:[-0.15,0],ArrowRight:[0.15,0],ArrowUp:[0,-0.12],ArrowDown:[0,0.12],'+':[0,0,0.88],'-':[0,0,1.12]}
+ if(Object.hasOwn(keys,e.key)){e.preventDefault();viewer.current?.adjust(...keys[e.key])}if(e.key==='Home')reset()
+ }}/>
+ {state!=='ready'&&<div className="fallback">{state==='failed'?<button className="pill white" onClick={photos}>View photos</button>:'Loading villa…'}</div>}
+ <span className="caption">Illustrative model</span></div>
+ <div className="row controls">
+ <select aria-label="Camera view" defaultValue="Poolside" onChange={e=>{spin(false);viewer.current?.view(e.target.value as View)}}>{Object.keys(presets).map(p=><option key={p}>{p}</option>)}</select>
+ <button aria-pressed={spinning} onClick={()=>spin(!spinning)}><Orbit/> Spin</button>
+ <button aria-label="Zoom in" onClick={()=>viewer.current?.adjust(0,0,0.87)}><Plus/></button>
+ <button aria-label="Zoom out" onClick={()=>viewer.current?.adjust(0,0,1.15)}><Minus/></button>
+ <button aria-label="Reset" onClick={reset}><RotateCcw/></button></div>
+ <small>Drag to orbit, pinch to zoom. Both villa types share this concept. Elevations, pool and landscaping are approximate.</small></>
+}
