@@ -1,0 +1,15 @@
+@media(max-width:1250px){
+.wrap{width:91%}.spec{font-size:12px;gap:11px}.spec>span{gap:4px}.villaCard .circle{right:12px;top:14px}.cardBody{padding:21px 16px}
+}
+@media(max-width:1050px){
+nav{gap:18px;font-size:14px}.brand{font-size:25px;gap:7px}.brand img{width:40px;height:40px}
+.heroCopy p{max-width:360px}
+.pair{gap:15px}.villaCard .circle{display:none}.villaCard>img{width:34%}.cardBody{width:66%;margin-left:34%}.spec>span:last-child{display:none}
+}
+@media(max-width:900px){
+.topbar{height:74px}.actions{gap:9px}.actions .pill{min-height:42px;padding:0 17px}
+.hamburger{display:flex;border:none;width:36px}
+nav{display:none}nav.expanded{display:grid;position:absolute;top:100%;left:0;right:0;padding:14px 5% 22px;background:white;text-align:left;gap:6px}
+nav button{text-align:left}nav a:first-child:after{display:none}
+.hero{height:490px}.heroButtons .pill{padding:0 19px;min-height:50px;font-size:15px}.hero:after{background:linear-gradient(90deg,#071e16ba,transparent 92%),linear-gradient(0deg,#001c1466,transparent 45%)}
+}
