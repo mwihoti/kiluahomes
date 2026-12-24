@@ -5,7 +5,7 @@
 .wheel,.frame{position:absolute;inset:0;margin:auto}
 .wheel{transform-style:preserve-3d;transition:transform .48s cubic-bezier(.2,.6,.3,1)}
 .frame{backface-visibility:hidden;width:calc(.5359 * var(--radius));height:100%;overflow:hidden;outline:2px solid #10281e;background:#1b332c}
-.frame img{width:100%;height:100%;pointer-events:none}
+.frame{background-size:cover;background-position:center}.frame img{backdrop-filter:blur(16px) brightness(.65);width:100%;height:100%;pointer-events:none}
 .caption{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center;font-size:14px;background:#071a16ce;color:white;border-radius:19px;padding:7px 16px;pointer-events:none}
 .model canvas{width:100%;height:100%;display:block}
 .fallback{position:absolute;inset:0;background:#12312699 url(/villa.webp) center/cover;background-blend-mode:multiply;display:grid;place-content:center;color:white}

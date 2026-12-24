@@ -31,7 +31,7 @@ export default function Ring(){
  set(origin.current[1]+(origin.current[0]-e.clientX)/(e.currentTarget.clientWidth*0.52))}}
  onPointerUp={end} onPointerCancel={end}>
  <div className="wheel" style={{transform:'translateZ(var(--radius)) rotateY('+pos*30+'deg)',transition:drag?'none':undefined}}>
- {visible.map(i=>{const m=frames[wrap(i,frames.length)];return <div className="frame" aria-hidden={i!==Math.round(pos)} key={i} style={{transform:'rotateY('+(-i*30)+'deg) translateZ(calc(-1 * var(--radius)))'}}><img src={asset(m.id)} alt={m.title} draggable={false} style={{transform:'scale('+zoom+')',objectFit:m.height>m.width?'contain':'cover'}}/></div>})}</div>
+ {visible.map(i=>{const m=frames[wrap(i,frames.length)];return <div className="frame" aria-hidden={i!==Math.round(pos)} key={i} style={{backgroundImage:m.height>m.width?'url('+asset(m.id)+')':undefined,transform:'rotateY('+(-i*30)+'deg) translateZ(calc(-1 * var(--radius)))'}}><img src={asset(m.id)} alt={m.title} draggable={false} style={{transform:'scale('+zoom+')',objectFit:m.height>m.width?'contain':'cover'}}/></div>})}</div>
  <span className="caption" aria-live="polite">{current+1} / 12 · {frames[current].title}</span></div>
  <div className="row controls"><button aria-label="Previous stop" onClick={()=>move(-1)}><ArrowLeft/></button><button aria-label={play?'Pause':'Play'} onClick={()=>spin(!play)}>{play?<Pause/>:<Play/>}</button><button aria-label="Next stop" onClick={()=>move(1)}><ArrowRight/></button>
  <select aria-label="Jump to stop" value={current} onChange={e=>{let d=+e.target.value-current;move(d>6?d-12:d< -6?d+12:d)}}>{frames.map((f,i)=><option key={i} value={i}>{f.title}</option>)}</select>

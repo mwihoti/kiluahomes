@@ -4,7 +4,7 @@ import {asset,hasMedia} from '@/lib/client'
 import type {Open} from './Nav'
 const slides=hasMedia?[-1,9,10,11,0]:[-1]
 const labels=['Artist’s impression','Front elevation','Living area','Rooftop terrace','Aerial view']
-export function SpinIcon(){return <svg width="28" height="26" viewBox="0 0 32 28" fill="none" aria-hidden="true"><path d="M4 12c-7 5-1 11 14 11m-3-3 3 3-3 3M22 22.5c9-2 11-7 6-10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M2 15a14 6 0 1 1 28 0M26 10l4 5 1-5" stroke="currentColor" strokeWidth="1.7" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+export function SpinIcon(){return <svg width="28" height="26" viewBox="0 0 32 28" fill="none" aria-hidden="true"><path d="M2 14c0 4 5 7 13 7m-3-3 3 3-3 3M21 20.5c5-1 9-3 9-6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M6 10c7-5 24-3 24 4M7 6l-1 4 5 1" stroke="currentColor" strokeWidth="1.7" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>}
 export default function Hero({open}:{open:Open}){
  const [index,set]=useState(0),start=useRef(0)
  const move=(d:number)=>set(i=>(i+d+slides.length)%slides.length)

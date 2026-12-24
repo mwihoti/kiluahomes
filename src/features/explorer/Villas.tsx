@@ -10,7 +10,7 @@ export default function Villas({plots,open,choose,demo}:{plots:Plot[],open:Open,
  return <button className="villaCard" key={type} onClick={()=>choose(type)}>
  <img src={asset(i?-1:1)} alt="" loading="lazy"/>
  <span className="cardBody"><span className="cardTitle">{villa(type)}</span>
- <span className="price">{prices.length?<><small>From</small> KSh {Number((Math.min(...prices)/1000000).toFixed(3))}M</>:'Check availability'}</span>
+ <span className="price">{prices.length?<><small>From</small> KSh {Math.min(...prices)/1000000}M</>:'Check availability'}</span>
  <span className="spec"><span><BedDouble/>3 beds</span><span><Bath/>3 baths</span><span><TreePalm/>{i?'Larger plot':'Garden'}</span></span>
  </span><span className="circle"><ArrowUpRight size={19}/></span>
  </button>})}</div>

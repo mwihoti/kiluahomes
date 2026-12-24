@@ -19,12 +19,13 @@ export default function Explorer({plots,demo}:{plots:Plot[],demo:boolean}){
  const panel=stack.at(-1),plot=plots.find(p=>p.code===code)
  function open(p:Panel){push(old=>[...old,p])}
  function close(){push([])}
- function pick(c:string){select(c);history.replaceState(null,'',location.pathname+location.search+(c?'#'+c:''))}
+ function pick(c:string){select(c);if(c)type(c[0]);history.replaceState(null,'',location.pathname+location.search+(c?'#'+c:''))}
  useEffect(()=>{
  tracking()
  function read(){
  const key=location.hash.slice(1).toUpperCase()
  if(['OVERVIEW','VILLAS'].includes(key)){return}
+ close()
  select(key)
  if(plots.some(p=>p.code===key)){type(key[0]);push(['Villa'])}
  }
@@ -36,7 +37,7 @@ export default function Explorer({plots,demo}:{plots:Plot[],demo:boolean}){
  const title=panel==='Villa'?villa(prefix):panel==='Visit'?'Request a visit':panel==='Calculator'?'Payment calculator':panel==='Walkthrough'?'360° walkthrough':panel
  return <div id="overview"><Nav open={open}/>
  {code&&!plot&&<div className="warning" role="alert">That plot link is unavailable. <button onClick={()=>{pick('');open('Estate plan')}}>Choose a plot</button></div>}
- <main><Hero open={open}/><Villas {...props} choose={p=>{if(!code.startsWith(p))pick('');type(p);open('Villa')}}/>
+ <main><Hero open={open}/><Villas {...props} choose={p=>{if(!plot||!code.startsWith(p))pick('');type(p);open('Villa')}}/>
  {plot&&<button className="selected pill" onClick={()=>open('Estate plan')}>Plot {plot.code} · Change</button>}</main>
  <footer><div className="wrap row"><Brand/><a href="/privacy">Privacy</a><a href="/staff">Staff sign in</a></div></footer>
  {panel&&<Dialog key={panel} title={title!+(plot?' · '+plot.code:'')} wide={['Walkthrough','Estate plan','Gallery'].includes(panel)} close={close} back={stack.length>1?()=>push(stack.slice(0,-1)):undefined}>
