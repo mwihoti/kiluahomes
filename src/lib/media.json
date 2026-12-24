@@ -271,5 +271,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 17,
+    "title": "Exterior works around the villa",
+    "category": "Construction",
+    "width": 900,
+    "height": 1600,
+    "sha256": "989886d6b809dd4ad6662ab68f05c973711d977501a8fc90e7d60d9db47b57a9",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
