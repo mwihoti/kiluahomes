@@ -50,5 +50,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 24,
+    "title": "Kilua Homes sales brochure",
+    "category": "Concept",
+    "width": 1492,
+    "height": 1054,
+    "sha256": "a0a2b62f7852503ac4b9af8576a03a53fd99c68dd0d08bd8cf6ed499c2bbecf4",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
