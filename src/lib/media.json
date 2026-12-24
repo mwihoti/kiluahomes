@@ -63,5 +63,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 14,
+    "title": "Timber entrance gate",
+    "category": "Arrival",
+    "width": 694,
+    "height": 522,
+    "sha256": "d37658dab7e4c10c4dfd7397dd07da66239747d893e1f7d28ef610aa58d911f8",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
