@@ -33,3 +33,26 @@ h1{font-size:clamp(68px,7.1vw,123px);font-weight:420;letter-spacing:-.055em;line
 .bar button.lit:before,.bar button:hover:before{background:white;height:3px}
 .pager{margin-left:auto}
 .pager span{margin-right:12px;font-size:14px;font-weight:500;text-shadow:0 1px 4px #0009}
+.villas{padding:clamp(38px,3.6vw,68px) 0 58px}
+.sectionTitle{margin-bottom:28px}
+.sectionTitle .link{border-bottom:1px solid #57776d;padding-bottom:5px}
+.pair{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.villaCard{display:flex;align-items:center;min-width:0;text-align:left;background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden;position:relative;transition:box-shadow .3s}
+.villaCard:hover{box-shadow:0 9px 30px #17362912}
+.villaCard>img{width:38%;height:100%;position:absolute;object-fit:cover;object-position:58% center}
+.villaCard:nth-child(2)>img{object-position:86% center}
+.cardBody{margin-left:38%;padding:clamp(21px,1.95vw,35px);width:62%;display:grid;gap:10px}
+.cardTitle{font-size:clamp(24px,2.1vw,36px)}
+.villaCard .circle{position:absolute;right:18px;top:20px;width:36px;height:36px}
+.villaCard:hover .circle{background:var(--ink);color:white}
+.price{font-size:20px;font-weight:650;color:#906527}
+.price small{font-size:15px;font-weight:400}
+.spec{border-top:1px solid #e3e6de;padding-top:17px;margin-top:8px;gap:clamp(10px,1.2vw,24px);font-size:14px;color:#455850}
+.spec>span{gap:7px;white-space:nowrap}
+.spec svg{width:18px;height:18px}
+.fine{margin-top:24px;justify-content:space-between}
+.selected{position:fixed;bottom:18px;right:20px;box-shadow:0 3px 22px #0002}
+footer{border-top:1px solid var(--line);padding:34px 0;background:white;font-size:14px}
+footer .row{gap:25px}
+footer .brand{margin-right:auto;font-size:22px}
+footer .brand img{width:34px;height:34px}
