@@ -89,5 +89,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 6,
+    "title": "Villa and adjoining construction",
+    "category": "Arrival",
+    "width": 694,
+    "height": 522,
+    "sha256": "33c2bb3002162f8534761d192fe75a359e9ed020063f89c229bcd377eb34b8bd",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
