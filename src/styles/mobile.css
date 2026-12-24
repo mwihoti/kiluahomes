@@ -13,3 +13,32 @@ nav{display:none}nav.expanded{display:grid;position:absolute;top:100%;left:0;rig
 nav button{text-align:left}nav a:first-child:after{display:none}
 .hero{height:490px}.heroButtons .pill{padding:0 19px;min-height:50px;font-size:15px}.hero:after{background:linear-gradient(90deg,#071e16ba,transparent 92%),linear-gradient(0deg,#001c1466,transparent 45%)}
 }
+@media(max-width:740px){
+.wrap{width:90%}.topbar{height:68px}.brand{font-size:23px;gap:6px}.brand img{width:34px;height:34px}
+.actions .pill{padding:0 14px;font-size:13px;gap:5px;min-height:39px}.actions .pill svg{width:15px}
+.actions{gap:6px}.share{display:none}.hamburger{width:32px}
+.hero{height:clamp(500px,66svh,640px)}
+.scene{object-position:73% 50%}
+.hero:after{background:linear-gradient(0deg,#031d17d9,#051910aa 33%,#0519100a 75%)}
+.heroInner{align-items:flex-end}
+.heroCopy{margin:0 0 90px}.location{font-size:11px;gap:6px}.location svg{width:16px}
+h1{font-size:clamp(49px,13.8vw,76px);margin:10px 0 8px}
+.heroCopy p{font-size:16px;max-width:300px;line-height:1.4}
+.heroButtons{margin-top:23px;gap:9px}
+.heroButtons .pill{min-height:46px;font-size:14px;padding:0 15px;gap:7px}
+.heroFoot{bottom:20px;gap:6px}.counter{font-size:12px;gap:7px}.bar button{width:13px}.pager{gap:7px}.pager .circle{width:36px;height:36px}.pager span{margin-right:4px;font-size:11px}
+.sectionTitle{display:block;margin-bottom:20px}.sectionTitle h2{font-size:32px;margin-bottom:13px}
+.sectionTitle .link,.fine .link{font-size:14px;padding-bottom:2px}
+.villas{padding:30px 0}.pair{grid-template-columns:1fr}
+.villaCard .circle{display:flex;width:29px;height:29px;right:10px;top:17px}
+.cardTitle{font-size:22px}.price{font-size:17px}.cardBody{padding:18px 14px;gap:5px}
+.spec{padding-top:9px}.fine{align-items:flex-start;flex-direction:column}.fine span{order:1}
+footer .brand{font-size:0}footer{padding-bottom:85px}
+.dialogTop{padding:12px 15px}.dialogTop h2{font-size:22px}.dialogTop .circle{width:34px;height:34px}
+.form,.gallery,.plan,.tour,.single{padding:15px;gap:13px}.cols{grid-template-columns:1fr}
+.galleryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.planFoot{display:grid;gap:10px}.tabs button{padding:8px 12px}.controls{gap:5px}.controls button{min-width:38px;height:38px;padding-inline:7px}
+}
+@media(max-width:390px){
+.brand{font-size:20px}.actions .pill{padding:0 10px}.heroButtons .pill{font-size:13px;gap:5px;padding:0 11px}.heroButtons{gap:7px}.heroCopy{margin-bottom:80px}.pager span{font-size:10px}.cardTitle{font-size:20px}.heroButtons svg{width:21px}
+}
+@media(max-height:520px) and (orientation:landscape){.tour{padding:9px;gap:6px}.full small{display:none}.tourTop .tabs button{padding:4px 12px}}
