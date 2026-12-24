@@ -14,7 +14,7 @@ export function createVillaViewer(canvas:HTMLCanvasElement,fail:()=>void){
  sun.position.set(-12,21,14);sun.castShadow=true
  Object.assign(sun.shadow.camera,{left:-19,right:19,top:19,bottom:-19});sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-0.0004
  scene.add(new T.HemisphereLight('#fffdfa','#dddbcd',1.7),sun)
- grounds(scene,architecture(scene))
+ const clearSight=grounds(scene,architecture(scene))
  const controls=new OrbitControls(camera,canvas)
  controls.target.set(0,3.4,0);controls.enablePan=false;controls.minDistance=12;controls.maxDistance=48;controls.maxPolarAngle=Math.PI/2-0.02;controls.autoRotateSpeed=1.4
  let raf=0,visible=true,dead=false,moving=false,last=0
@@ -28,6 +28,7 @@ export function createVillaViewer(canvas:HTMLCanvasElement,fail:()=>void){
  controls.update(Math.min(0.08,(time-last)/1000));last=time
  const ratio=moving||controls.autoRotate?1:Math.min(2,devicePixelRatio)
  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
+ clearSight(camera)
  renderer.render(scene,camera)
  if(controls.autoRotate)schedule()
  }catch{fail()}
@@ -53,6 +54,6 @@ export function createVillaViewer(canvas:HTMLCanvasElement,fail:()=>void){
  dead=true;cancelAnimationFrame(raf);observer.disconnect();watch.disconnect();controls.dispose()
  document.removeEventListener('visibilitychange',schedule);canvas.removeEventListener('webglcontextlost',fail)
  scene.traverse(item=>{if(item instanceof T.Mesh){item.geometry.dispose();item.material.dispose()}})
- sun.shadow.dispose();renderer.dispose()
+ sun.shadow.dispose();renderer.dispose();renderer.forceContextLoss()
  }}
 }

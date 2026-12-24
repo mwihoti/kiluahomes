@@ -16,12 +16,23 @@ export function grounds(scene:T.Scene,box:ReturnType<typeof architecture>){
  if(x< -2.9||x>0.4)plant(x,0.22,4.56,0.39+0.18*Math.cos(i),i)
  const a=i*2*Math.PI/24;plant(Math.sin(a)*20,0,Math.cos(a)*20,4+Math.cos(i*13)*1.5,i)
  }
- for(const [x,z,h] of [[-9,4,8],[10,-3,10],[-7,-9,11],[9,11,7],[0,-12,8],[-11,9,9]]){
- const m=new T.Mesh(trunk,colors[4]);m.scale.y=h;m.position.set(x,h/2,z);m.castShadow=true;scene.add(m)
- for(let j=0;j<12;j++){
- const a=j*Math.PI/6,t=j%2?0.2:-0.45
+ const palms:T.Group[]=[]
+ for(const [x,z,h] of [[-9,4,8],[10,-3,10],[-7,-9,11],[13,5,8],[0,-12,8],[-11,9,9]]){
+ const palm=new T.Group();scene.add(palm);palms.push(palm)
+ const m=new T.Mesh(trunk,colors[4]);m.scale.y=h;m.position.set(x,h/2,z);m.castShadow=true;palm.add(m)
+ for(let j=0;j<18;j++){
+ const a=j*Math.PI/9,t=j%2?0.2:-0.45
  const f=plant(x+1.55*Math.sin(a),h+1.55*t,z+1.55*Math.cos(a),1,j)
- f.scale.set(0.55,0.15,2.1);f.rotation.set(-t,a,0,'YXZ')
+ palm.add(f);f.scale.set(0.29,0.115,2.1);f.rotation.set(-t,a,0,'YXZ')
+ }
+ }
+ return (camera:T.Camera)=>{
+ const axis=camera.position.clone().normalize()
+ for(const group of palms){
+ const center=group.children[0].position
+ const depth=axis.dot(center)
+ const side=Math.abs(axis.x*center.z-axis.z*center.x)
+ group.visible=depth<=0||side>8
  }
  }
 }
