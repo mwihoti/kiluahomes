@@ -258,5 +258,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 16,
+    "title": "Exterior painting in progress",
+    "category": "Construction",
+    "width": 900,
+    "height": 1600,
+    "sha256": "8782891cb52990850e9b76b29f442c06b91014a08aa744dbe79f56a50cbdeeb0",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
