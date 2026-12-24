@@ -23,5 +23,5 @@ export async function detail(sql:SQL,id:string){
  const timeline=await sql`select action,note,created,actor from kh.events where lead=${id} order by created desc`
  const deliveries=await sql`select kind,state,recipient,attempts from kh.outbox where event in (select id from kh.events where lead=${id})`
  const {key,fingerprint,...fields}=lead
- return {...fields,timeline,deliveries}
+ return {...fields,decision:lead.decision,timeline,deliveries}
 }
