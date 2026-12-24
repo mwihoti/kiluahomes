@@ -9,3 +9,13 @@
 .caption{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center;font-size:14px;background:#071a16ce;color:white;border-radius:19px;padding:7px 16px;pointer-events:none}
 .model canvas{width:100%;height:100%;display:block}
 .fallback{position:absolute;inset:0;background:#12312699 url(/villa.webp) center/cover;background-blend-mode:multiply;display:grid;place-content:center;color:white}
+.controls{justify-content:center;flex-wrap:wrap;gap:8px}
+.controls button{height:42px;min-width:42px;border:1px solid var(--line);border-radius:28px;display:flex;justify-content:center;align-items:center;padding-inline:10px;gap:5px}
+.controls svg,.tourTop svg{width:18px;height:18px}
+.controls select{width:auto;max-width:310px}
+.tourTop{justify-content:space-between}
+.tour.full{position:fixed;inset:0;background:white;z-index:8;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:auto}
+.tour.full .ring,.tour.full .model{height:100%;min-height:140px}
+.tour small{text-align:center}
+@container (max-width:710px){.ring{--radius:165cqw;perspective:165cqw;height:clamp(220px,70cqw,48dvh)}.controls select{width:100%;order:-1;max-width:none}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
