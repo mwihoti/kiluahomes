@@ -167,5 +167,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 8,
+    "title": "Kitchen counters under construction",
+    "category": "Inside",
+    "width": 694,
+    "height": 1215,
+    "sha256": "21ce1ef13dcca5e60bf8d5d341d8119ec975ab0a4958f972bac356ad4ee98c67",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
