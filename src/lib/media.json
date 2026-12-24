@@ -115,5 +115,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 9,
+    "title": "Front elevation beside a palm tree",
+    "category": "Arrival",
+    "width": 694,
+    "height": 522,
+    "sha256": "c46559a5616c24c11686ce2c733b7bfb10d04d5af89f8aade76e128f96283acb",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
