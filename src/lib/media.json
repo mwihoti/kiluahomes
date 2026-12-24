@@ -206,5 +206,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 11,
+    "title": "Roof terrace with terracotta tiles",
+    "category": "Inside",
+    "width": 694,
+    "height": 522,
+    "sha256": "e65cfd641fb0b3b1d030d3964caf6264a741d2b729098efcfeb76184a7cb56bd",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
