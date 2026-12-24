@@ -76,5 +76,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 15,
+    "title": "Boundary wall and gate",
+    "category": "Arrival",
+    "width": 694,
+    "height": 428,
+    "sha256": "4faa3f7308a81a7b4765c0b72f4f603cd3a17b6b6153a0b565536fabd60fafd4",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
