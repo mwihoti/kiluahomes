@@ -1,13 +1,77 @@
-.staff{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);padding:32px 0 70px;max-width:1150px}
-.staff>.summary:first-child{margin-bottom:28px}
-.staff .login{width:min(450px,100%);margin:auto}
-.staff .tools{gap:18px;flex-wrap:wrap}
-.board{background:white;border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
-.staff .workspace{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));align-items:start}
-.staff .queue{display:grid;gap:10px}
-.queue button{display:grid;grid-template-columns:1fr 1fr 1.2fr 1.3fr;align-items:center;text-align:left;gap:15px;font-size:14px;padding:20px}
-.queue button:hover{border-color:var(--gold)}
-.staff .form:not(.board){padding:0}
-.staff [role=alert],.staff [role=status]{position:sticky;top:10px;z-index:2}
-.staff [role=status]{background:var(--ink);color:white;padding:10px;text-align:center;border-radius:12px}
-@media(max-width:790px){.queue button{grid-template-columns:1fr 1fr;gap:10px}.staff .tools{gap:12px}.staff .tools button{font-size:14px}.staff>.summary{flex-wrap:wrap}}
+.staff {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 32px 0 70px;
+  max-width: 1150px;
+}
+.staff > .summary:first-child {
+  margin-bottom: 28px;
+}
+.staff .login {
+  width: min(450px, 100%);
+  margin: auto;
+}
+.staff .tools {
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.board {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.staff .workspace {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  align-items: start;
+}
+.staff .queue {
+  display: grid;
+  gap: 10px;
+}
+.queue button {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr 1.3fr;
+  align-items: center;
+  text-align: left;
+  gap: 15px;
+  font-size: 14px;
+  padding: 20px;
+}
+.queue button:hover {
+  border-color: var(--gold);
+}
+.staff .form:not(.board) {
+  padding: 0;
+}
+.staff [role="alert"],
+.staff [role="status"] {
+  position: sticky;
+  top: 10px;
+  z-index: 2;
+}
+.staff [role="status"] {
+  background: var(--ink);
+  color: white;
+  padding: 10px;
+  text-align: center;
+  border-radius: 12px;
+}
+@media (max-width: 790px) {
+  .queue button {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .staff .tools {
+    gap: 12px;
+  }
+  .staff .tools button {
+    font-size: 14px;
+  }
+  .staff > .summary {
+    flex-wrap: wrap;
+  }
+}

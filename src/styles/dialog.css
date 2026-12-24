@@ -1,37 +1,209 @@
-body:has(dialog[open]){overflow:hidden}
-dialog{padding:0;border:none;border-radius:22px;width:min(94vw,535px);max-width:100%;max-height:93dvh;background:#fff;color:var(--ink);overscroll-behavior:contain}
-dialog::backdrop{background:#041f19a8;backdrop-filter:blur(6px)}
-dialog.wide{width:min(95vw,1080px)}
-.dialogTop{position:sticky;z-index:4;top:0;padding:17px 24px;background:#fff;border-bottom:1px solid var(--line)}
-.dialogTop h2{font-size:27px;flex:1}
-.dialogTop .circle,.tourTop .circle{width:38px;height:38px}
-.form,fieldset{display:grid;gap:17px}
-.form,.gallery,.plan,.tour,.single{padding:24px;min-width:0}
-.form>*,fieldset>*{min-width:0}
-label{display:grid;font-size:14px;font-weight:550;gap:6px}
-input,select,textarea{width:100%;font:400 16px var(--sans);color:var(--ink);background:white;min-width:0;border:1px solid #c9d1cb;border-radius:10px;padding:11px;accent-color:var(--ink)}
-input[type=checkbox]{width:18px;height:18px;flex-shrink:0;margin:1px 0}
-input[type=range]{padding:0}
-.check{display:flex;gap:10px;font-weight:400}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.breakdown{display:grid;gap:12px;background:var(--paper);padding:18px;border-radius:12px}
-.success{text-align:center;justify-items:center;padding-block:45px}
-.villaImage{width:100%;border-radius:14px}
-.plan,.gallery,.single,.tour{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-.map,.plotList{overflow:auto;max-height:51dvh;border-radius:12px}
-.map>div{position:relative;min-width:900px;container-type:inline-size}
-.map img{width:100%}
-.map button{position:absolute;transform:translate(-50%,-50%);background:white;padding:0;border-radius:8px;font-size:1.25cqw;font-weight:700;width:3.1cqw;height:2.5cqw;border:1px solid #0002}
-.map button.sold,.map button.reserved{background:#7a3123;color:white}
-.map button[aria-pressed=true],.map button:hover{background:var(--ink);color:white;box-shadow:0 0 0 3px #efce92;z-index:1}
-.mapTools small{margin-right:auto}
-.planFoot{display:flex;align-items:flex-end;gap:20px}
-.planFoot label{flex:1;min-width:0}
-.plotList{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:9px}
-.plotList button{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
-.plotList b{display:block}
-.galleryGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-.galleryGrid button{text-align:left;font-size:14px;align-self:start}
-.galleryGrid img{width:100%;aspect-ratio:1.4;object-fit:cover;border-radius:12px;margin-bottom:8px}
-.single img{height:62dvh;width:100%;object-fit:contain;background:#122b23;border-radius:12px}
-.single span{flex:1;font-size:14px}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  width: min(94vw, 535px);
+  max-width: 100%;
+  max-height: 93dvh;
+  background: #fff;
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #041f19a8;
+  backdrop-filter: blur(6px);
+}
+dialog.wide {
+  width: min(95vw, 1080px);
+}
+.dialogTop {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  padding: 17px 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.dialogTop h2 {
+  font-size: 27px;
+  flex: 1;
+}
+.dialogTop .circle,
+.tourTop .circle {
+  width: 38px;
+  height: 38px;
+}
+.form,
+fieldset {
+  display: grid;
+  gap: 17px;
+}
+.form,
+.gallery,
+.plan,
+.tour,
+.single {
+  padding: 24px;
+  min-width: 0;
+}
+.form > *,
+fieldset > * {
+  min-width: 0;
+}
+label {
+  display: grid;
+  font-size: 14px;
+  font-weight: 550;
+  gap: 6px;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  font: 400 16px var(--sans);
+  color: var(--ink);
+  background: white;
+  min-width: 0;
+  border: 1px solid #c9d1cb;
+  border-radius: 10px;
+  padding: 11px;
+  accent-color: var(--ink);
+}
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 1px 0;
+}
+input[type="range"] {
+  padding: 0;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  font-weight: 400;
+}
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.breakdown {
+  display: grid;
+  gap: 12px;
+  background: var(--paper);
+  padding: 18px;
+  border-radius: 12px;
+}
+.success {
+  text-align: center;
+  justify-items: center;
+  padding-block: 45px;
+}
+.villaImage {
+  width: 100%;
+  border-radius: 14px;
+}
+.plan,
+.gallery,
+.single,
+.tour {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.map,
+.plotList {
+  overflow: auto;
+  max-height: 51dvh;
+  border-radius: 12px;
+}
+.map > div {
+  position: relative;
+  min-width: 900px;
+  container-type: inline-size;
+}
+.map img {
+  width: 100%;
+}
+.map button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 0;
+  border-radius: 8px;
+  font-size: 1.25cqw;
+  font-weight: 700;
+  width: 3.1cqw;
+  height: 2.5cqw;
+  border: 1px solid #0002;
+}
+.map button.sold,
+.map button.reserved {
+  background: #7a3123;
+  color: white;
+}
+.map button[aria-pressed="true"],
+.map button:hover {
+  background: var(--ink);
+  color: white;
+  box-shadow: 0 0 0 3px #efce92;
+  z-index: 1;
+}
+.mapTools small {
+  margin-right: auto;
+}
+.planFoot {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+}
+.planFoot label {
+  flex: 1;
+  min-width: 0;
+}
+.plotList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 9px;
+}
+.plotList button {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 14px;
+}
+.plotList b {
+  display: block;
+}
+.galleryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.galleryGrid button {
+  text-align: left;
+  font-size: 14px;
+  align-self: start;
+}
+.galleryGrid img {
+  width: 100%;
+  aspect-ratio: 1.4;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+.single img {
+  height: 62dvh;
+  width: 100%;
+  object-fit: contain;
+  background: #122b23;
+  border-radius: 12px;
+}
+.single span {
+  flex: 1;
+  font-size: 14px;
+}
