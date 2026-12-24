@@ -17,3 +17,15 @@ svg{flex-shrink:0;stroke-width:1.7}
 .summary,.sectionTitle{justify-content:space-between;gap:12px}
 small,.fine{color:var(--muted);font-size:13px}
 .prose{max-width:700px;padding:10vh 0;display:grid;gap:24px}
+.pill,.circle{justify-content:center;border-radius:999px;white-space:nowrap;gap:10px;font-weight:600}
+.pill{color:white;background:var(--ink);min-height:48px;padding:0 24px;font-size:15px}
+.pill:hover{background:#215c4d}
+.circle{width:44px;height:44px;border:1px solid var(--line);flex-shrink:0}
+.circle:hover{background:#eaf0e9}
+.link{gap:8px;font-size:15px;font-weight:600;color:var(--ink)}
+.link:hover,footer a:not(.brand):hover,.form small a,.prose a,.warning button{text-decoration:underline;text-underline-offset:4px}
+.tabs{background:#eeefe9;gap:3px;border-radius:28px;padding:4px;width:fit-content;max-width:100%;overflow:auto}
+.tabs button{padding:8px 17px;font-size:14px;border-radius:24px;white-space:nowrap;font-weight:550}
+.tabs [aria-pressed=true],.plotList [aria-pressed=true],.controls [aria-pressed=true]{background:var(--ink);color:#fff}
+[role=alert],.warning{color:#922b11;background:#fff1ea;padding:12px;text-align:center;font-size:14px}
+.notice{background:#f6efdd;color:#745418;padding:12px 16px;font-size:14px;border-radius:12px}
