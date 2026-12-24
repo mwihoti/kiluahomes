@@ -154,5 +154,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 5,
+    "title": "Living room floor tiling in progress",
+    "category": "Inside",
+    "width": 694,
+    "height": 1234,
+    "sha256": "0854a687879f82e150839257152677d093a6d1a5cb930801fc63591578331c5a",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
