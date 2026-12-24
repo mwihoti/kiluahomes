@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test'
 test('overview and invalid links',async({page})=>{
  await page.goto('/#S99')
- await expect(page.getByRole('alert')).toBeVisible()
+ await expect(page.getByText('That plot link is unavailable.',{exact:false})).toBeVisible()
  for(const [width,height] of [[340,680],[390,844],[520,920],[844,390],[1366,768]]){
  await page.setViewportSize({width,height})
  expect(await page.evaluate(()=>document.body.scrollWidth)).toBeLessThanOrEqual(width)
@@ -41,4 +41,23 @@ test('walkthrough and all exterior cameras',async({page})=>{
  await page.getByRole('button',{name:'Reset'}).click()
  await page.keyboard.press('Escape')
  await expect(page.getByLabel('Full screen')).toBeFocused()
+})
+test('anonymous and cross-origin requests fail closed',async({request})=>{
+ expect((await request.get('/api/staff/leads')).status()).toBe(401)
+ expect((await request.post('/api/public/enquiries',{data:{},headers:{origin:'https://example.invalid'}})).status()).toBe(403)
+ expect((await request.post('/api/webhooks/email',{data:{}})).status()).toBe(401)
+})
+test('twenty viewer switches release the canvas',async({page})=>{
+ test.setTimeout(120000)
+ await page.goto('/')
+ for(let i=0;i<20;i++){
+ await page.getByRole('button',{name:'360° walkthrough'}).click()
+ await page.getByText('3D exterior').click()
+ await expect(page.locator('canvas')).toBeVisible()
+ await expect(page.locator('.fallback')).toHaveCount(0,{timeout:12000})
+ await page.getByLabel('Close',{exact:true}).click()
+ await page.getByRole('button',{name:'Explore estate plan'}).click()
+ await expect(page.locator('canvas')).toHaveCount(0)
+ await page.getByLabel('Close',{exact:true}).click()
+ }
 })

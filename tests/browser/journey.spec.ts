@@ -20,7 +20,6 @@ test('L05 through receipt and acknowledgement',async({page})=>{
  await expect(page.getByRole('status')).toContainText(ref)
  await page.goto('/staff')
  await page.getByLabel('Password').fill(process.env.STAFF_PASSWORD!)
- if(process.env.NEXT_PUBLIC_LOCAL_MEDIA!=='true')await page.getByLabel('Email').fill('owner@example.test')
  await page.getByRole('button',{name:'Sign in'}).click()
  await page.getByText(ref,{exact:false}).first().click()
  await page.getByRole('button',{name:'Record decision'}).click()

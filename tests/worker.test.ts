@@ -18,3 +18,11 @@ test('mail failure is isolated from intake',async()=>{
  const [retried]=await db`select * from kh.outbox where id=${job.id}`
  assert.equal(retried.state,'accepted');assert.equal(retried.attempts,2)
 })
+test('one escalation after a business day',async()=>{
+ const {escalate}=await import('../src/lib/server/worker')
+ const receipt=await register(buyer())
+ const [lead]=await db`update kh.leads set created=now()-interval '4 days' where ref=${receipt.ref} returning id`
+ await escalate();await escalate()
+ const [r]=await db`select count(*) jobs from kh.outbox o join kh.events e on e.id=o.event where e.lead=${lead.id} and o.kind='escalation'`
+ assert.equal(+r.jobs,1)
+})
