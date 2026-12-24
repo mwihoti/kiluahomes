@@ -11,5 +11,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 2,
+    "title": "Estate master plan with standard and large villa plots",
+    "category": "Estate",
+    "width": 1600,
+    "height": 900,
+    "sha256": "f013485b934adcf51956eafd220d0b2d300cf25e6388f214df000205338a5315",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
