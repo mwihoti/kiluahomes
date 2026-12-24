@@ -32,6 +32,7 @@ test("L05 through receipt and acknowledgement", async ({ page }) => {
   await page.getByText(ref, { exact: false }).first().click();
   await page.getByRole("button", { name: "Record decision" }).click();
   await expect(page.getByText("Owner · accept")).toBeVisible();
+  await page.getByRole("button", { name: "Open menu" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
 });
