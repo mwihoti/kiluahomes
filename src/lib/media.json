@@ -232,5 +232,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 22,
+    "title": "Column formwork and bracing",
+    "category": "Construction",
+    "width": 900,
+    "height": 1600,
+    "sha256": "631446f8e7584eeb5188b092d31791d2f744c9366eeda832af5ac132db56403d",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
