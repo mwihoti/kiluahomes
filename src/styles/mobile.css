@@ -42,3 +42,4 @@ footer .brand{font-size:0}footer{padding-bottom:85px}
 .brand{font-size:20px}.actions .pill{padding:0 10px}.heroButtons .pill{font-size:13px;gap:5px;padding:0 11px}.heroButtons{gap:7px}.heroCopy{margin-bottom:80px}.pager span{font-size:10px}.cardTitle{font-size:20px}.heroButtons svg{width:21px}
 }
 @media(max-height:520px) and (orientation:landscape){.tour{padding:9px;gap:6px}.full small{display:none}.tourTop .tabs button{padding:4px 12px}}
+.mobileShare{display:none}@media(max-width:740px){.mobileShare{display:block}.heroCopy p{text-wrap:balance}}

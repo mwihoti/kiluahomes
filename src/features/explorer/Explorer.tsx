@@ -24,7 +24,7 @@ export default function Explorer({plots,demo}:{plots:Plot[],demo:boolean}){
  tracking()
  function read(){
  const key=location.hash.slice(1).toUpperCase()
- if(['OVERVIEW','VILLAS'].includes(key)){if(code)history.replaceState(null,'','#'+code);return}
+ if(['OVERVIEW','VILLAS'].includes(key)){return}
  select(key)
  if(plots.some(p=>p.code===key)){type(key[0]);push(['Villa'])}
  }
