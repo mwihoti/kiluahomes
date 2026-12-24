@@ -245,5 +245,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 23,
+    "title": "Structural work on site",
+    "category": "Construction",
+    "width": 900,
+    "height": 1600,
+    "sha256": "9572254ab8589a90c8a5671fd75c6371e542d1a0922365b8fa9e064c9b5ec0fd",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
