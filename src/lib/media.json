@@ -180,5 +180,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 13,
+    "title": "Tiled staircase from above",
+    "category": "Inside",
+    "width": 694,
+    "height": 522,
+    "sha256": "edeb12d9df443b07fc20cbe98fe0091f1e8716487a59ed272ad185d834d7329c",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
