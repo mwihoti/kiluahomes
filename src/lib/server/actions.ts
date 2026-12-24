@@ -25,3 +25,26 @@ export async function decide(sql:SQL,me:Member,id:string,data:unknown){
  if(lead.representative)await sql`insert into kh.outbox(event,recipient,kind) select ${event},id,'decision' from kh.members where id=${lead.representative}`
  return {ok:true}
 }
+export async function updateLead(sql:SQL,me:Member,id:string,data:unknown){
+ const b=z.object({version,assigned:z.string(),stage:z.enum(['new','contacted','qualified','won','lost']),note:note.default(''),task:note.min(1),due:z.iso.datetime(),optOut:z.boolean().default(false)}).parse(data)
+ const lead=await lock(sql,id,b.version)
+ if(['won','lost'].includes(lead.stage))throw new Failure(409,'Lead is closed.')
+ if(lead.assigned!==b.assigned||b.stage==='won'||b.optOut)manager(me)
+ if(['won','lost'].includes(b.stage)&&!b.note)throw new Failure(422,'Supply evidence or loss reason.')
+ if(b.stage==='won'){
+ await sql`select pg_advisory_xact_lock(hashtextextended(${lead.code},1))`
+ const [plot]=await sql`select * from kh.plots where code=${lead.code} for update`
+ const [hold]=await sql`select lead from kh.reservations where code=${lead.code} and released is null`
+ if(!plot||plot.status==='sold'||(hold&&hold.lead!==id))throw new Failure(409,'Plot unavailable for this sale.')
+ await sql`insert into kh.sales values(${id},kh.actor(),${b.note},now())`
+ await sql`insert into kh.plot_history(development,code,actor,previous,reason) select development,code,kh.actor(),to_jsonb(p),'Verified sale' from kh.plots p where code=${lead.code}`
+ await sql`update kh.reservations set released=now() where code=${lead.code} and released is null`
+ await sql`update kh.plots set status='sold',version=version+1 where code=${lead.code}`
+ }
+ if(b.optOut)await sql`insert into kh.consents(lead,notice,marketing) values(${id},'withdrawal',false)`
+ const [assignee]=await sql`select name from kh.members where id=${b.assigned}`
+ if(!assignee)throw new Failure(422,'Unknown assignee.')
+ await sql`update kh.leads set stage=${b.stage},assigned=${b.assigned},task=${b.task},due=${b.due} where id=${id}`
+ await record(sql,id,'Stage · '+b.stage,[assignee.name,b.task,b.due,b.note,b.optOut?'Marketing withdrawn':''].filter(Boolean).join(' · '))
+ return {ok:true}
+}
