@@ -12,7 +12,7 @@ export async function next(send=deliver){
  from pending p where o.id=p.id returning o.*
  )
  select c.id,c.kind,c.attempts,l.ref,l.code,m.email,m.active,l.kind channel,
- (c.visit is not null and (v.version<>c.revision or v.status<>'confirmed' or v.starts<=now())) outdated
+ ((c.kind='escalation' and exists(select from kh.decisions where lead=l.id)) or c.visit is not null and (v.version<>c.revision or v.status<>'confirmed' or v.starts<=now())) outdated
  from claimed c join kh.members m on m.id=c.recipient join kh.events e on e.id=c.event
  join kh.leads l on l.id=e.lead left join kh.visits v on v.id=c.visit where c.state='leased'`
  return row
@@ -33,7 +33,25 @@ export async function next(send=deliver){
  })
  return true
 }
+export async function escalate(){
+ return asRole('kh_worker',async sql=>sql`
+ with due as (
+ select l.id from kh.leads l
+ where now() >= l.created + case extract(isodow from l.created at time zone 'Africa/Nairobi')
+ when 5 then interval '3 days' when 6 then interval '2 days' else interval '1 day' end
+ and not exists(select from kh.decisions d where d.lead=l.id)
+ and not exists(select from kh.events e where e.lead=l.id and e.action='Review overdue')
+ and exists(select from kh.members m where m.development=l.development and m.active and m.role='backup')
+ ), added as (
+ insert into kh.events(lead,action) select id,'Review overdue' from due on conflict do nothing returning id,lead
+ )
+ insert into kh.outbox(event,recipient,kind)
+ select a.id,m.id,'escalation' from added a join kh.leads l on l.id=a.lead
+ join kh.members m on m.development=l.development and m.active and m.role='backup'
+ returning id`)
+}
 export async function drain(){
+ await escalate()
  let processed=0
  while(processed<20&&await next())processed++
  return {processed}

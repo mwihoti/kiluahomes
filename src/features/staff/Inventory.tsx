@@ -1,3 +1,4 @@
+import {hasMedia} from '@/lib/client'
 import {useState} from 'react'
 import {values,type Save,time} from './types'
 import {type Plot,localDay} from '@/lib/types'
@@ -8,7 +9,7 @@ export default function Inventory({register,save,demo}:{register:Register,save:S
  return <div className="workspace">
  <div className="board form"><h3>Plot register</h3>
  <label>Plot<select value={code} onChange={e=>set(e.target.value)}><option value="">Choose a plot</option>{register.plots.map(p=><option key={p.code} value={p.code}>{p.code} · {p.status}{p.published?'':' · draft'}{!p.expires||Date.parse(p.expires)<Date.now()+604800000?' · review due':''}</option>)}</select></label>
- {demo&&<a className="link" href="/assets/24.webp" target="_blank" rel="noreferrer">Review source brochure</a>}
+ {demo&&hasMedia&&<a className="link" href="/assets/24.webp" target="_blank" rel="noreferrer">Review source brochure</a>}
  {register.history.filter(h=>h.code===code).map((h,i)=><div key={i}><strong>{time(h.created)} · {h.actor}</strong><p>{h.reason}</p><small>Previous · {h.previous.status} · {h.previous.price} KSh · v{h.previous.version}</small></div>)}
  </div>
  {plot&&<form key={plot.code+plot.version} className="board form" onSubmit={e=>{

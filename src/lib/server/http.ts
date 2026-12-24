@@ -23,9 +23,12 @@ export async function raw(req: Request, max = 8192) {
   return result + decoder.decode();
 }
 export async function body(req: Request) {
+  const origin=req.headers.get('origin')
+  const local=process.env.KH_SANDBOX==='true'&&
+    (origin==='http://127.0.0.1:3000'||origin==='http://localhost:3000')&&
+    new URL(origin).host===req.headers.get('host')
   if (
-    req.headers.get("origin") !==
-      (process.env.APP_URL || new URL(req.url).origin) ||
+    (!local&&origin!==(process.env.APP_URL||new URL(req.url).origin)) ||
     req.headers.get("content-type")?.split(";")[0] !== "application/json"
   )
     throw new Failure(403, "Use the site form");
