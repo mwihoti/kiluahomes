@@ -12,7 +12,7 @@ writeFileSync(
     "SESSION_SECRET=" + key(),
     "CRON_SECRET=" + key(),
     "APP_URL=http://localhost:3000",
-    "NEXT_PUBLIC_LOCAL_MEDIA=true",
+    "NEXT_PUBLIC_LOCAL_MEDIA=" + !process.argv.includes("--without-media"),
     "",
   ].join("\n"),
   { mode: 0o600, flag: "wx" },

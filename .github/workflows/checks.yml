@@ -1,0 +1,25 @@
+name: Kilua acceptance checks
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/setup.mjs --without-media
+      - run: docker compose --env-file .env.local up -d --wait
+      - run: npm run db
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - if: always()
+        run: docker compose --env-file .env.local down
