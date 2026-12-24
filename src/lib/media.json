@@ -297,5 +297,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 19,
+    "title": "Terrace surface works",
+    "category": "Construction",
+    "width": 900,
+    "height": 1600,
+    "sha256": "7c76c730798f702abb6e2f60e50fa701d05127dfc9e82b501f27cf40277060b1",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
