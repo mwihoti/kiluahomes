@@ -30,3 +30,8 @@ input[type=range]{padding:0}
 .plotList{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:9px}
 .plotList button{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
 .plotList b{display:block}
+.galleryGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.galleryGrid button{text-align:left;font-size:14px;align-self:start}
+.galleryGrid img{width:100%;aspect-ratio:1.4;object-fit:cover;border-radius:12px;margin-bottom:8px}
+.single img{height:62dvh;width:100%;object-fit:contain;background:#122b23;border-radius:12px}
+.single span{flex:1;font-size:14px}
