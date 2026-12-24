@@ -128,5 +128,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 4,
+    "title": "Tiled entrance steps",
+    "category": "Arrival",
+    "width": 694,
+    "height": 1234,
+    "sha256": "e2ee5c25ccc779891130c7b0c6b8a7ee54bb27db3462a6f2334ff1fb28e7fc46",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
