@@ -8,6 +8,7 @@ export type Member = {
 export type Lead = {
   id: string;
   ref: string;
+  created: string;
   code: string;
   name: string;
   phone: string;
@@ -27,6 +28,7 @@ export type Lead = {
   version: number;
   message: string;
   marketing: boolean;
+  eligible: boolean;
   visit?: string;
   source: { first: Source; last: Source };
   timeline: { action: string; note: string; created: string; actor: string }[];

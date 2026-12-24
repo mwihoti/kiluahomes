@@ -17,7 +17,7 @@ export async function queue(sql: SQL, page: number, filter: string) {
 }
 export async function detail(sql: SQL, id: string) {
   const [lead] =
-    await sql`select l.*, d.decision,d.reason, v.id visit,v.status,v.starts,v.preferred::text,
+    await sql`select l.*,exists(select from kh.audience where id=l.id) eligible, d.decision,d.reason, v.id visit,v.status,v.starts,v.preferred::text,
  (select marketing from kh.consents where lead=l.id order by created desc limit 1) marketing
  from kh.leads l left join kh.decisions d on d.lead=l.id left join kh.visits v on v.lead=l.id where l.id=${id}`;
   if (!lead) throw new Failure(404, "Enquiry unavailable");

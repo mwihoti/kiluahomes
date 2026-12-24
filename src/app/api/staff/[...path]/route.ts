@@ -6,6 +6,14 @@ import { decide, updateLead } from "@/lib/server/actions";
 import { visit } from "@/lib/server/visits";
 import { inventory } from "@/lib/server/inventory";
 import { report } from "@/lib/server/report";
+import {
+  dashboard,
+  prospects,
+  outreach,
+  segment,
+} from "@/lib/server/marketing";
+import { writeCampaign } from "@/lib/server/campaigns";
+import { addLead } from "@/lib/server/intake";
 type Context = { params: Promise<{ path: string[] }> };
 function handle(req: Request, ctx: Context) {
   return api(async () => {
@@ -15,6 +23,19 @@ function handle(req: Request, ctx: Context) {
     const query = new URL(req.url).searchParams;
     const data = req.method === "GET" ? null : await body(req);
     return staff<unknown>(actor, async (sql, me) => {
+      if (area === "marketing" && req.method === "GET")
+        return dashboard(sql, me, Number(query.get("days") || 30));
+      if (area === "search" && req.method === "POST")
+        return prospects(sql, me, data);
+      if (area === "segments" && req.method === "POST")
+        return segment(sql, me, data);
+      if (area === "manual" && req.method === "POST")
+        return addLead(sql, me, data);
+      if (area === "campaigns") {
+        if (!id && req.method === "POST") return writeCampaign(sql, me, data);
+        if (id && req.method === "PATCH")
+          return writeCampaign(sql, me, data, z.uuid().parse(id));
+      }
       if (req.method === "GET") {
         if (area === "leads") {
           if (id) return detail(sql, z.uuid().parse(id));
@@ -43,6 +64,7 @@ function handle(req: Request, ctx: Context) {
           return report(sql, me, query.get("download") === "1");
       } else if (req.method === "POST" && area === "leads") {
         z.uuid().parse(id);
+        if (action === "outreach") return outreach(sql, me, id, data);
         if (action === "decision") return decide(sql, me, id, data);
         if (action === "visits") return visit(sql, me, id, data, false);
       } else if (req.method === "PATCH") {
