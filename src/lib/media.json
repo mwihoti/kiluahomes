@@ -284,5 +284,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 18,
+    "title": "Wall finishing",
+    "category": "Construction",
+    "width": 900,
+    "height": 1600,
+    "sha256": "bcab990cf2e17f7f46139e59aec79bc3020186b3dbe5273f714a2391bc3531e6",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
