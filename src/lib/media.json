@@ -102,5 +102,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 7,
+    "title": "Side elevation with ladder",
+    "category": "Arrival",
+    "width": 694,
+    "height": 522,
+    "sha256": "a4c134e47ef4f6103a4c599c2557c5c3da6723af3a23b1c87911757f91482742",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
