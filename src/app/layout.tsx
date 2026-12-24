@@ -1,5 +1,5 @@
-import '@fontsource-variable/dm-sans/latin.css'
-import '@fontsource-variable/source-serif-4/latin.css'
+import '@fontsource-variable/dm-sans/index.css'
+import '@fontsource-variable/source-serif-4/index.css'
 import '@/styles/base.css'
 import '@/styles/home.css'
 import '@/styles/dialog.css'
