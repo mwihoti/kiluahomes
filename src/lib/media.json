@@ -219,5 +219,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 21,
+    "title": "Excavation and groundworks",
+    "category": "Construction",
+    "width": 900,
+    "height": 1600,
+    "sha256": "682cf48b2a1b588c09effc247e6b42427a5c744f403d1a7c5704550062bff91e",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
