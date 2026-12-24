@@ -8,10 +8,11 @@ export default function Ring(){
  const [pos,set]=useState(0),[drag,dragging]=useState(false),[play,spin]=useState(false),[zoom,scale]=useState(1)
  const origin=useRef([0,0,0])
  const current=wrap(Math.round(pos),frames.length)
+ const visible=Array.from({length:5},(_,i)=>Math.round(pos)+i-2)
  const pointers=useRef(new Map<number,number[]>())
  const pinch=useRef([1,1])
  function distance(){const [a,b]=Array.from(pointers.current.values());return Math.hypot(a[0]-b[0],a[1]-b[1])||1}
- const move=(n:number)=>{spin(false);set(Math.round(pos)+n)}
+ const move=(n:number)=>{spin(false);if(Math.abs(n)>1){dragging(true);requestAnimationFrame(()=>requestAnimationFrame(()=>dragging(false)))}set(Math.round(pos)+n)}
  const magnify=(n:number)=>scale(Math.min(2,Math.max(0.8,n)))
  useEffect(()=>{
  if(!play)return
@@ -30,10 +31,10 @@ export default function Ring(){
  set(origin.current[1]+(origin.current[0]-e.clientX)/(e.currentTarget.clientWidth*0.52))}}
  onPointerUp={end} onPointerCancel={end}>
  <div className="wheel" style={{transform:'translateZ(var(--radius)) rotateY('+pos*30+'deg)',transition:drag?'none':undefined}}>
- {frames.map((m,i)=><div className="frame" aria-hidden={i!==current} key={m.id} style={{transform:'rotateY('+(-i*30)+'deg) translateZ(calc(-1 * var(--radius)))'}}><img src={asset(m.id)} alt={m.title} draggable={false} style={{transform:'scale('+zoom+')',objectFit:m.height>m.width?'contain':'cover'}}/></div>)}</div>
+ {visible.map(i=>{const m=frames[wrap(i,frames.length)];return <div className="frame" aria-hidden={i!==Math.round(pos)} key={i} style={{transform:'rotateY('+(-i*30)+'deg) translateZ(calc(-1 * var(--radius)))'}}><img src={asset(m.id)} alt={m.title} draggable={false} style={{transform:'scale('+zoom+')',objectFit:m.height>m.width?'contain':'cover'}}/></div>})}</div>
  <span className="caption" aria-live="polite">{current+1} / 12 · {frames[current].title}</span></div>
  <div className="row controls"><button aria-label="Previous stop" onClick={()=>move(-1)}><ArrowLeft/></button><button aria-label={play?'Pause':'Play'} onClick={()=>spin(!play)}>{play?<Pause/>:<Play/>}</button><button aria-label="Next stop" onClick={()=>move(1)}><ArrowRight/></button>
  <select aria-label="Jump to stop" value={current} onChange={e=>{let d=+e.target.value-current;move(d>6?d-12:d< -6?d+12:d)}}>{frames.map((f,i)=><option key={i} value={i}>{f.title}</option>)}</select>
- <button aria-label="Zoom out" onClick={()=>magnify(zoom-0.2)}><Minus/></button><button aria-label="Zoom in" onClick={()=>magnify(zoom+0.2)}><Plus/></button><button aria-label="Reset" onClick={()=>{spin(false);set(0);scale(1)}}><RotateCcw/></button></div>
+ <button aria-label="Zoom out" onClick={()=>magnify(zoom-0.2)}><Minus/></button><button aria-label="Zoom in" onClick={()=>magnify(zoom+0.2)}><Plus/></button><button aria-label="Reset" onClick={()=>{move(-Math.round(pos));scale(1)}}><RotateCcw/></button></div>
  <small>Drag to turn through linked site photos. Each image shows a separate viewpoint.</small></>
 }
