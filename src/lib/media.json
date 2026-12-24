@@ -310,5 +310,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 20,
+    "title": "Terrace and surrounding palms",
+    "category": "Construction",
+    "width": 900,
+    "height": 1600,
+    "sha256": "0bece1c23a40b6df1b9c6cb99a0a7ad9882c8d4ee2cd3791626342a513d5540e",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
