@@ -193,5 +193,18 @@
     "captured": null,
     "approvedBy": null,
     "expires": null
+  },
+  {
+    "id": 12,
+    "title": "Covered walkway overlooking trees",
+    "category": "Inside",
+    "width": 694,
+    "height": 522,
+    "sha256": "21156372f42596c8af4dcf064a364e4bd0f6f6c1ddd091ee06953660c4fe66fc",
+    "version": 1,
+    "rights": "review",
+    "captured": null,
+    "approvedBy": null,
+    "expires": null
   }
 ]
