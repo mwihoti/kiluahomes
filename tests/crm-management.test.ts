@@ -86,3 +86,12 @@ scenario(
     );
   },
 );
+scenario(
+  "Require a loss reason before closing an opportunity",
+  async ({ sql, me, a, rep }) => {
+    await assert.rejects(
+      updateLead(sql, me, a.id, { ...update(rep), stage: "lost", note: " " }),
+      { status: 422 },
+    );
+  },
+);
