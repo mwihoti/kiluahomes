@@ -49,3 +49,12 @@ scenario(
     );
   },
 );
+scenario(
+  "Require a descriptive outreach note after trimming",
+  async ({ sql, me, a, campaign }) => {
+    await assert.rejects(
+      outreach(sql, me, a.id, { ...call(campaign), note: "  " }),
+      ZodError,
+    );
+  },
+);
