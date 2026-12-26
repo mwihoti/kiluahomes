@@ -102,3 +102,11 @@ scenario("Reject links to sold inventory", async ({ sql, me }) => {
     status: 422,
   });
 });
+scenario(
+  "Require valid price verification before linking an expired offer",
+  async ({ sql, me }) => {
+    await assert.rejects(writeCampaign(sql, me, { ...draft, plot: "L06" }), {
+      status: 422,
+    });
+  },
+);
