@@ -38,3 +38,9 @@ test("Normalize retry key casing before comparing enquiry fingerprints", () => {
     input.key,
   );
 });
+
+test("Map formatted Kenyan and international numbers to one contact key", () => {
+  const phones = ["0712 345 678", "+254 712-345-678", "(0712) 345678"];
+  for (const phone of phones)
+    assert.equal(enquiry.parse({ ...input, phone }).phone, input.phone);
+});
