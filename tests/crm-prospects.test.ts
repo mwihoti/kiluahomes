@@ -14,3 +14,12 @@ scenario(
     assert.deepEqual(await names(ctx, { query: "  aDa nOr  " }), ["Ada North"]);
   },
 );
+scenario(
+  "Find international phone records by a local Kenyan prefix",
+  async (ctx) => {
+    assert.deepEqual(await names(ctx, { query: "071234" }), [
+      "Ada North",
+      "Brian West",
+    ]);
+  },
+);
