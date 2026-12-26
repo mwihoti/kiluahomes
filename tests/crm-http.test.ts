@@ -84,3 +84,13 @@ test("Identify invalid CRM fields without reflecting submitted values", async ()
   assert.equal(response.status, 422);
   assert.deepEqual(await response.json(), { error: "Check budget." });
 });
+
+test("Convert database write conflicts to safe retry responses", async () => {
+  for (const code of ["23505", "40001", "23P01"]) {
+    const response = await api(async () => {
+      throw { code, detail: "Confidential record" };
+    });
+    assert.equal(response.status, 409);
+    assert.doesNotMatch(await response.text(), /Confidential/);
+  }
+});
