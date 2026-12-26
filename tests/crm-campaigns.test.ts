@@ -36,3 +36,14 @@ scenario(
     assert.match(c.tag, /^kilua-[a-f0-9]{10}$/);
   },
 );
+scenario(
+  "Give repeat campaign titles independent tracking tags",
+  async ({ sql, me }) => {
+    await writeCampaign(sql, me, draft);
+    await writeCampaign(sql, me, draft);
+    const tags = (await campaigns(sql, me))
+      .filter((c) => c.name === "Coast & Sea")
+      .map((c) => c.tag);
+    assert.equal(new Set(tags).size, 2);
+  },
+);
