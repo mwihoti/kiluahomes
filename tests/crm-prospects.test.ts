@@ -34,3 +34,13 @@ scenario(
     assert.deepEqual(await names(ctx, { query: "%" }), []);
   },
 );
+scenario("Combine villa size with stage and plot code filters", async (ctx) => {
+  assert.deepEqual(
+    await names(ctx, { query: "s05", stage: "qualified", villa: "S" }),
+    ["Brian West"],
+  );
+  assert.deepEqual(
+    await names(ctx, { query: "s05", stage: "qualified", villa: "L" }),
+    [],
+  );
+});
