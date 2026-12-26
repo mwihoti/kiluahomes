@@ -61,3 +61,13 @@ scenario(
     });
   },
 );
+scenario(
+  "Keep tentative visits off the reminder queue",
+  async ({ sql, me, a }) => {
+    const v = await visit(sql, me, a.id, booking("proposed"), false);
+    assert.equal(
+      (await sql`select id from kh.outbox where visit=${v.id}`).length,
+      0,
+    );
+  },
+);
