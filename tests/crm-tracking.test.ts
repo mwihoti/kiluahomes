@@ -62,3 +62,12 @@ test("Send campaign visitors to the public explorer without staff query data", (
   assert.equal(url.pathname, "/");
   assert.equal(url.searchParams.has("session"), false);
 });
+
+test("Limit public attribution fields to the campaign and referral contract", () => {
+  assert.deepEqual(Object.fromEntries(link().searchParams), {
+    utm_source: "instagram",
+    utm_medium: "paid-social",
+    utm_campaign: "open-weekend",
+    ref: "daniel",
+  });
+});
