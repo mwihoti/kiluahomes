@@ -118,3 +118,15 @@ scenario(
     ]);
   },
 );
+scenario(
+  "Preserve the matching lead total across paginated searches",
+  async ({ sql, me, c, d }) => {
+    const page = await prospects(sql, me, { ...initial, page: 1 }, 2);
+    assert.equal(page.total, 4);
+    assert.deepEqual(
+      page.rows.map((p) => p.id),
+      [c.id, d.id],
+    );
+    assert.equal("total" in page.rows[0], false);
+  },
+);
