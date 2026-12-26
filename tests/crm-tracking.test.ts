@@ -75,3 +75,10 @@ test("Limit public attribution fields to the campaign and referral contract", ()
 test("Route overview campaigns without an inherited villa fragment", () => {
   assert.equal(link({ plot: null }).hash, "");
 });
+
+test("Keep uncredited links free of placeholder referral codes", () => {
+  assert.equal(
+    link({ referral: null, representative: null }).searchParams.has("ref"),
+    false,
+  );
+});
