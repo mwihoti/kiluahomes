@@ -65,3 +65,12 @@ scenario(
     );
   },
 );
+scenario(
+  "Block negative spend on existing campaigns",
+  async ({ sql, me, campaign }) => {
+    await assert.rejects(
+      writeCampaign(sql, me, { ...details, spent: -1, version: 1 }, campaign),
+      ZodError,
+    );
+  },
+);
