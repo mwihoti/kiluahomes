@@ -68,3 +68,11 @@ test("Keep committed lead receipts private and preserve the creation status", as
   assert.equal(response.headers.get("cache-control"), "private, no-store");
   assert.deepEqual(await response.json(), receipt);
 });
+
+test("Preserve retry guidance when intake is rate limited", async () => {
+  const response = await api(async () => {
+    throw new Failure(429, "Try again later.");
+  });
+  assert.equal(response.status, 429);
+  assert.deepEqual(await response.json(), { error: "Try again later." });
+});
