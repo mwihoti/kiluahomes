@@ -49,3 +49,10 @@ scenario(
     ]);
   },
 );
+scenario(
+  "Retain past qualifications when a prospect is later lost",
+  async ({ sql, me, c }) => {
+    await sql`insert into kh.events(lead,actor,action) values(${c.id},${me.id},'Stage · qualified')`;
+    assert.equal((await dashboard(sql, me, 7)).current.qualified, 2);
+  },
+);
