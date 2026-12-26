@@ -103,3 +103,13 @@ scenario(
     });
   },
 );
+scenario(
+  "Save follow-up details with the new owner and lead revision",
+  async ({ sql, me, a, backup }) => {
+    const data = update(backup);
+    await updateLead(sql, me, a.id, data);
+    const [lead] =
+      await sql`select stage,assigned,version,task,due from kh.leads where id=${a.id}`;
+    assert.deepEqual(lead, { ...data, due: new Date(data.due), version: 2 });
+  },
+);
