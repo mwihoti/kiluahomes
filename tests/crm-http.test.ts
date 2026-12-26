@@ -37,3 +37,10 @@ test("Reject form-encoded payloads on JSON staff endpoints", async () => {
   });
   await assert.rejects(body(req), { status: 403 });
 });
+
+test("Return a validation error for truncated campaign JSON", async () => {
+  await assert.rejects(body(form('{"campaign":')), {
+    status: 422,
+    message: "Invalid JSON",
+  });
+});
