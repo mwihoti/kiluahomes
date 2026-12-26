@@ -51,3 +51,8 @@ test("Distinguish a missing request stream from an empty object", async () => {
     message: "Missing body",
   });
 });
+
+test("Allow webhook bodies exactly at their byte limit", async () => {
+  const payload = "é".repeat(50);
+  assert.equal(await raw(form(payload), 100), payload);
+});
