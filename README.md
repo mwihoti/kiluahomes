@@ -29,6 +29,12 @@ The public Git repository excludes the original review photos and brochure. The 
 - Choose a plot on the master plan or from the list. The calculator, enquiry, sharing and reload use the same code. Sold or stale offers require an explicit alternatives request. All sandbox prices are examples.
 - Use fictional details to request a visit or callback. The server records attribution, consent and jobs in one transaction before returning a receipt. A visit remains pending until staff confirm.
 
+## Marketing CRM
+
+Open [Marketing overview](http://localhost:3000/staff) to compare lead sources, manage campaign budgets, create tracked villa links, save opt-in audience segments, capture walk-ins and schedule follow-ups. See the [marketing guide](docs/marketing.md) for the end-to-end workflow and reporting definitions.
+
+For existing local installations, run `npm run db` to apply the new migrations, then rebuild and restart the server. The synthetic seed includes four campaigns and 84 training enquiries.
+
 ## Review the inbox
 
 Sign in at [staff](http://localhost:3000/staff) with the generated `STAFF_PASSWORD` from the local `.env.local`. Use `owner` for coordinator actions, `daniel` for referral outcomes, `second` for an unrelated representative or `outsider` for the second organization. `admin` and `backup` are also available. Never use these synthetic accounts for live enquiries.

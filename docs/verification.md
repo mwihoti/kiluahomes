@@ -24,3 +24,9 @@ The review used local PostgreSQL 17, Node 26 and Chromium with software WebGL. A
 | Runtime dependencies | Local npm production audit reported zero known vulnerabilities at build time |
 
 A browser test verifies the canvas is removed each cycle. It does not measure GPU memory, device frame rate or field performance. Live services, device measurements, independent off-site recovery and owner sign-off remain open in [operations](operations.md).
+
+## Marketing CRM extension
+
+The production build and type check passed. A clean PostgreSQL 17 instance accepted all 15 migrations. The expanded suite passed 13 database and unit tests and 10 Chromium tests. The CRM journeys covered a campaign link to L05, opt-in, a recorded interaction, withdrawal, mobile lead capture, stage changes, representative access and saved segment removal. A second check of the local preview confirmed HTTP 401 for signed-out dashboard requests and no horizontal overflow at widths of 340, 390, 800, 1140 and 1440 pixels.
+
+See the [marketing guide](marketing.md) for the sandbox workflow. These checks used synthetic records and sent no marketing messages.
