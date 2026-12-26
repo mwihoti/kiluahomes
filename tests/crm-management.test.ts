@@ -44,3 +44,23 @@ scenario(
     assert.deepEqual(Array.from(jobs), [{ recipient: rep, kind: "decision" }]);
   },
 );
+scenario(
+  "Store manual dispute evidence alongside the coordinator identity",
+  async ({ sql, me, a }) => {
+    await decide(sql, me, a.id, {
+      version: 1,
+      decision: "dispute",
+      manual: true,
+      reason: "Duplicate",
+      evidence: "  Earlier form  ",
+    });
+    const [row] =
+      await sql`select actor,decision,reason,evidence from kh.decisions where lead=${a.id}`;
+    assert.deepEqual(row, {
+      actor: me.id,
+      decision: "dispute",
+      reason: "Duplicate",
+      evidence: "Earlier form",
+    });
+  },
+);
