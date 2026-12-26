@@ -26,3 +26,12 @@ scenario(
     );
   },
 );
+scenario(
+  "Require a reason for an existing buyer attribution ruling",
+  async ({ sql, me, a }) => {
+    await assert.rejects(
+      decide(sql, me, a.id, { version: 1, decision: "known" }),
+      { status: 422 },
+    );
+  },
+);
