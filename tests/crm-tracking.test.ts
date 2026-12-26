@@ -71,3 +71,7 @@ test("Limit public attribution fields to the campaign and referral contract", ()
     ref: "daniel",
   });
 });
+
+test("Route overview campaigns without an inherited villa fragment", () => {
+  assert.equal(link({ plot: null }).hash, "");
+});
