@@ -96,3 +96,18 @@ scenario(
     assert.deepEqual(lead, { responded: null, version: 2, marketing: false });
   },
 );
+scenario(
+  "Audit consent withdrawal once even when the action is retried",
+  async ({ sql, me, a }) => {
+    await outreach(sql, me, a.id, { action: "withdraw", version: 1 });
+    await assert.rejects(
+      outreach(sql, me, a.id, { action: "withdraw", version: 2 }),
+      { status: 409 },
+    );
+    const events = await sql`select action from kh.events where lead=${a.id}`;
+    assert.deepEqual(
+      Array.from(events, (e) => e.action),
+      ["Marketing withdrawn"],
+    );
+  },
+);
