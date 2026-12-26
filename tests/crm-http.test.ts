@@ -44,3 +44,10 @@ test("Return a validation error for truncated campaign JSON", async () => {
     message: "Invalid JSON",
   });
 });
+
+test("Distinguish a missing request stream from an empty object", async () => {
+  await assert.rejects(raw(new Request(origin)), {
+    status: 422,
+    message: "Missing body",
+  });
+});
