@@ -1,0 +1,19 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { enquiry } from "../src/lib/server/validation";
+import { notice } from "../src/lib/types";
+const input = {
+  name: "Example Buyer",
+  phone: "+254712345678",
+  key: crypto.randomUUID(),
+  kind: "callback",
+  code: "L05",
+  permission: true,
+  notice,
+};
+
+test("Default optional marketing permission to off for callback requests", () => {
+  const parsed = enquiry.parse(input);
+  assert.equal(parsed.marketing, false);
+  assert.equal(parsed.kind, "callback");
+});
