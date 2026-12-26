@@ -108,3 +108,13 @@ scenario(
     ]);
   },
 );
+scenario(
+  "Separate leads without a representative from direct traffic",
+  async (ctx) => {
+    assert.deepEqual(await names(ctx, { filter: "Unattributed" }), [
+      "Brian West",
+      "Carol South",
+      "David East",
+    ]);
+  },
+);
