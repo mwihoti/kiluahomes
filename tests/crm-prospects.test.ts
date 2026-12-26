@@ -44,3 +44,20 @@ scenario("Combine villa size with stage and plot code filters", async (ctx) => {
     [],
   );
 });
+scenario(
+  "Narrow a campaign to one assignee across channel casing",
+  async (ctx) => {
+    assert.deepEqual(
+      await names(ctx, {
+        campaign: "open-day",
+        assigned: ctx.rep,
+        channel: "INSTAGRAM",
+      }),
+      ["Ada North"],
+    );
+    assert.deepEqual(
+      await names(ctx, { campaign: "search", assigned: ctx.rep }),
+      [],
+    );
+  },
+);
