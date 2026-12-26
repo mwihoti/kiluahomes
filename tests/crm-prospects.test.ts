@@ -91,3 +91,9 @@ scenario("Remove decided enquiries from the review queue", async (ctx) => {
     "David East",
   ]);
 });
+scenario(
+  "Limit overdue work to open leads with elapsed deadlines",
+  async (ctx) => {
+    assert.deepEqual(await names(ctx, { filter: "Overdue" }), ["Ada North"]);
+  },
+);
