@@ -44,3 +44,11 @@ scenario(
     );
   },
 );
+scenario(
+  "Protect completed tours against rescheduling",
+  async ({ sql, me, b }) => {
+    await assert.rejects(visit(sql, me, b.id, booking("proposed"), false), {
+      status: 409,
+    });
+  },
+);
