@@ -95,3 +95,11 @@ scenario(
     );
   },
 );
+scenario(
+  "Prevent reopening a closed opportunity through a task edit",
+  async ({ sql, me, c }) => {
+    await assert.rejects(updateLead(sql, me, c.id, update(me.id)), {
+      status: 409,
+    });
+  },
+);
