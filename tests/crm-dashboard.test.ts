@@ -105,3 +105,15 @@ scenario(
     assert.deepEqual(Array.from(report.reps), [{ id: rep, name: "Agent" }]);
   },
 );
+scenario(
+  "Keep pending tasks and audience totals independent of report dates",
+  async ({ sql, me, a, b }) => {
+    const report = await dashboard(sql, me, 7);
+    assert.equal(report.overdue, 1);
+    assert.equal(report.audience, 2);
+    assert.deepEqual(
+      report.tasks.map((r) => r.id),
+      [a.id, b.id],
+    );
+  },
+);
