@@ -56,3 +56,12 @@ scenario(
     );
   },
 );
+scenario(
+  "Reject campaign budgets above the reporting ceiling",
+  async ({ sql, me }) => {
+    await assert.rejects(
+      writeCampaign(sql, me, { ...draft, budget: 2000000001 }),
+      ZodError,
+    );
+  },
+);
