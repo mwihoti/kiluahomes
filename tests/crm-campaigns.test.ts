@@ -141,3 +141,17 @@ scenario(
     assert.equal(c.leads, 0);
   },
 );
+scenario(
+  "Attribute each campaign revision to its actual editor",
+  async ({ sql, actor, backup, campaign }) => {
+    await writeCampaign(
+      sql,
+      await actor(backup),
+      { ...details, state: "Paused", version: 1 },
+      campaign,
+    );
+    const [c] =
+      await sql`select editor,version,state from kh.campaigns where id=${campaign}`;
+    assert.deepEqual(c, { editor: backup, version: 2, state: "Paused" });
+  },
+);
