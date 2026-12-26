@@ -87,3 +87,12 @@ scenario(
     );
   },
 );
+scenario(
+  "Keep withdrawal separate from first sales response time",
+  async ({ sql, me, a }) => {
+    await outreach(sql, me, a.id, { action: "withdraw", version: 1 });
+    const [lead] =
+      await sql`select responded,version,marketing from kh.marketing_leads where id=${a.id}`;
+    assert.deepEqual(lead, { responded: null, version: 2, marketing: false });
+  },
+);
