@@ -29,3 +29,18 @@ scenario(
     );
   },
 );
+scenario(
+  "Reject confirmations for appointment times in the past",
+  async ({ sql, me, a }) => {
+    await assert.rejects(
+      visit(
+        sql,
+        me,
+        a.id,
+        { ...booking("confirmed"), starts: new Date(0).toISOString() },
+        false,
+      ),
+      { status: 422 },
+    );
+  },
+);
