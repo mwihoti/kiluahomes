@@ -30,3 +30,10 @@ test("Require a verifiable browser origin for lead searches", async () => {
   req.headers.delete("origin");
   await assert.rejects(body(req), { status: 403 });
 });
+
+test("Reject form-encoded payloads on JSON staff endpoints", async () => {
+  const req = form("name=Test", {
+    "Content-Type": "application/x-www-form-urlencoded",
+  });
+  await assert.rejects(body(req), { status: 403 });
+});
