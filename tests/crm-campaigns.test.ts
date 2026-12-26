@@ -47,3 +47,12 @@ scenario(
     assert.equal(new Set(tags).size, 2);
   },
 );
+scenario(
+  "Reject fractional campaign costs in whole shilling budgets",
+  async ({ sql, me }) => {
+    await assert.rejects(
+      writeCampaign(sql, me, { ...draft, spent: 1.5 }),
+      ZodError,
+    );
+  },
+);
