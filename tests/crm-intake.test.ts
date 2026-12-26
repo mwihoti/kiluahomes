@@ -66,3 +66,13 @@ test("Reject staff assignment fields in public enquiry requests", () => {
     false,
   );
 });
+
+test("Strip unapproved tracking fields before storing referral history", () => {
+  const result = enquiry.parse({
+    ...input,
+    first: { ref: "daniel", phone: input.phone },
+    last: { utm_source: "google", email: "test@example.test" },
+  });
+  assert.deepEqual(result.first, { ref: "daniel" });
+  assert.deepEqual(result.last, { utm_source: "google" });
+});
