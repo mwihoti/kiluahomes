@@ -119,3 +119,11 @@ test("Preserve the last campaign across untagged villa navigation", (t) => {
   const prior = visit("?utm_source=instagram");
   assert.deepEqual(visit("?plot=L05"), prior);
 });
+
+test("Exclude unrelated personal fields from client attribution", (t) => {
+  const visit = tab(t);
+  const result = visit(
+    "?name=Example&phone=000&message=note&utm_medium=offline",
+  );
+  assert.deepEqual(result.last, { utm_medium: "offline" });
+});
