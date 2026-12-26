@@ -76,3 +76,10 @@ test("Strip unapproved tracking fields before storing referral history", () => {
   assert.deepEqual(result.first, { ref: "daniel" });
   assert.deepEqual(result.last, { utm_source: "google" });
 });
+
+test("Validate explicit alternatives requests without requiring a visit date", () => {
+  const parsed = enquiry.parse({ ...input, kind: "alternatives", code: "L01" });
+  assert.equal(parsed.kind, "alternatives");
+  assert.equal(parsed.code, "L01");
+  assert.equal(parsed.date, undefined);
+});
