@@ -70,3 +70,12 @@ scenario(
     assert.equal(report.campaigns[0].attended, 0);
   },
 );
+scenario(
+  "Count only verified wins as dashboard sales",
+  async ({ sql, me, a }) => {
+    await sql`update kh.leads set stage='won' where id=${a.id}`;
+    const { current } = await dashboard(sql, me, 30);
+    assert.equal(current.sales, 1);
+    assert.equal(current.qualified, 3);
+  },
+);
