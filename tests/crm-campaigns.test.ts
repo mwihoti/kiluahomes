@@ -110,3 +110,11 @@ scenario(
     });
   },
 );
+scenario(
+  "Exclude unpublished plots from public campaign destinations",
+  async ({ sql, me }) => {
+    await assert.rejects(writeCampaign(sql, me, { ...draft, plot: "S09" }), {
+      status: 422,
+    });
+  },
+);
