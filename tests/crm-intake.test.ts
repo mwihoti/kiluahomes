@@ -24,3 +24,10 @@ test("Keep project updates independent from permission to respond", () => {
     false,
   );
 });
+
+test("Reject superseded disclosure versions before capturing a lead", () => {
+  assert.equal(
+    enquiry.safeParse({ ...input, notice: "old-notice" }).success,
+    false,
+  );
+});
