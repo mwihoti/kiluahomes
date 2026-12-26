@@ -18,3 +18,9 @@ test("Accept UTF-8 JSON from the configured staff form", async () => {
   });
   assert.deepEqual(await body(req), { query: "L05" });
 });
+
+test("Reject staff form writes from an unrelated origin", async () => {
+  await assert.rejects(body(form("{}", { origin: "https://other.example" })), {
+    status: 403,
+  });
+});
