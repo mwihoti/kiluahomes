@@ -73,3 +73,16 @@ scenario(
     );
   },
 );
+scenario(
+  "Reserve verified sale approval for managers",
+  async ({ sql, actor, rep, a }) => {
+    await assert.rejects(
+      updateLead(sql, await actor(rep), a.id, {
+        ...update(rep),
+        stage: "won",
+        note: "Receipt",
+      }),
+      { status: 403 },
+    );
+  },
+);
