@@ -82,3 +82,12 @@ scenario(
 scenario("Keep completed appointments out of pending visits", async (ctx) => {
   assert.deepEqual(await names(ctx, { filter: "Visits" }), ["Ada North"]);
 });
+scenario("Remove decided enquiries from the review queue", async (ctx) => {
+  const { sql, me, b } = ctx;
+  await sql`insert into kh.decisions(lead,actor,decision) values(${b.id},${me.id},'accept')`;
+  assert.deepEqual(await names(ctx, { filter: "Review" }), [
+    "Ada North",
+    "Carol South",
+    "David East",
+  ]);
+});
