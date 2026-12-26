@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { prospects } from "../src/lib/server/marketing";
+import { initial, type Search } from "../src/features/marketing/types";
+import { scenario, type Context } from "./crm-fixture";
+
+async function names({ sql, me }: Context, criteria: Partial<Search>) {
+  const page = await prospects(sql, me, { ...initial, ...criteria });
+  return page.rows.map((p) => p.name);
+}
+
+scenario(
+  "Match buyer names across capitalization and outer whitespace",
+  async (ctx) => {
+    assert.deepEqual(await names(ctx, { query: "  aDa nOr  " }), ["Ada North"]);
+  },
+);
