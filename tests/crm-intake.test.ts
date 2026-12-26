@@ -17,3 +17,10 @@ test("Default optional marketing permission to off for callback requests", () =>
   assert.equal(parsed.marketing, false);
   assert.equal(parsed.kind, "callback");
 });
+
+test("Keep project updates independent from permission to respond", () => {
+  assert.equal(
+    enquiry.safeParse({ ...input, permission: false, marketing: true }).success,
+    false,
+  );
+});
