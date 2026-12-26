@@ -103,3 +103,12 @@ test("Let the first tagged visit follow an untracked page view", (t) => {
     last: { utm_source: "google" },
   });
 });
+
+test("Retain original credit when a second campaign reaches the same tab", (t) => {
+  const visit = tab(t);
+  visit("?ref=first&utm_campaign=arrival");
+  assert.deepEqual(visit("?ref=second&utm_campaign=return"), {
+    first: { ref: "first", utm_campaign: "arrival" },
+    last: { ref: "second", utm_campaign: "return" },
+  });
+});
