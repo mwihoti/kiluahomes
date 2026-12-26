@@ -93,3 +93,13 @@ test("Start an untagged visit with empty first and last attribution", (t) => {
   const visit = tab(t);
   assert.deepEqual(visit(""), { first: {}, last: {} });
 });
+
+test("Let the first tagged visit follow an untracked page view", (t) => {
+  const visit = tab(t);
+  visit("?preview=true");
+  const source = visit("?utm_source=google");
+  assert.deepEqual(source, {
+    first: { utm_source: "google" },
+    last: { utm_source: "google" },
+  });
+});
