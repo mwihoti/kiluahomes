@@ -98,3 +98,10 @@ scenario(
     assert.deepEqual(report.plots, ["L05", "S05"]);
   },
 );
+scenario(
+  "Return only referral partners for the development picker",
+  async ({ sql, me, rep }) => {
+    const report = await dashboard(sql, me, 30);
+    assert.deepEqual(Array.from(report.reps), [{ id: rep, name: "Agent" }]);
+  },
+);
