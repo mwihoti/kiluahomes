@@ -118,3 +118,12 @@ scenario(
     });
   },
 );
+scenario(
+  "Disallow coordinator accounts as referral partners",
+  async ({ sql, me }) => {
+    await assert.rejects(
+      writeCampaign(sql, me, { ...draft, representative: me.id }),
+      { status: 422 },
+    );
+  },
+);
