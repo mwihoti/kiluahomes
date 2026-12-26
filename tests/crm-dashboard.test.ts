@@ -27,3 +27,15 @@ scenario(
     });
   },
 );
+scenario(
+  "Fill empty dates through the Nairobi reporting day",
+  async ({ sql, me }) => {
+    const { days } = await dashboard(sql, me, 90);
+    assert.equal(days.length, 90);
+    assert.equal(days.at(-1)?.date, localDay());
+    assert.deepEqual(
+      days.slice(-7).map((d) => d.leads),
+      [1, 0, 0, 1, 0, 1, 0],
+    );
+  },
+);
