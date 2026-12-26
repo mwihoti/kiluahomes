@@ -56,3 +56,17 @@ scenario(
     assert.equal((await dashboard(sql, me, 7)).current.qualified, 2);
   },
 );
+scenario(
+  "Exclude disputed conversions while preserving enquiry volume",
+  async ({ sql, me, b, d }) => {
+    await sql`insert into kh.decisions(lead,actor,decision,reason) values(${b.id},${me.id},'dispute','duplicate'),(${d.id},${me.id},'dispute','duplicate')`;
+    const report = await dashboard(sql, me, 30);
+    assert.deepEqual(report.current, {
+      leads: 4,
+      qualified: 0,
+      visits: 0,
+      sales: 0,
+    });
+    assert.equal(report.campaigns[0].attended, 0);
+  },
+);
