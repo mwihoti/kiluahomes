@@ -79,3 +79,15 @@ scenario(
     assert.equal(current.qualified, 3);
   },
 );
+scenario(
+  "Scope the representative dashboard to accessible enquiries",
+  async ({ sql, actor, rep, a }) => {
+    const report = await dashboard(sql, await actor(rep), 30);
+    assert.equal(report.current.leads, 1);
+    assert.deepEqual(
+      report.recent.map((row) => row.id),
+      [a.id],
+    );
+    assert.equal(report.audience, 0);
+  },
+);
