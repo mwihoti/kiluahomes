@@ -49,3 +49,13 @@ test("Keep foreign contacts in their own calling region", () => {
   const result = enquiry.parse({ ...input, phone: "+1 (202) 555-0123" });
   assert.equal(result.phone, "+12025550123");
 });
+
+test("Trim buyer names and messages before persisting enquiry text", () => {
+  const result = enquiry.parse({
+    ...input,
+    name: "  Example Buyer ",
+    message: "  Morning visit  ",
+  });
+  assert.equal(result.name, input.name);
+  assert.equal(result.message, "Morning visit");
+});
