@@ -155,3 +155,13 @@ scenario(
     assert.deepEqual(c, { editor: backup, version: 2, state: "Paused" });
   },
 );
+scenario(
+  "Distinguish campaign enquiries from unique marketable contacts",
+  async ({ sql, me }) => {
+    const [c] = await campaigns(sql, me);
+    assert.deepEqual(
+      [c.leads, c.qualified, c.attended, c.sales, c.opted],
+      [2, 1, 1, 0, 1],
+    );
+  },
+);
