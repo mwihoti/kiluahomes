@@ -56,3 +56,7 @@ test("Allow webhook bodies exactly at their byte limit", async () => {
   const payload = "é".repeat(50);
   assert.equal(await raw(form(payload), 100), payload);
 });
+
+test("Measure multibyte request limits in bytes", async () => {
+  await assert.rejects(raw(form("é".repeat(51)), 100), { status: 413 });
+});
