@@ -31,3 +31,10 @@ test("Reject superseded disclosure versions before capturing a lead", () => {
     false,
   );
 });
+
+test("Normalize retry key casing before comparing enquiry fingerprints", () => {
+  assert.equal(
+    enquiry.parse({ ...input, key: input.key.toUpperCase() }).key,
+    input.key,
+  );
+});
