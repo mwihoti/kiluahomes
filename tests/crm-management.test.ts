@@ -113,3 +113,21 @@ scenario(
     assert.deepEqual(lead, { ...data, due: new Date(data.due), version: 2 });
   },
 );
+scenario(
+  "Record sale evidence and retire the plot on a verified win",
+  async ({ sql, me, a, rep }) => {
+    await updateLead(sql, me, a.id, {
+      ...update(rep),
+      stage: "won",
+      note: "Receipt 123",
+    });
+    const [sale] =
+      await sql`select s.actor,s.evidence,p.status,l.stage from kh.sales s join kh.leads l on s.lead=l.id join kh.plots p using(development,code) where l.id=${a.id}`;
+    assert.deepEqual(sale, {
+      actor: me.id,
+      evidence: "Receipt 123",
+      status: "sold",
+      stage: "won",
+    });
+  },
+);
