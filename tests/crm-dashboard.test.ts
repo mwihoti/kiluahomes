@@ -91,3 +91,10 @@ scenario(
     assert.equal(report.audience, 0);
   },
 );
+scenario(
+  "Show only active offers in the campaign plot picker",
+  async ({ sql, me }) => {
+    const report = await dashboard(sql, me, 30);
+    assert.deepEqual(report.plots, ["L05", "S05"]);
+  },
+);
