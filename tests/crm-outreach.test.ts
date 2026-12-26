@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { ZodError } from "zod";
+import { outreach } from "../src/lib/server/marketing";
+import { scenario } from "./crm-fixture";
+
+function call(campaign: string) {
+  return {
+    action: "log",
+    campaign,
+    version: 1,
+    contact: "Call",
+    note: "  Requested brochure  ",
+  };
+}
+
+scenario(
+  "Record the campaign and contact channel in the buyer timeline",
+  async ({ sql, me, a, campaign }) => {
+    await outreach(sql, me, a.id, { ...call(campaign), contact: "WhatsApp" });
+    const [event] =
+      await sql`select actor,action,note from kh.events where lead=${a.id}`;
+    assert.deepEqual(event, {
+      actor: me.id,
+      action: "Outreach · open-day",
+      note: "Open day · WhatsApp · Requested brochure",
+    });
+  },
+);
