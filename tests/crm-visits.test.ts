@@ -71,3 +71,17 @@ scenario(
     );
   },
 );
+scenario(
+  "Schedule a reminder one day before a confirmed tour",
+  async ({ sql, me, a }) => {
+    const data = booking("confirmed");
+    const v = await visit(sql, me, a.id, data, false);
+    const [job] =
+      await sql`select recipient,revision,run_at from kh.outbox where visit=${v.id} and kind='reminder'`;
+    assert.deepEqual(job, {
+      recipient: me.id,
+      revision: v.version,
+      run_at: new Date(Date.parse(data.starts) - 86400000),
+    });
+  },
+);
