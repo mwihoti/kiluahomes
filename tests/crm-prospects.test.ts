@@ -28,3 +28,9 @@ scenario("Look up a receipt reference regardless of case", async (ctx) => {
     "Carol South",
   ]);
 });
+scenario(
+  "Treat wildcard characters literally in prospect searches",
+  async (ctx) => {
+    assert.deepEqual(await names(ctx, { query: "%" }), []);
+  },
+);
