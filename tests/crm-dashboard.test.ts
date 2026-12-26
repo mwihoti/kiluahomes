@@ -39,3 +39,13 @@ scenario(
     );
   },
 );
+scenario(
+  "Rank traffic sources by volume and label missing campaign traffic",
+  async ({ sql, me }) => {
+    const { sources } = await dashboard(sql, me, 7);
+    assert.deepEqual(sources, [
+      { label: "instagram", count: 2 },
+      { label: "direct", count: 1 },
+    ]);
+  },
+);
