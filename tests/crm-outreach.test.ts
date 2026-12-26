@@ -58,3 +58,15 @@ scenario(
     );
   },
 );
+scenario(
+  "Decline outreach for paused campaigns without advancing the lead",
+  async ({ sql, me, a, campaign }) => {
+    await sql`update kh.campaigns set state='Paused' where id=${campaign}`;
+    await assert.rejects(outreach(sql, me, a.id, call(campaign)), {
+      status: 409,
+    });
+    const [lead] =
+      await sql`select version,responded from kh.leads where id=${a.id}`;
+    assert.deepEqual(lead, { version: 1, responded: null });
+  },
+);
