@@ -52,3 +52,12 @@ scenario(
     });
   },
 );
+scenario(
+  "Block no-show reports before the scheduled visit",
+  async ({ sql, me, a }) => {
+    const v = await visit(sql, me, a.id, booking("confirmed"), false);
+    await assert.rejects(visit(sql, me, v.id, booking("no-show", 2), true), {
+      status: 409,
+    });
+  },
+);
