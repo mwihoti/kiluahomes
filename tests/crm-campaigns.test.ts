@@ -127,3 +127,17 @@ scenario(
     );
   },
 );
+scenario(
+  "Resolve a valid plot and representative in a new campaign",
+  async ({ sql, me, rep }) => {
+    const { id } = await writeCampaign(sql, me, {
+      ...draft,
+      plot: "L05",
+      representative: rep,
+    });
+    const c = (await campaigns(sql, me)).find((row) => row.id === id)!;
+    assert.equal(c.referral, "coast");
+    assert.equal(c.plot, "L05");
+    assert.equal(c.leads, 0);
+  },
+);
