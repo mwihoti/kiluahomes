@@ -24,3 +24,9 @@ test("Reject staff form writes from an unrelated origin", async () => {
     status: 403,
   });
 });
+
+test("Require a verifiable browser origin for lead searches", async () => {
+  const req = form("{}");
+  req.headers.delete("origin");
+  await assert.rejects(body(req), { status: 403 });
+});
