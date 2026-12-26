@@ -97,3 +97,8 @@ scenario(
     );
   },
 );
+scenario("Reject links to sold inventory", async ({ sql, me }) => {
+  await assert.rejects(writeCampaign(sql, me, { ...draft, plot: "S01" }), {
+    status: 422,
+  });
+});
