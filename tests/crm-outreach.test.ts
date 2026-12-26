@@ -70,3 +70,11 @@ scenario(
     assert.deepEqual(lead, { version: 1, responded: null });
   },
 );
+scenario(
+  "Require a visible campaign for outreach attribution",
+  async ({ sql, me, a }) => {
+    await assert.rejects(outreach(sql, me, a.id, call(crypto.randomUUID())), {
+      status: 409,
+    });
+  },
+);
