@@ -36,3 +36,16 @@ scenario(
     assert.deepEqual(lead, { preserved: true, version: 2 });
   },
 );
+scenario(
+  "Reject stale outreach logs without another contact event",
+  async ({ sql, me, a, campaign }) => {
+    await outreach(sql, me, a.id, call(campaign));
+    await assert.rejects(outreach(sql, me, a.id, call(campaign)), {
+      status: 409,
+    });
+    assert.equal(
+      (await sql`select id from kh.events where lead=${a.id}`).length,
+      1,
+    );
+  },
+);
