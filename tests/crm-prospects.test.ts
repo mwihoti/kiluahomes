@@ -61,3 +61,12 @@ scenario(
     );
   },
 );
+scenario(
+  "List both enquiries for a duplicate phone in newest first order",
+  async (ctx) => {
+    assert.deepEqual(await names(ctx, { filter: "Duplicates" }), [
+      "Ada North",
+      "Brian West",
+    ]);
+  },
+);
