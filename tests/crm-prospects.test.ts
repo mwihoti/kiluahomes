@@ -79,3 +79,6 @@ scenario(
     ]);
   },
 );
+scenario("Keep completed appointments out of pending visits", async (ctx) => {
+  assert.deepEqual(await names(ctx, { filter: "Visits" }), ["Ada North"]);
+});
