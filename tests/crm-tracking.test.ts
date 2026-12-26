@@ -88,3 +88,8 @@ test("Encode spaces in referral codes without changing their tracked value", (t)
   const url = link({ referral: "coast team" });
   assert.equal(visit(url.search).first.ref, "coast team");
 });
+
+test("Start an untagged visit with empty first and last attribution", (t) => {
+  const visit = tab(t);
+  assert.deepEqual(visit(""), { first: {}, last: {} });
+});
