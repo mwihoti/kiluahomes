@@ -70,3 +70,12 @@ scenario(
     ]);
   },
 );
+scenario(
+  "Include just the latest permission per phone in the audience",
+  async (ctx) => {
+    assert.deepEqual(await names(ctx, { filter: "Audience" }), [
+      "Ada North",
+      "David East",
+    ]);
+  },
+);
