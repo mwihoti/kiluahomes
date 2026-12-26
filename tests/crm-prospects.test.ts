@@ -23,3 +23,8 @@ scenario(
     ]);
   },
 );
+scenario("Look up a receipt reference regardless of case", async (ctx) => {
+  assert.deepEqual(await names(ctx, { query: ctx.c.ref.toUpperCase() }), [
+    "Carol South",
+  ]);
+});
