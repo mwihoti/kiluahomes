@@ -64,3 +64,12 @@ scenario(
     });
   },
 );
+scenario(
+  "Stop representatives transferring their assigned prospects",
+  async ({ sql, actor, rep, a, backup }) => {
+    await assert.rejects(
+      updateLead(sql, await actor(rep), a.id, update(backup)),
+      { status: 403 },
+    );
+  },
+);
