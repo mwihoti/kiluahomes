@@ -78,3 +78,12 @@ scenario(
     });
   },
 );
+scenario(
+  "Prevent assigned representatives from recording campaign contacts",
+  async ({ sql, actor, rep, a, campaign }) => {
+    await assert.rejects(
+      outreach(sql, await actor(rep), a.id, call(campaign)),
+      { status: 403 },
+    );
+  },
+);
