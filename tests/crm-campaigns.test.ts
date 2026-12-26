@@ -83,3 +83,17 @@ scenario(
     );
   },
 );
+scenario(
+  "Prevent tracking medium changes during campaign edits",
+  async ({ sql, me, campaign }) => {
+    await assert.rejects(
+      writeCampaign(
+        sql,
+        me,
+        { ...details, version: 1, medium: "cpc" },
+        campaign,
+      ),
+      ZodError,
+    );
+  },
+);
