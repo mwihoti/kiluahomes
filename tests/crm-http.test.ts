@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { z } from "zod";
+import { api, body, raw, Failure } from "../src/lib/server/http";
+
+const origin = process.env.APP_URL || "https://kilua.example";
+function form(value: string, headers: Record<string, string> = {}) {
+  return new Request(origin + "/api/staff/search", {
+    method: "POST",
+    headers: { origin, "Content-Type": "application/json", ...headers },
+    body: value,
+  });
+}
+
+test("Accept UTF-8 JSON from the configured staff form", async () => {
+  const req = form('{"query":"L05"}', {
+    "Content-Type": "application/json; charset=utf-8",
+  });
+  assert.deepEqual(await body(req), { query: "L05" });
+});
