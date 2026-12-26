@@ -28,3 +28,11 @@ scenario(
     assert.match(c.tag, /^coast-sea-[a-f0-9]{10}$/);
   },
 );
+scenario(
+  "Use a stable tag prefix for titles without Latin letters",
+  async ({ sql, me }) => {
+    const { id } = await writeCampaign(sql, me, { ...draft, name: "海岸" });
+    const c = (await campaigns(sql, me)).find((row) => row.id === id)!;
+    assert.match(c.tag, /^kilua-[a-f0-9]{10}$/);
+  },
+);
