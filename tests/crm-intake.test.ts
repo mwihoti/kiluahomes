@@ -59,3 +59,10 @@ test("Trim buyer names and messages before persisting enquiry text", () => {
   assert.equal(result.name, input.name);
   assert.equal(result.message, "Morning visit");
 });
+
+test("Reject staff assignment fields in public enquiry requests", () => {
+  assert.equal(
+    enquiry.safeParse({ ...input, assigned: "owner" }).success,
+    false,
+  );
+});
