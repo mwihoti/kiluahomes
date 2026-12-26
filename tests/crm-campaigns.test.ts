@@ -74,3 +74,12 @@ scenario(
     );
   },
 );
+scenario(
+  "Keep unrecognized acquisition channels out of campaign reports",
+  async ({ sql, me }) => {
+    await assert.rejects(
+      writeCampaign(sql, me, { ...draft, channel: "Unlisted" }),
+      ZodError,
+    );
+  },
+);
