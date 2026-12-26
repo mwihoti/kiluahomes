@@ -60,3 +60,11 @@ test("Allow webhook bodies exactly at their byte limit", async () => {
 test("Measure multibyte request limits in bytes", async () => {
   await assert.rejects(raw(form("é".repeat(51)), 100), { status: 413 });
 });
+
+test("Keep committed lead receipts private and preserve the creation status", async () => {
+  const receipt = { ref: "KH-EXAMPLE", kind: "callback" };
+  const response = await api(async () => receipt, 201);
+  assert.equal(response.status, 201);
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
+  assert.deepEqual(await response.json(), receipt);
+});
