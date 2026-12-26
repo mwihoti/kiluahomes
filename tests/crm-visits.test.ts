@@ -85,3 +85,15 @@ scenario(
     });
   },
 );
+scenario(
+  "Allow back-to-back tours at the exact one-hour boundary",
+  async ({ sql, me, a, b }) => {
+    const data = booking("confirmed");
+    await sql`update kh.visits set status='confirmed',starts=${data.starts}::timestamptz-interval '1 hour' where lead=${b.id}`;
+    await visit(sql, me, a.id, data, false);
+    assert.equal(
+      (await sql`select id from kh.visits where status='confirmed'`).length,
+      2,
+    );
+  },
+);
