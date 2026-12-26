@@ -127,3 +127,15 @@ test("Exclude unrelated personal fields from client attribution", (t) => {
   );
   assert.deepEqual(result.last, { utm_medium: "offline" });
 });
+
+test("Discard malformed campaign tags while keeping valid source fields", (t) => {
+  const visit = tab(t);
+  const query = new URLSearchParams({
+    utm_campaign: "a".repeat(81),
+    ref: "bad/code",
+    utm_source: "paid-social",
+  });
+  assert.deepEqual(visit(query.toString()).first, {
+    utm_source: "paid-social",
+  });
+});
