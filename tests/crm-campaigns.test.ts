@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import { ZodError } from "zod";
+import { campaigns, writeCampaign } from "../src/lib/server/campaigns";
+import { scenario } from "./crm-fixture";
+
+const details = {
+  name: "  Coast & Sea  ",
+  budget: 20000,
+  spent: 0,
+  copy: "  Book a tour  ",
+  state: "Draft",
+};
+const draft = {
+  ...details,
+  channel: "Facebook",
+  medium: "paid-social",
+  plot: null,
+  representative: null,
+};
+
+scenario(
+  "Trim campaign copy and normalize punctuation in tracking tags",
+  async ({ sql, me }) => {
+    const { id } = await writeCampaign(sql, me, draft);
+    const c = (await campaigns(sql, me)).find((row) => row.id === id)!;
+    assert.equal(c.copy, "Book a tour");
+    assert.equal(c.name, "Coast & Sea");
+    assert.match(c.tag, /^coast-sea-[a-f0-9]{10}$/);
+  },
+);
