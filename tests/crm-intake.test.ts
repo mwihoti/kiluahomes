@@ -44,3 +44,8 @@ test("Map formatted Kenyan and international numbers to one contact key", () => 
   for (const phone of phones)
     assert.equal(enquiry.parse({ ...input, phone }).phone, input.phone);
 });
+
+test("Keep foreign contacts in their own calling region", () => {
+  const result = enquiry.parse({ ...input, phone: "+1 (202) 555-0123" });
+  assert.equal(result.phone, "+12025550123");
+});
