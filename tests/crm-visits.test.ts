@@ -20,3 +20,12 @@ scenario(
     );
   },
 );
+scenario(
+  "Return a missing visit response for unknown appointment edits",
+  async ({ sql, me }) => {
+    await assert.rejects(
+      visit(sql, me, crypto.randomUUID(), booking("confirmed"), true),
+      { status: 404 },
+    );
+  },
+);
