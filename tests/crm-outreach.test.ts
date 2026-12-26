@@ -26,3 +26,13 @@ scenario(
     });
   },
 );
+scenario(
+  "Preserve the original response time on later outreach",
+  async ({ sql, me, a, campaign }) => {
+    await sql`update kh.leads set responded=created where id=${a.id}`;
+    await outreach(sql, me, a.id, call(campaign));
+    const [lead] =
+      await sql`select responded=created as preserved,version from kh.leads where id=${a.id}`;
+    assert.deepEqual(lead, { preserved: true, version: 2 });
+  },
+);
