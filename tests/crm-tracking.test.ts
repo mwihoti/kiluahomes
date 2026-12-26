@@ -112,3 +112,10 @@ test("Retain original credit when a second campaign reaches the same tab", (t) =
     last: { ref: "second", utm_campaign: "return" },
   });
 });
+
+test("Preserve the last campaign across untagged villa navigation", (t) => {
+  const visit = tab(t);
+  visit("?utm_source=google");
+  const prior = visit("?utm_source=instagram");
+  assert.deepEqual(visit("?plot=L05"), prior);
+});
