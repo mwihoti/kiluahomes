@@ -82,3 +82,9 @@ test("Keep uncredited links free of placeholder referral codes", () => {
     false,
   );
 });
+
+test("Encode spaces in referral codes without changing their tracked value", (t) => {
+  const visit = tab(t);
+  const url = link({ referral: "coast team" });
+  assert.equal(visit(url.search).first.ref, "coast team");
+});
