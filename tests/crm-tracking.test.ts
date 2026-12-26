@@ -1,0 +1,64 @@
+import test, { type TestContext } from "node:test";
+import assert from "node:assert/strict";
+import { trackingURL, type Campaign } from "../src/features/marketing/types";
+import { tracking } from "../src/lib/client";
+
+const campaign: Campaign = {
+  id: crypto.randomUUID(),
+  tag: "open-weekend",
+  name: "Internal name",
+  channel: "Instagram",
+  medium: "paid-social",
+  state: "Active",
+  budget: 20000,
+  spent: 4300,
+  plot: "L05",
+  representative: "internal-id",
+  referral: "daniel",
+  copy: "Internal copy",
+  version: 1,
+  leads: 0,
+  qualified: 0,
+  attended: 0,
+  sales: 0,
+  opted: 0,
+  outreach: 0,
+};
+function link(fields: Partial<Campaign> = {}) {
+  return new URL(
+    trackingURL(
+      { ...campaign, ...fields },
+      "https://kilua.example/staff?session=private#old",
+    ),
+  );
+}
+function tab(t: TestContext) {
+  const store = new Map<string, string>();
+  const address = { search: "" };
+  const storage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, v),
+  };
+  for (const [key, value] of Object.entries({
+    location: address,
+    sessionStorage: storage,
+  })) {
+    const before = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() => {
+      if (before) Object.defineProperty(globalThis, key, before);
+      else Reflect.deleteProperty(globalThis, key);
+    });
+  }
+  return (query: string) => {
+    address.search = query;
+    return tracking();
+  };
+}
+
+test("Send campaign visitors to the public explorer without staff query data", () => {
+  const url = link();
+  assert.equal(url.origin, "https://kilua.example");
+  assert.equal(url.pathname, "/");
+  assert.equal(url.searchParams.has("session"), false);
+});
