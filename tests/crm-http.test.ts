@@ -76,3 +76,11 @@ test("Preserve retry guidance when intake is rate limited", async () => {
   assert.equal(response.status, 429);
   assert.deepEqual(await response.json(), { error: "Try again later." });
 });
+
+test("Identify invalid CRM fields without reflecting submitted values", async () => {
+  const response = await api(async () =>
+    z.object({ budget: z.number() }).parse({ budget: "private input" }),
+  );
+  assert.equal(response.status, 422);
+  assert.deepEqual(await response.json(), { error: "Check budget." });
+});
