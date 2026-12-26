@@ -97,3 +97,14 @@ scenario(
     assert.deepEqual(await names(ctx, { filter: "Overdue" }), ["Ada North"]);
   },
 );
+scenario(
+  "Order follow-ups by deadline ahead of acquisition date",
+  async (ctx) => {
+    const { sql, b } = ctx;
+    await sql`update kh.leads set due=now()-interval '1 day' where id=${b.id}`;
+    assert.deepEqual(await names(ctx, { filter: "Follow-ups" }), [
+      "Brian West",
+      "Ada North",
+    ]);
+  },
+);
