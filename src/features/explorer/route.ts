@@ -13,6 +13,7 @@ export const rooms = [
   { label: "Living room", photo: 10, at: 5.4 },
   { label: "Kitchen", photo: 8, at: 10.4 },
   { label: "Covered laundry", photo: 12, at: 14 },
+  { label: "Wash station", at: 15.66 },
   { label: "Staircase", photo: 13, at: 22 },
   { label: "Twin bedroom", at: 31.9 },
   { label: "Upper walkway", at: 34.1 },
