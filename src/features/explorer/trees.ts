@@ -79,6 +79,7 @@ export function trees(
   finish: Finish,
   bark: T.Material,
   random: () => number,
+  spread: (x: number, z: number) => number = (x) => x,
 ) {
   const foliage = leafMaterial(0.5);
   finish(foliage, "shrub");
@@ -109,7 +110,8 @@ export function trees(
     if (Math.abs(z - 22) < 5 + scale * 3.4) continue;
     spots.push([x, z, scale, i % 3 ? 0 : scale * 1.7]);
   }
-  for (const [i, [x, z, scale, sunk]] of spots.entries()) {
+  for (const [i, [x0, z, scale, sunk]] of spots.entries()) {
+    const x = spread(x0, z);
     const tree = new T.Group();
     tree.name = "Shade tree";
     tree.position.set(x, -sunk, z);
