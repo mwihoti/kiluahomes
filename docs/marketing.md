@@ -1,6 +1,8 @@
 # Marketing CRM
 
-Open [the staff workspace](http://localhost:3000/staff). Local review uses the generated sandbox password in `.env.local`. Use the owner account to manage campaigns and the daniel account to check referral visibility. The application labels synthetic data and separates it from live campaign results.
+Run `npm run workspace` to open the [private CRM](http://127.0.0.1:3001/staff) with an empty database on first use. Sign in with the password in `.env.workspace`. Use **Add lead** for a walk-in or enter an enquiry on the [local website](http://127.0.0.1:3001). The local owner handles incoming requests directly. Automated notifications are disabled. A plot marked **enquiries only** has no advertised terms. Saving its first inventory review replaces that designation with the listing or draft you choose.
+
+Open [the training workspace](http://localhost:3000/staff). Local review uses the generated sandbox password in `.env.local`. Use the owner account to manage campaigns and the daniel account to check referral visibility. The application labels synthetic data and separates it from live campaign results.
 
 ![Kilua marketing dashboard showing fictional enquiries in the local sandbox](marketing-overview.jpg)
 
@@ -26,9 +28,9 @@ Use **Filters** in Audience to save a personal segment by stage, villa, source, 
 
 - The overview uses leads created within 7, 30 or 90 Nairobi calendar days including today. Comparisons use an equal preceding period. Where the previous count is zero, the display shows absolute growth.
 - Qualified includes current and previous qualifications and wins. Site visits count confirmed or attended appointments. Verified sales require a sale record. Disputed leads remain in total volume and are excluded from those three outcomes.
-- Campaign costs divide recorded lifetime spend by distinct enquiries or attended visits. The weekly Reports screen remains a separate live-only report. Its spend field is a temporary scenario calculation.
-- Recent leads, open tasks and directory filters operate across all dates. Representatives see their authorized assignments and referral outcomes. Managers have development-wide access. The **Refresh** button reloads the current view.
+- Campaign costs divide recorded lifetime spend by distinct enquiries or attended visits. Reports show seven Nairobi calendar days of enquiries for the current environment. The separately labelled lifetime costs use cumulative spending saved on the matching campaign.
+- Recent leads, open tasks and directory filters operate across all dates. Representatives see their authorized assignments and referral outcomes. Managers have development-wide access. Select a **Sales pipeline** stage to open the matching leads. Visible dashboards and lists refresh every 15 seconds and when you return to the tab. Automatic updates pause for lead details, inventory and open dialogs to protect unfinished edits. The **Refresh** button reloads the current view.
 
 ## Upgrade an existing checkout
 
-Run `npm run db` against the intended database before updating the application. Apply migrations 014 and 015. The CRM requires PostgreSQL 15 or newer for views that enforce the caller's policies. The sandbox seed creates four example campaigns and 84 fictional enquiries once, without notification jobs. Rebuild and restart the server. Keep preview data and credentials separate from any hosted deployment. See [the release checklist](operations.md).
+Run `npm run db` against the intended database before updating the application. Apply migrations 014 through 016. The CRM requires PostgreSQL 15 or newer for views that enforce the caller's policies. The sandbox seed creates four example campaigns and 84 fictional enquiries once, without notification jobs. Rebuild and restart the server. Keep preview data and credentials separate from any hosted deployment. See [the release checklist](operations.md).

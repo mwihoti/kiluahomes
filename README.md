@@ -4,6 +4,18 @@ Kilua Homes is a private review application for three-bedroom villas in Kuruwitu
 
 ![Illustrative villa and garden](public/villa.webp)
 
+## Run the private CRM
+
+Install Node.js 22.18 or later, npm and Docker Compose. After installing dependencies and building the project, run `npm run workspace`. It creates a dedicated PostgreSQL volume and starts the [private villa explorer](http://127.0.0.1:3001) and [owner CRM](http://127.0.0.1:3001/staff). Use the generated `STAFF_PASSWORD` in `.env.workspace`. On Linux with Wayland, copy it with the following command.
+
+```sh
+node --env-file=.env.workspace -p "process.env.STAFF_PASSWORD" | wl-copy --trim-newline
+```
+
+Keep both `.env.workspace` and `.local/workspace-db.env` private and backed up. Restart with `npm run workspace`. The initial workspace has no sample customers, campaigns or prices. The 31 unverified plot codes accept interest. Confirm stock and terms in **Inventory** before advertising prices or recording a sale. Enquiries submitted on port 3001 go to this workspace. Port 3000 uses a separate training database.
+
+The single-owner workspace is for this computer only. Keep it on loopback. Campaign links work locally, and staff handle contact and reminders manually. The public pilot requires hosted authentication, approved media, verified inventory and delivery configuration. See [operations](docs/operations.md).
+
 ## Start a local review
 
 Use Node.js 22.18 or later, npm and Docker Compose. The setup script generates local-only credentials and refuses to overwrite an existing environment file. The database uses loopback port 54782.
@@ -24,8 +36,10 @@ The public Git repository excludes the original review photos and brochure. The 
 
 ## Explore the property
 
+![Illustrative model of the villa front with the timber entrance gate](docs/front-gate.png)
+
 - Drag through a 12-stop photo circle from the timber gate to the terrace. Jump to a stop, play the sequence or switch to the gallery. These separate construction views cannot reconstruct a continuous photographic panorama. Seamless room views require overlapping captures from each viewpoint.
-- Orbit the shared Three.js exterior with pointer, touch or arrow keys. Pinch or use plus and minus to zoom. Home resets the camera. The five views, spin control and full-screen mode work independently of the gallery.
+- Select **3D exterior** for the timber gate. Choose **Open gate** or the **Entrance** camera to see the front door. With local photos installed, **Site photos** compares the gate and front elevation. Orbit the shared Three.js exterior with pointer, touch or arrow keys. Pinch or use plus and minus to zoom. Home resets the camera. The six views, spin control and full-screen mode work independently of the gallery.
 - Choose a plot on the master plan or from the list. The calculator, enquiry, sharing and reload use the same code. Sold or stale offers require an explicit alternatives request. All sandbox prices are examples.
 - Use fictional details to request a visit or callback. The server records attribution, consent and jobs in one transaction before returning a receipt. A visit remains pending until staff confirm.
 
@@ -39,7 +53,7 @@ For existing local installations, run `npm run db` to apply the new migrations, 
 
 Sign in at [staff](http://localhost:3000/staff) with the generated `STAFF_PASSWORD` from the local `.env.local`. Use `owner` for coordinator actions, `daniel` for referral outcomes, `second` for an unrelated representative or `outsider` for the second organization. `admin` and `backup` are also available. Never use these synthetic accounts for live enquiries.
 
-Run `npm run worker` to process local alerts. Sandbox delivery is simulated. Reports exclude test receipts. Contacting a buyer, verifying evidence and authorizing inventory remain staff decisions.
+Run `npm run worker` to process local alerts. Sandbox delivery is simulated. Sandbox reports show only test receipts. The private workspace excludes them. Contacting a buyer, verifying evidence and authorizing inventory remain staff decisions.
 
 ## Verify
 

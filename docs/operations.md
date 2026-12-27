@@ -10,8 +10,12 @@ This is a local review build. Keep previews behind access control. Restrict acce
 | Media | Local review files are identified by SHA-256 in `src/lib/media.json`. All start pending. The gallery omits the brochure. | Obtain written rights, worker releases, dates, model and brand approval. Remove identifying details. Publish an approved subset from controlled storage with enforced review dates. Verify contact details and QR destination separately. |
 | Pricing | Fixtures use KSh 7.9M and 13.5M, a 10% minimum and 18 months. The calculator floors monthly instalments to cents and reconciles the last one. | Approve actual payment terms and fees. Resolve conflicting areas before displaying sizes. |
 | Contact | Test receipts persist. Sandbox delivery simulates provider acceptance. Staff record buyer contact manually. | Approve recipients, hours, slot capacity, time zone, sender, transport and handling of cancellations. Verify a delivery and a buyer response. |
-| Data | Sandbox identities and a shared test password are local only. Test leads are excluded from weekly reports. | Agree responsibilities, contact points, hosting region, retention and deletion policy. Replace the preview notice. Implement and verify scheduled redaction and data requests. Review permissions, logging and referral terms. |
+| Data | Sandbox identities and a shared test password are local only. Each report uses only the current environment’s lead cohort. | Agree responsibilities, contact points, hosting region, retention and deletion policy. Replace the preview notice. Implement and verify scheduled redaction and data requests. Review permissions, logging and referral terms. |
 | Commercial | No payment collection, commission, automated payout or identity upload. | Obtain signed terms and any required business review before implementing compensation. |
+
+## Local owner workspace
+
+`npm run workspace` uses the separate Compose project `kilua-private` on loopback port 54783. It applies migrations without running the training seed. It creates one owner, a runtime login with staff and intake role access, and a dedicated session cookie. The private website and CRM share the same local origin on port 3001. Notifications stay off. Keep the host private and secure the local files, database volume and backups. Do not expose this workspace through a tunnel or proxy or reuse its configuration for hosting.
 
 ## Environment and identity
 
@@ -31,7 +35,7 @@ Check unreviewed, unattributed, overdue, duplicate and visit queues. Confirm who
 
 The calendar holds one slot per development for an hour from each proposed or confirmed time. Rescheduling or cancelling invalidates pending staff reminders. Confirm changes directly with the buyer through the agreed channel before updating the contact outcome. Recheck anything already in delivery. Review stale plot approvals and restrict disputed inventory.
 
-The seven-day report follows leads created within the period, using the first campaign. Median time measures the first recorded staff action. Disputes are separate from qualified and sold outcomes. Cost per attendance uses the amount entered in the report and is not saved. Managers can download an audited, contact-free JSON extract. Review export recipients before transferring any file.
+The seven-day report follows leads created within the period, using the first campaign. Median time measures the first recorded staff action. Disputes are separate from qualified and sold outcomes. The separate lifetime cost per attendance uses cumulative campaign spend and lifetime attendance. Managers can download an audited, contact-free JSON extract. Review export recipients before transferring any file.
 
 ## Incident response and recovery
 
