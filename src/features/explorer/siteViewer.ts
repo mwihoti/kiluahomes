@@ -99,6 +99,7 @@ export function createSiteViewer(
     [24, -11, 11],
     [27, 3, 9],
   ]);
+  siteModel(scene, finish, bark, random);
 
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
