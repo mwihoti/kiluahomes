@@ -142,6 +142,16 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
     rounded(porcelain, 1.65, 0.24, 1.57, 0.49, 0.39, 0.347);
     rounded(porcelain, 1.59, 0.389, 1.57, 0.59, 0.152, 0.398);
     rounded("#879d9a", 1.55, 0.466, 1.57, 0.354, 0.013, 0.255);
+    const seat = fitting(
+      "toilet seat",
+      1.55,
+      0.483,
+      1.57,
+      new T.TorusGeometry(0.161, 0.035, 8, 36),
+      new T.MeshStandardMaterial({ color: porcelain }),
+    );
+    seat.rotation.x = Math.PI / 2;
+    seat.scale.x = 1.42;
   }
   return (camera: T.Vector3) => {
     for (const place of doors) place(camera);
