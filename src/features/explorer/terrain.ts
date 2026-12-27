@@ -73,7 +73,9 @@ export function terrain(scene: T.Scene, manager?: T.LoadingManager) {
         vec3 turf=mix(texture2D(grassMap,field*.31).rgb,texture2D(grassMap,turned*.083).rgb,.45);
         vec3 dirt=mix(texture2D(sandMap,field*.29).rgb,texture2D(sandMap,turned*.097).rgb,.4);
         float grain=dot(dirt,vec3(.333));
+        // Let stones and tufts break up the edge of each patch.
         float sand=bare(field,ragged);
+        sand=smoothstep(.28,.72,sand+(grain-.2)*1.1-(turf.g-.1)*1.3);
         turf*=vec3(1.75,2.75,1.35)*(1.+.16*ragged);
         dirt=mix(dirt,vec3(grain),.12)*vec3(2.45,2.2,1.95);
         vec3 land=mix(turf,dirt,sand);
