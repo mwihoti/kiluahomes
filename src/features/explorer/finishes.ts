@@ -158,6 +158,48 @@ export function villaFinishes(finish: Finish) {
         reflectedLight.directDiffuse *= mix(0.21,1.,visibility);
       `,
         );
+      if (!project) return;
+      // Use metres, not a single image stretched to the full extent of every
+      // panel. Moving leaves use local coordinates so grain travels with them.
+      const scale = kind === "sisal" ? 1.17 : kind === "linen" ? 2.85 : 0.69;
+      const amount = kind === "stone" ? 1.15 : woven ? 1.75 : 0.65;
+      // Neutralise the colour cast of the two reference textures while
+      // preserving the furniture palette and the grain's tonal variation.
+      shader.uniforms.patternScale = {
+        value: wood ? new T.Vector2(0.63, 1.32) : new T.Vector2(scale, scale),
+      };
+      shader.uniforms.patternTint = {
+        value: wood
+          ? new T.Vector3(2.33, 4.5, 9.9).multiplyScalar(0.76)
+          : new T.Vector3().setScalar(amount),
+      };
+      shader.uniforms.patternBase = {
+        value: wood ? 0.24 : 1 - amount * (woven ? 0.74 : 0.625),
+      };
+      shader.uniforms.verticalGrain = { value: kind === "oak" };
+      shader.uniforms.localPattern = { value: !!mat.userData.moving };
+      shader.uniforms.fabric = { value: woven };
+      shader.fragmentShader =
+        `
+        uniform vec2 patternScale;
+        uniform vec3 patternTint;
+        uniform float patternBase;
+        uniform bool verticalGrain, localPattern, fabric;
+      ` +
+        shader.fragmentShader.replace(
+          "#include <map_fragment>",
+          `
+        #ifdef USE_MAP
+          vec3 axis=abs(houseNormal);
+          vec2 st = axis.y>max(axis.x,axis.z) ? housePosition.xz :
+            (axis.x>axis.z ? housePosition.zy : housePosition.xy);
+          if(localPattern) st=vMapUv*(verticalGrain?vec2(1.,2.5):vec2(1.93,.25));
+          if(verticalGrain) st=st.yx;
+          vec3 pattern=texture2D(map,st*patternScale).rgb;
+          diffuseColor.rgb *= patternBase + (fabric?pattern.rrr:pattern)*patternTint;
+        #endif
+      `,
+        );
     };
   }
   function apply(group: T.Object3D) {
