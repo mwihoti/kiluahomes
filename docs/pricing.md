@@ -37,3 +37,6 @@ The deposit is 15% and the balance is paid over 15 months. Legal and survey cost
 
 The website shows monthly payments to the nearest shilling. The calculator keeps cents and settles the difference in the last payment.
 
+## How the steps work
+
+Plots that share a price form one step. The lowest step with an available plot is the current price. When its last plot sells, the next step becomes current. The villa cards and the **All prices** view work this out from the inventory.
