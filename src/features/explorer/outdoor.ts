@@ -17,6 +17,19 @@ export function outdoor(
     item.rotation.y = turn;
     scene.add(item);
   }
+  function table(x: number, z: number, length: number) {
+    box("#8a6040", x, 0.78, z, 0.95, 0.06, length);
+    for (const s of [-1, 1])
+      box("#6d4a31", x, 0.4, z + s * (length / 2 - 0.3), 0.7, 0.74, 0.08);
+    const seats = Math.floor(length / 0.75);
+    for (const s of [-1, 1])
+      for (let i = 0; i < seats; i++) {
+        const at = z + (i - (seats - 1) / 2) * 0.75;
+        box("#d9cdb6", x + s * 0.78, 0.47, at, 0.46, 0.08, 0.48);
+        box("#8a6040", x + s * 0.99, 0.72, at, 0.05, 0.5, 0.48);
+        box("#8a6040", x + s * 0.78, 0.24, at, 0.38, 0.4, 0.06);
+      }
+  }
   // Two cars side by side, leaving a clear path to the front door.
   park("#e9ebea", 2.28, 7.75, Math.PI / 2);
   park("#59646b", -2.28, 7.75, Math.PI / 2);
