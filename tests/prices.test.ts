@@ -32,3 +32,11 @@ test("standard homes follow the published price steps", () => {
   ]);
 });
 
+test("large villas follow the published price steps", () => {
+  assert.deepEqual(shape("L"), [
+    [13500000, 2, 1, "current"],
+    [16800000, 0, 2, "later"],
+    [18000000, 0, 9, "later"],
+  ]);
+});
+
