@@ -113,6 +113,8 @@ function glass(sky: T.Texture, side: number) {
           inside=mix(inside,vec3(.10,.15,.15),art);
           inside=mix(inside,vec3(.05,.045,.04),door);
         }
+        // Daylight falls away from the opening.
+        inside*=.055+.42*exp(-deep*.72);
         vec3 r=reflect(ray,n);
         float fresnel=.09+.91*pow(1.-max(0.,dot(-ray,n)),5.);
         vec3 colour=inside*vec3(.72,.80,.78)*(1.-fresnel)+sample360(r)*fresnel*1.25;
