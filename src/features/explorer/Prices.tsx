@@ -117,6 +117,10 @@ export default function Prices(
           </section>
         ))}
       </div>
+      <small>
+        {props.demo ? "Preview prices for testing. " : ""}
+        Excludes upgrades, financing, legal and survey costs.
+      </small>
     </div>
   );
 }
