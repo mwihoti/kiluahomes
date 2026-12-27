@@ -142,17 +142,35 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
       part("#e2c693", 1.846, 0.969, v, 0.02, 0.094, 0.083);
     rounded(porcelain, 1.65, 0.24, 1.57, 0.49, 0.39, 0.347);
     rounded(porcelain, 1.59, 0.389, 1.57, 0.59, 0.152, 0.398);
-    rounded("#879d9a", 1.55, 0.466, 1.57, 0.354, 0.013, 0.255);
+    const pan = fitting(
+      "pan",
+      1.55,
+      0.467,
+      1.57,
+      new T.CylinderGeometry(0.159, 0.159, 0.008, 40),
+      new T.MeshStandardMaterial({ color: "#82928d" }),
+    );
+    pan.scale.x = 1.39;
+    const rim = fitting(
+      "pan rim",
+      1.55,
+      0.474,
+      1.57,
+      new T.TorusGeometry(0.135, 0.025, 12, 40),
+      new T.MeshStandardMaterial({ color: "#d9dedb" }),
+    );
+    rim.rotation.x = Math.PI / 2;
+    rim.scale.x = 1.4;
     const seat = fitting(
       "toilet seat",
       1.55,
       0.483,
       1.57,
-      new T.TorusGeometry(0.161, 0.035, 8, 36),
+      new T.TorusGeometry(0.161, 0.035, 14, 48),
       new T.MeshStandardMaterial({ color: porcelain }),
     );
     seat.rotation.x = Math.PI / 2;
-    seat.scale.x = 1.42;
+    seat.scale.set(1.42, 1, 0.6);
     // Timber vanity and a backlit mirror.
     part(oak, 1.763, 0.55, 0.56, 0.505, 0.528, 0.951);
     for (let i = 0; i < 2; i++) {
