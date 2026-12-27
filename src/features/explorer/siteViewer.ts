@@ -229,6 +229,15 @@ export function createSiteViewer(
       },
       options,
     );
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      if (orbiting) return;
+      e.preventDefault();
+      look(0, 0, e.deltaY * 0.03);
+    },
+    { ...options, passive: false },
+  );
   return {
     look,
   };
