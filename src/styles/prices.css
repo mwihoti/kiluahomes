@@ -26,3 +26,10 @@
 .ladders h3 {
   margin: 0;
 }
+.ladders ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
