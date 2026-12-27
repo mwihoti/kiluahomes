@@ -86,6 +86,19 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
         doorway + 1.11 * (1 - T.MathUtils.smoothstep(distance, 0.73, 1.85)),
       );
     });
+    part("#d2c5b2", 1.08, 0.001, suiteDepth / 2, 1.91, 0.01, suiteDepth);
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 5; j++) {
+        part(
+          (i + j) % 2 ? "#e4dacb" : "#e9dfd0",
+          0.5 + i * 0.61,
+          0.012,
+          0.316 + j * 0.632,
+          0.606,
+          0.014,
+          0.628,
+        );
+      }
   }
   return (camera: T.Vector3) => {
     for (const place of doors) place(camera);
