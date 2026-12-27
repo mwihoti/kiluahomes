@@ -1,8 +1,7 @@
 import { suites, suiteDepth, doorway } from "./suites";
 import { laundry } from "./laundry";
 import * as T from "three";
-import type { Finish } from "./surfaces";
-export function architecture(scene: T.Scene, finish?: Finish) {
+export function architecture(scene: T.Scene) {
   const cube = new T.BoxGeometry(),
     materials = new Map<string, T.MeshStandardMaterial>();
   function box(
@@ -15,18 +14,15 @@ export function architecture(scene: T.Scene, finish?: Finish) {
     d: number,
     parent: T.Object3D = scene,
   ) {
-    if (!materials.has(color)) {
+    const key = parent.name === "front door" ? "door-" + color : color;
+    if (!materials.has(key)) {
       const mat = new T.MeshStandardMaterial({
         color,
         roughness: color === "#29454b" ? 0.2 : 0.85,
       });
-      materials.set(color, mat);
-      if (color === white || color === trim)
-        finish?.(mat, "lime", 1.5, 1, 1.52);
-      if (color === "#834a2d" || color === "#955636")
-        finish?.(mat, "teak", 1, 0.15, 2.65);
+      materials.set(key, mat);
     }
-    const mesh = new T.Mesh(cube, materials.get(color));
+    const mesh = new T.Mesh(cube, materials.get(key));
     mesh.position.set(x, y, z);
     mesh.scale.set(w, h, d);
     mesh.castShadow = true;

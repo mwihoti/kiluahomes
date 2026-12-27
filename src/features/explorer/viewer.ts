@@ -2,6 +2,7 @@ import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { architecture } from "./architecture";
 import { entrance } from "./entrance";
+import { villaFinishes } from "./finishes";
 import { surfaces } from "./surfaces";
 import { grounds } from "./grounds";
 import { frontTargetHeight, presets, type View } from "./angles";
@@ -48,7 +49,9 @@ export function createVillaViewer(
     reveal();
   });
   const finish = surfaces(manager);
-  const box = architecture(scene, finish);
+  const box = architecture(scene);
+  const finishes = villaFinishes(finish);
+  finishes.apply(scene);
   const setGate = entrance(scene, box, finish);
   const clearSight = grounds(scene, box, manager, finish);
   let gate = 0,
@@ -305,6 +308,7 @@ export function createVillaViewer(
           item.material.dispose();
         }
       });
+      finishes.dispose();
       sun.shadow.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
