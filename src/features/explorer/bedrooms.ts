@@ -180,21 +180,23 @@ export function bedrooms(rooms: T.Group, box: Box, disc: Disc) {
     disc("#ac895c", x, 7.74, z, 0.19, 0.03);
     disc("#fff6db", x, 7.71, z, 0.15, 0.04);
   }
-  // Two woven wall panels in the guest room.
-  for (const x of [-3.96, -3.08]) {
-    box(trim, x, 6.08, -4.002, 0.71, 1.06, 0.048);
-    box(cream, x, 6.08, -3.97, 0.65, 1, 0.028);
-    for (let i = 0; i < 21; i++) {
-      const u = i / 20 - 0.5;
-      box(
-        i % 2 ? "#b76e4d" : "#c3825e",
-        x + u * 0.49,
-        6.05 + 0.1 * Math.sin(4 * u + x),
-        -3.951,
-        0.021,
-        0.76 * Math.sqrt(1 - 4 * u * u) + 0.015,
-        0.012,
-      );
+  for (const z of [-4.002, -4.196]) {
+    const direction = z < -4.1 ? -1 : 1;
+    for (const x of [-4.15, -3.27]) {
+      box(trim, x, 6.43, z, 0.71, 1.06, 0.048);
+      box(cream, x, 6.43, z + 0.032 * direction, 0.65, 1, 0.028);
+      for (let i = 0; i < 21; i++) {
+        const u = i / 20 - 0.5;
+        box(
+          i % 2 ? "#b76e4d" : "#c3825e",
+          x + u * 0.49,
+          6.42 + 0.1 * Math.sin(4 * u + x),
+          z + 0.051 * direction,
+          0.021,
+          0.76 * Math.sqrt(1 - 4 * u * u) + 0.015,
+          0.012,
+        );
+      }
     }
   }
   // Floor-length linen curtains flank the large garden opening.
