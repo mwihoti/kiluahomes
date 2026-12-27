@@ -76,7 +76,7 @@ export function entrance(
       }
     }
     box(stone, side * 7.45, 1.32, z, 7.45, 0.095, 0.41);
-    box("#c7b9a0", side * 3.3, 0.029, 9.3, 0.2, 0.085, 10.5);
+    box("#c7b9a0", side * 3.3, 0.029, 7.4, 0.2, 0.085, 6.2);
   }
   for (let i = 0; i < 10; i++) {
     for (let j = 0; j < 5; j++) {
