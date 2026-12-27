@@ -17,6 +17,15 @@ export function outdoor(
     item.rotation.y = turn;
     scene.add(item);
   }
+  function lounger(x: number, z: number) {
+    box("#8a6040", x, 0.28, z, 0.66, 0.07, 1.9);
+    box("#f1ebdd", x, 0.36, z + 0.2, 0.6, 0.1, 1.46);
+    const back = box("#f1ebdd", x, 0.55, z - 0.72, 0.6, 0.1, 0.72);
+    back.rotation.x = 0.72;
+    for (const s of [-1, 1])
+      for (const e of [-0.8, 0.8])
+        box("#8a6040", x + 0.28 * s, 0.13, z + e, 0.06, 0.26, 0.06);
+  }
   function table(x: number, z: number, length: number) {
     box("#8a6040", x, 0.78, z, 0.95, 0.06, length);
     for (const s of [-1, 1])
@@ -75,4 +84,5 @@ export function outdoor(
   table(cx + 1, cz + 0.9, 2.4);
   box("#e6dfd0", cx - 1.7, 0.4, cz - 2.3, 1.9, 0.36, 0.8);
   box("#e6dfd0", cx - 1.7, 0.72, cz - 2.66, 1.9, 0.42, 0.16);
+  for (const z of [-12.9, -14.4, -15.9]) lounger(-7.05, z);
 }
