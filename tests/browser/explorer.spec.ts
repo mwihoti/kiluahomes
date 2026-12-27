@@ -81,14 +81,7 @@ test("walkthrough and all exterior cameras", async ({ page }) => {
     await page.getByRole("button", { name: "Back to 3D" }).click();
   }
   await page.getByLabel("Full screen").click();
-  for (const value of [
-    "Entrance",
-    "Front",
-    "Garden",
-    "Rear",
-    "Above",
-    "Poolside",
-  ])
+  for (const value of ["Entrance", "Front", "Garden", "Rear", "Above"])
     await page.getByLabel("Camera view").selectOption(value);
   await page.getByRole("button", { name: "Spin" }).click();
   await page.getByRole("button", { name: "Reset" }).click();
@@ -208,3 +201,49 @@ for (const touch of [false, true]) {
     },
   );
 }
+
+test("both villa options and the site have a 3D view", async ({ page }) => {
+  // The original clip is remote and loads only on request.
+  let clips = 0;
+  await page.route("**/*.mp4", (route) => {
+    clips++;
+    return route.abort();
+  });
+  await page.goto("/");
+  for (const [option, name, pool] of [
+    ["Option 1 in 3D", "Vipingo 3 Bedroom Home", 0],
+    ["Option 2 in 3D", "Large Villa in Kuruwitu", 1],
+  ] as const) {
+    await page.getByRole("button", { name: option }).click();
+    await expect(page.locator(".fallback")).toHaveCount(0, { timeout: 12000 });
+    await expect(page.locator(".model .caption")).toContainText(name);
+    await expect(
+      page.getByLabel("Camera view").getByRole("option", { name: "Poolside" }),
+    ).toHaveCount(pool);
+    if (pool) await page.getByLabel("Camera view").selectOption("Poolside");
+    else await page.getByLabel("Close", { exact: true }).click();
+  }
+  await page.getByRole("button", { name: "Site in 3D" }).click();
+  await expect(page.locator(".fallback")).toHaveCount(0, { timeout: 12000 });
+  const canvas = page.getByLabel("3D model of the villa under construction");
+  await page.getByRole("button", { name: "Play route" }).click();
+  await expect
+    .poll(async () => Number(await canvas.getAttribute("data-time")), {
+      timeout: 12000,
+    })
+    .toBeGreaterThan(0.4);
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(canvas).toHaveAttribute("data-playing", "false");
+  await page.getByRole("button", { name: "Orbit site" }).click();
+  await expect(
+    page.getByRole("button", { name: "Orbit site" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  expect(clips).toBe(0);
+  await page.getByLabel("Position in the video").fill("9.5");
+  await expect(canvas).toHaveAttribute("data-time", "9.5");
+  await page.getByRole("button", { name: "Compare with video" }).click();
+  await expect(
+    page.getByRole("link", { name: "Watch the original video" }),
+  ).toBeVisible();
+  await expect(canvas).toBeVisible();
+});
