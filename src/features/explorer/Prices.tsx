@@ -59,6 +59,9 @@ export default function Prices(
             <h3>{villa(prefix)}</h3>
             {tiers.length ? (
               <>
+                <small>
+                  {stock(tiers).left} left · {stock(tiers).sold} sold
+                </small>
                 <ol>
                   {tiers.map((tier) => (
                     <Step
