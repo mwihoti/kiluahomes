@@ -85,3 +85,13 @@
   border-collapse: collapse;
   font-size: 14px;
 }
+.terms th,
+.terms td {
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.terms td small {
+  display: block;
+}
