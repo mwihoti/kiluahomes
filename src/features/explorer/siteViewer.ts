@@ -171,6 +171,12 @@ export function createSiteViewer(
       fail();
     }
   }
+  function look(dx: number, dy: number, dz = 0) {
+    heading += dx;
+    pitch = T.MathUtils.clamp(pitch + dy, -1.2, 1.2);
+    zoom = T.MathUtils.clamp(zoom + dz, -28, 20);
+    schedule();
+  }
   const resize = new ResizeObserver(() => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!h) return;
@@ -190,6 +196,40 @@ export function createSiteViewer(
   const options = { signal: events.signal };
   document.addEventListener("visibilitychange", schedule, options);
   canvas.addEventListener("webglcontextlost", fail, options);
+  let pointer: { id: number; x: number; y: number } | undefined;
+  canvas.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (e.button) return;
+      dragging = true;
+      if (orbiting) return;
+      pointer = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      canvas.setPointerCapture(e.pointerId);
+    },
+    options,
+  );
+  canvas.addEventListener(
+    "pointermove",
+    (e) => {
+      if (orbiting || pointer?.id !== e.pointerId) return;
+      const scale = T.MathUtils.degToRad(camera.fov) / canvas.clientHeight;
+      look((pointer.x - e.clientX) * scale, (e.clientY - pointer.y) * scale);
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    },
+    options,
+  );
+  for (const name of ["pointerup", "pointercancel", "lostpointercapture"])
+    canvas.addEventListener(
+      name,
+      () => {
+        pointer = undefined;
+        dragging = false;
+        schedule();
+      },
+      options,
+    );
   return {
+    look,
   };
 }
