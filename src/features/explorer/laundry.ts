@@ -25,4 +25,6 @@ export function laundry(scene: T.Scene, box: ReturnType<typeof architecture>) {
   block(white, 2.57, 3.65, -9.27, 5.98, 0.23, 1.86);
   block(white, 5.42, 2.04, -9.27, 0.18, 3, 1.74);
   block(white, -0.28, 2.04, -9.27, 0.18, 3, 1.74);
+  block(white, 2.57, 0.99, -10.05, 5.86, 0.9, 0.19);
+  block(white, 2.57, 3.44, -10.05, 5.86, 0.21, 0.19);
 }
