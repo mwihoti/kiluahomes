@@ -71,6 +71,11 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
     door.position.set(x(0.246), y(1.25), z(doorway + 1.11));
     rooms.add(door);
     door.add(new T.Mesh(new T.BoxGeometry(0.048, 2.5, 1.07), timber));
+    for (const face of [-1, 1]) {
+      const pull = new T.Mesh(new T.BoxGeometry(0.029, 0.33, 0.056), handle);
+      pull.position.set(face * 0.032, -0.12, -direction * 0.423);
+      door.add(pull);
+    }
   }
   return (camera: T.Vector3) => {
     for (const place of doors) place(camera);
