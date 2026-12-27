@@ -115,11 +115,19 @@ export default function Explorer({
         <Dialog
           key={panel}
           title={title! + (plot ? " · " + plot.code : "")}
-          wide={["Walkthrough", "Estate plan", "Gallery"].includes(panel)}
+          wide={["Walkthrough", "3D view", "Estate plan", "Gallery"].includes(
+            panel,
+          )}
           close={close}
           back={stack.length > 1 ? () => push(stack.slice(0, -1)) : undefined}
         >
-          {panel === "Walkthrough" && <Walkthrough open={open} />}
+          {(panel === "Walkthrough" || panel === "3D view") && (
+            <Walkthrough
+              open={open}
+              prefix={prefix}
+              model={panel === "3D view"}
+            />
+          )}
           {panel === "Villa" && <Villa prefix={prefix} {...props} />}
           {panel === "Estate plan" && <Plan {...props} />}
           {panel === "Visit" && <Visit {...props} />}

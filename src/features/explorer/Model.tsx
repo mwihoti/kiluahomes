@@ -16,7 +16,14 @@ import {
 } from "lucide-react";
 import { presets, type View } from "./angles";
 import type { createVillaViewer } from "./viewer";
-export default function Model({ photos }: { photos: () => void }) {
+import { plotTypes, type PlotType } from "./plots";
+export default function Model({
+  photos,
+  type,
+}: {
+  photos: () => void;
+  type: PlotType;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null),
     viewer = useRef<ReturnType<typeof createVillaViewer> | null>(null);
   const [open, setOpen] = useState(false);
@@ -50,14 +57,19 @@ export default function Model({ photos }: { photos: () => void }) {
     import("./viewer")
       .then(({ createVillaViewer }) => {
         if (!alive || !canvas.current) return;
-        viewer.current = createVillaViewer(canvas.current, fail, (next) => {
-          if (!alive) return;
-          travel(next);
-          if (next) {
-            set(false);
-            setOpen(true);
-          }
-        });
+        viewer.current = createVillaViewer(
+          canvas.current,
+          fail,
+          (next) => {
+            if (!alive) return;
+            travel(next);
+            if (next) {
+              set(false);
+              setOpen(true);
+            }
+          },
+          type,
+        );
         clearTimeout(timer);
         load("ready");
       })
@@ -68,7 +80,7 @@ export default function Model({ photos }: { photos: () => void }) {
       viewer.current?.destroy();
       viewer.current = null;
     };
-  }, []);
+  }, [type]);
   function spin(v: boolean) {
     set(v);
     viewer.current?.spin(v);

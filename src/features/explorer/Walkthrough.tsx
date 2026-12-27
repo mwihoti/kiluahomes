@@ -4,9 +4,22 @@ import { hasMedia } from "@/lib/client";
 import type { Open } from "./Nav";
 import Ring from "./Ring";
 import Model from "./Model";
-export default function Walkthrough({ open }: { open: Open }) {
+import Site from "./Site";
+import { plotFor, plotTypes, type PlotType } from "./plots";
+export default function Walkthrough({
+  open,
+  prefix,
+  model = false,
+}: {
+  open: Open;
+  prefix: string;
+  model?: boolean;
+}) {
   const enabled = process.env.NEXT_PUBLIC_MODEL !== "off";
-  const [photos, set] = useState(hasMedia),
+  const [view, set] = useState<"photos" | "villa" | "site">(
+      hasMedia && !(model && enabled) ? "photos" : "villa",
+    ),
+    [type, choose] = useState<PlotType>(plotFor(prefix)),
     [full, expand] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -36,19 +49,34 @@ export default function Walkthrough({ open }: { open: Open }) {
         </button>
       </div>
     );
+  const fallback = () => (hasMedia ? set("photos") : open("Gallery"));
   return (
     <div className={"tour " + (full ? "full" : "")}>
       <div className="row tourTop">
         <div className="tabs">
           {hasMedia && (
-            <button aria-pressed={photos} onClick={() => set(true)}>
+            <button
+              aria-pressed={view === "photos"}
+              onClick={() => set("photos")}
+            >
               Photo tour
             </button>
           )}
           {enabled && (
-            <button aria-pressed={!photos} onClick={() => set(false)}>
-              3D exterior
-            </button>
+            <>
+              <button
+                aria-pressed={view === "villa"}
+                onClick={() => set("villa")}
+              >
+                3D exterior
+              </button>
+              <button
+                aria-pressed={view === "site"}
+                onClick={() => set("site")}
+              >
+                Site in 3D
+              </button>
+            </>
           )}
         </div>
         <button
@@ -60,10 +88,25 @@ export default function Walkthrough({ open }: { open: Open }) {
           {full ? <Minimize /> : <Maximize />}
         </button>
       </div>
-      {photos ? (
+      {view === "villa" && (
+        <div className="tabs plot-types" role="group" aria-label="Villa option">
+          {(Object.keys(plotTypes) as PlotType[]).map((key) => (
+            <button
+              key={key}
+              aria-pressed={type === key}
+              onClick={() => choose(key)}
+            >
+              <span>{plotTypes[key].option}</span> {plotTypes[key].title}
+            </button>
+          ))}
+        </div>
+      )}
+      {view === "photos" ? (
         <Ring />
+      ) : view === "site" ? (
+        <Site photos={fallback} />
       ) : (
-        <Model photos={() => (hasMedia ? set(true) : open("Gallery"))} />
+        <Model key={type} type={type} photos={fallback} />
       )}
       {!full && (
         <div className="summary">

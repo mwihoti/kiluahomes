@@ -213,6 +213,18 @@
     padding-inline: 10px;
   }
 }
+.plot-types {
+  flex-wrap: wrap;
+}
+.plot-types span {
+  opacity: 0.7;
+  font-weight: 400;
+}
+.site-clip {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  height: 46%;
   aspect-ratio: 478 / 850;
   border-radius: 10px;
   border: 2px solid #fffef8;
