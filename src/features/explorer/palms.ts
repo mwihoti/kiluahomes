@@ -10,7 +10,8 @@ function frond(random: () => number, count: number) {
     tones.push(light, light, light);
   }
   const y = (t: number) => 1.13 * Math.sin(t * Math.PI) - 1.36 * t * t;
-  const ribs = count > 20 ? 22 : 10;
+  const near = count > 30;
+  const ribs = near ? 16 : 7;
   for (let j = 0; j <= ribs; j++) {
     const t = j / ribs,
       w = 0.047 * (1 - t) + 0.006;
