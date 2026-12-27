@@ -11,7 +11,9 @@ export default function Visit(props: Selection & { demo: boolean }) {
   const retry = useRef({ json: "", key: "" });
   const code = props.plot?.code;
   const actual =
-    code && props.plot?.status !== "available" ? "alternatives" : kind;
+    code && !props.plot?.enquiry_only && props.plot?.status !== "available"
+      ? "alternatives"
+      : kind;
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!code || busy) return;
@@ -94,6 +96,11 @@ export default function Visit(props: Selection & { demo: boolean }) {
       )}
       <fieldset disabled={busy}>
         <SelectionField {...props} />
+        {props.plot?.enquiry_only && (
+          <small>
+            Enquiries welcome. The team will confirm price and availability.
+          </small>
+        )}
         {actual === "alternatives" ? (
           <p>Ask the coordinator about alternatives to {code}.</p>
         ) : (

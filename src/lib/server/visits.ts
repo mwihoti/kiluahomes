@@ -1,4 +1,4 @@
-import { type SQL } from "./db";
+import { privateWorkspace, type SQL } from "./db";
 import { type Member, manager } from "./session";
 import { z } from "zod";
 import { Failure } from "./http";
@@ -59,7 +59,7 @@ export async function visit(
     "Visit · " + b.status,
     [starts, b.note].filter(Boolean).join(" · "),
   );
-  if (b.status === "confirmed")
+  if (b.status === "confirmed" && !privateWorkspace())
     await sql`insert into kh.outbox(event,recipient,kind,visit,revision,run_at) values(${event},kh.actor(),'reminder',${v.id},${v.version},greatest(now(),${starts}::timestamptz-interval '1 day'))`;
   return v;
 }

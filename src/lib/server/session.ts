@@ -1,10 +1,17 @@
 import { createClient } from "@supabase/supabase-js";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { z } from "zod";
 import { Failure } from "./http";
-import { asRole, sandbox, type SQL } from "./db";
+import { asRole, sandbox, privateWorkspace, type SQL } from "./db";
 const denied = () => new Failure(401, "Sign in with an active staff account.");
+export const sessionName = () =>
+  privateWorkspace() ? "kh-private" : "kh-session";
+async function localLogin() {
+  if (!privateWorkspace()) return sandbox();
+  if ((await headers()).get("host") !== "127.0.0.1:3001") throw denied();
+  return true;
+}
 function sign(data: string) {
   const secret = process.env.SESSION_SECRET;
   if (!secret || secret.length < 32) throw denied();
@@ -26,12 +33,13 @@ export async function login(data: unknown) {
     })
     .parse(data);
   let token = "";
-  if (sandbox()) {
+  if (await localLogin()) {
     if (
+      (privateWorkspace() && user !== "owner") ||
       !process.env.STAFF_PASSWORD ||
       !timingSafeEqual(
-        Buffer.from(sign(password)),
-        Buffer.from(sign(process.env.STAFF_PASSWORD)),
+        Buffer.from(sign("password:" + password)),
+        Buffer.from(sign("password:" + process.env.STAFF_PASSWORD)),
       )
     )
       throw denied();
@@ -55,25 +63,28 @@ export async function login(data: unknown) {
     token = verified.data.access_token;
     await staff(result.data.user!.id, async () => true);
   }
-  (await cookies()).set("kh-session", token, {
+  (await cookies()).set(sessionName(), token, {
     httpOnly: true,
     sameSite: "strict",
     path: "/",
-    secure: !sandbox() || process.env.APP_URL?.startsWith("https:"),
+    secure:
+      (!sandbox() && !privateWorkspace()) ||
+      process.env.APP_URL?.startsWith("https:"),
     maxAge: 3600,
   });
   return { ok: true };
 }
 export async function identity() {
-  const token = (await cookies()).get("kh-session")?.value;
+  const token = (await cookies()).get(sessionName())?.value;
   if (!token) throw denied();
-  if (sandbox()) {
+  if (await localLogin()) {
     const [value, mac] = token.split(".");
     if (!value || sign(value) !== mac) throw denied();
     const [user, expiry] = JSON.parse(
       Buffer.from(value, "base64url").toString(),
     );
-    if (expiry < Date.now()) throw denied();
+    if ((privateWorkspace() && user !== "owner") || expiry < Date.now())
+      throw denied();
     return user as string;
   }
   const { data } = await auth().getUser(token);

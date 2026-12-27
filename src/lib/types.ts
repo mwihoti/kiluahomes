@@ -9,6 +9,7 @@ export type Plot = {
   version: number;
   expires: string | null;
   published?: boolean;
+  enquiry_only?: boolean;
   reviewer?: string;
 };
 export type Source = {

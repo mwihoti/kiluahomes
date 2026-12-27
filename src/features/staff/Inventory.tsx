@@ -34,7 +34,11 @@ export default function Inventory({
             {register.plots.map((p) => (
               <option key={p.code} value={p.code}>
                 {p.code} · {p.status}
-                {p.published ? "" : " · draft"}
+                {p.enquiry_only
+                  ? " · enquiries only"
+                  : p.published
+                    ? ""
+                    : " · draft"}
                 {!p.expires || Date.parse(p.expires) < Date.now() + 604800000
                   ? " · review due"
                   : ""}

@@ -77,7 +77,12 @@ export async function updateLead(
       await sql`select * from kh.plots where code=${lead.code} for update`;
     const [hold] =
       await sql`select lead from kh.reservations where code=${lead.code} and released is null`;
-    if (!plot || plot.status === "sold" || (hold && hold.lead !== id))
+    if (
+      !plot ||
+      plot.enquiry_only ||
+      plot.status === "sold" ||
+      (hold && hold.lead !== id)
+    )
       throw new Failure(409, "Plot unavailable for this sale.");
     await sql`insert into kh.sales values(${id},kh.actor(),${b.note},now())`;
     await sql`insert into kh.plot_history(development,code,actor,previous,reason) select development,code,kh.actor(),to_jsonb(p),'Verified sale' from kh.plots p where code=${lead.code}`;

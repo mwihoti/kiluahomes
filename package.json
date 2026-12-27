@@ -14,7 +14,8 @@
     "db": "node scripts/migrate.mjs",
     "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
     "e2e": "playwright test",
-    "worker": "tsx scripts/worker.ts"
+    "worker": "tsx scripts/worker.ts",
+    "workspace": "node scripts/workspace.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

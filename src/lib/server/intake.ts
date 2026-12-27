@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { asRole, sandbox, type SQL } from "./db";
+import { asRole, sandbox, privateWorkspace, type SQL } from "./db";
 import { enquiry, future } from "./validation";
 import { digest } from "./limits";
 import { Failure } from "./http";
@@ -55,9 +55,10 @@ async function saveRequest(sql: SQL, payload: unknown, actor?: string) {
   if (!future(b.date)) throw new Failure(422, "Choose today or a future date.");
   await sql`select pg_advisory_xact_lock(hashtextextended(${b.code},1))`;
   const [plot] =
-    await sql`select status,expires>now() current from kh.plots where code=${b.code}`;
+    await sql`select status,enquiry_only,expires>now() current from kh.plots where code=${b.code}`;
   if (!plot) throw new Failure(422, "This plot is unavailable.");
   if (
+    !plot.enquiry_only &&
     (plot.status !== "available" || !plot.current) &&
     b.kind !== "alternatives"
   )
@@ -74,7 +75,7 @@ async function saveRequest(sql: SQL, payload: unknown, actor?: string) {
       m.referral === (b.first.ref || b.last.ref),
   );
   const recipient = rep || team.find((m) => m.role === "backup");
-  if (!owner || !recipient)
+  if (!owner || (!recipient && !privateWorkspace()))
     throw new Failure(503, "The viewing team is offline. Please retry.");
   const id = randomUUID(),
     event = randomUUID(),
@@ -86,7 +87,8 @@ async function saveRequest(sql: SQL, payload: unknown, actor?: string) {
   if (b.kind === "visit")
     await sql`insert into kh.visits(lead,development,preferred) values(${id},'vipingo',${b.date || null})`;
   await sql`insert into kh.events(id,lead,action,actor) values(${event},${id},${actor ? "Manual lead added" : "Enquiry received"},${actor || null})`;
-  for (const m of [owner, recipient])
-    await sql`insert into kh.outbox(event,recipient,kind) values(${event},${m.id},'enquiry')`;
+  if (!privateWorkspace())
+    for (const m of [owner, recipient!])
+      await sql`insert into kh.outbox(event,recipient,kind) values(${event},${m.id},'enquiry')`;
   return { ref, kind: b.kind };
 }

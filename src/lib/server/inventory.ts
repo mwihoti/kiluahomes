@@ -37,6 +37,6 @@ export async function inventory(
     await sql`insert into kh.reservations(development,code,lead) values(${me.development},${code},${match.id})`;
   }
   await sql`insert into kh.plot_history(development,code,actor,previous,reason) select development,code,kh.actor(),to_jsonb(p),${b.reason} from kh.plots p where code=${code}`;
-  await sql`update kh.plots set price=${b.price},minimum=${b.minimum},months=${b.months},expires=${b.expires + "T23:59:59+03:00"},status=${b.status},published=${b.published},verified=now(),reviewer=kh.actor(),version=version+1 where code=${code}`;
+  await sql`update kh.plots set enquiry_only=false,price=${b.price},minimum=${b.minimum},months=${b.months},expires=${b.expires + "T23:59:59+03:00"},status=${b.status},published=${b.published},verified=now(),reviewer=kh.actor(),version=version+1 where code=${code}`;
   return { ok: true };
 }

@@ -5,7 +5,7 @@ services:
       POSTGRES_PASSWORD: ${PGPASSWORD:?Generate a sandbox password}
       POSTGRES_DB: kilua
     ports:
-      - "127.0.0.1:54782:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-54782}:5432"
     volumes:
       - data:/var/lib/postgresql/data
     healthcheck:

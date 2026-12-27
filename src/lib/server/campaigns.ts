@@ -50,7 +50,7 @@ export async function writeCampaign(
   if (
     b.plot &&
     !(
-      await sql`select code from kh.plots where code=${b.plot} and published and expires>now() and status='available'`
+      await sql`select code from kh.plots where code=${b.plot} and (enquiry_only or (published and expires>now() and status='available'))`
     ).length
   )
     throw new Failure(422, "Choose an available plot.");

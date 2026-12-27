@@ -4,7 +4,7 @@ export async function listings() {
   return asRole("kh_intake", async (sql) =>
     Array.from(
       await sql<Plot[]>`
- select code,x,y,version,expires,
+ select code,x,y,version,expires,enquiry_only,
  case when expires>now() then status else 'unverified' end status,
  case when expires>now() then price end price,
  case when expires>now() then minimum end minimum,

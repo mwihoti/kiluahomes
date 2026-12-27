@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { api, body } from "@/lib/server/http";
 import { limit } from "@/lib/server/limits";
-import { login } from "@/lib/server/session";
+import { login, sessionName } from "@/lib/server/session";
 export function POST(req: Request) {
   return api(async () => {
     const value = await body(req);
@@ -12,7 +12,7 @@ export function POST(req: Request) {
 export function DELETE(req: Request) {
   return api(async () => {
     await body(req);
-    (await cookies()).delete("kh-session");
+    (await cookies()).delete(sessionName());
     return { ok: true };
   });
 }

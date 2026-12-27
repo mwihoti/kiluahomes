@@ -10,6 +10,19 @@ export function database() {
   }));
 }
 export const sandbox = () => process.env.KH_SANDBOX === "true";
+// Only the dedicated loopback launcher uses the single-owner login.
+export function privateWorkspace() {
+  if (process.env.KH_PRIVATE_WORKSPACE !== "true") return false;
+  const db = new URL(process.env.DATABASE_URL!);
+  if (
+    sandbox() ||
+    db.host !== "127.0.0.1:54783" ||
+    db.username !== "kilua_app" ||
+    process.env.APP_URL !== "http://127.0.0.1:3001"
+  )
+    throw Error("Invalid private workspace configuration");
+  return true;
+}
 export async function asRole<T>(
   role: "kh_intake" | "kh_staff" | "kh_worker",
   fn: (tx: SQL) => Promise<T>,
