@@ -80,3 +80,8 @@
   color: white;
   background: var(--ink);
 }
+.terms {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
