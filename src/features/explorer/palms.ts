@@ -155,8 +155,8 @@ export function palms(
       m.scale(new T.Vector3(length, length, length));
       m.setPosition(bend, h - 0.36 * age, lean);
       crown.setMatrixAt(j, m);
-      const color = new T.Color("#8aaf4a").lerp(new T.Color("#285624"), age);
-      if (age > 0.85) color.lerp(new T.Color("#99612a"), random() * 0.78);
+      const color = new T.Color("#8c9c5c").lerp(new T.Color("#54713a"), age);
+      if (age > 0.85) color.lerp(new T.Color("#9a7748"), random() * 0.78);
       crown.setColorAt(j, color.multiplyScalar(0.79 + 0.48 * random()));
     }
     crown.castShadow = crown.receiveShadow = !far;
