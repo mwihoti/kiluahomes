@@ -51,4 +51,6 @@ export function outdoor(
         0.07,
         0.58,
       );
+  park("#7c2a22", 9.1, 7.2, Math.PI / 2);
+  park("#c6cbcd", 11.9, 7.2, Math.PI / 2);
 }
