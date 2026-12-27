@@ -6,6 +6,8 @@ import { horizon } from "./reflections";
 import { surfaces } from "./surfaces";
 import { terrain } from "./terrain";
 import { trees } from "./trees";
+import { outdoor } from "./outdoor";
+import { plotTypes, type PlotType } from "./plots";
 
 export function grounds(
   scene: T.Scene,
@@ -14,7 +16,9 @@ export function grounds(
   finish = surfaces(manager),
   onSky?: (sky: T.Texture) => void,
   density = 1,
+  type: PlotType = "standard",
 ) {
+  const plot = plotTypes[type];
   let seed = 324928;
   function random() {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
