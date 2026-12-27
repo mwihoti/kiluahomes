@@ -1,8 +1,13 @@
 import * as T from "three";
+import type { Finish } from "./surfaces";
 import type { architecture } from "./architecture";
 
 // Arrival photos 14 and 15 show twin pointed timber leaves between masonry piers.
-export function entrance(scene: T.Scene, box: ReturnType<typeof architecture>) {
+export function entrance(
+  scene: T.Scene,
+  box: ReturnType<typeof architecture>,
+  finish?: Finish,
+) {
   const hinges: T.Group[] = [];
   const z = 10.6,
     span = 3.25;
@@ -24,7 +29,9 @@ export function entrance(scene: T.Scene, box: ReturnType<typeof architecture>) {
   const wood = ["#83452b", "#693622", "#8c5134", "#743921", "#965536"].map(
     (color) => new T.MeshStandardMaterial({ color }),
   );
+  for (const board of wood) finish?.(board, "teak", 0.6, 1.4, 2.8, Math.PI / 2);
   const masonry = ["#afa795", "#bdb4a4", "#9e9787", "#cec2ae"];
+  const textured = new Set<T.Material>();
   for (const side of [-1, 1]) {
     const leaf = new T.Group();
     leaf.position.set(side * span, 0, z);
@@ -52,7 +59,7 @@ export function entrance(scene: T.Scene, box: ReturnType<typeof architecture>) {
       for (let i = 0; i < 9; i++) {
         const shift = (row % 2) * 0.38;
         const x = 3.79 + i * 0.78 + shift;
-        box(
+        const block = box(
           masonry[(row * 3 + i * 7) % 4],
           side * (x + 0.38),
           row * 0.258 + 0.125,
@@ -61,13 +68,19 @@ export function entrance(scene: T.Scene, box: ReturnType<typeof architecture>) {
           0.235,
           0.31,
         );
+        if (!textured.has(block.material)) {
+          finish?.(block.material, "lime", 1, 0.4, 1.4);
+          textured.add(block.material);
+        }
       }
     }
     box(stone, side * 7.45, 1.32, z, 7.45, 0.095, 0.41);
     box("#c7b9a0", side * 3.3, 0.029, 9.3, 0.2, 0.085, 10.5);
   }
-  box("#c6b797", 0, 0, 14.1, 6.45, 0.06, 20);
-  box("#baa785", 0, 0, 22, 140, 0.09, 9);
+  const drive = box("#c6b797", 0, 0, 14.1, 6.45, 0.06, 20);
+  finish?.(drive.material, "sand", 1.35, 4.2, 2.6);
+  const road = box("#baa785", 0, 0, 22, 140, 0.09, 9);
+  finish?.(road.material, "sand", 28, 1.8, 2.55);
   for (let i = 0; i < 10; i++) {
     for (let j = 0; j < 5; j++) {
       box(

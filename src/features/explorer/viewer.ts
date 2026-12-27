@@ -2,8 +2,9 @@ import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { architecture } from "./architecture";
 import { entrance } from "./entrance";
+import { surfaces } from "./surfaces";
 import { grounds } from "./grounds";
-import { presets, type View } from "./angles";
+import { frontTargetHeight, presets, type View } from "./angles";
 import { walkthrough } from "./walk";
 import type { WalkState } from "./route";
 export function createVillaViewer(
@@ -14,7 +15,7 @@ export function createVillaViewer(
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(43, 1, 0.1, 180);
   scene.background = new T.Color("#b4dcf4");
-  scene.fog = new T.Fog("#b4dcf4", 36, 97);
+  scene.fog = new T.Fog("#c6d5da", 31, 133);
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
@@ -30,11 +31,26 @@ export function createVillaViewer(
     bottom: -19,
   });
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.bias = -0.0004;
-  scene.add(new T.HemisphereLight("#fffdfa", "#dddbcd", 1.7), sun);
-  const box = architecture(scene);
-  const clearSight = grounds(scene, box);
-  const setGate = entrance(scene, box);
+  sun.shadow.bias = -0.00018;
+  sun.shadow.normalBias = 0.024;
+  scene.add(new T.HemisphereLight("#e1efff", "#eddab9", 1.68), sun);
+  // Batch texture arrivals into one shadow pass. Show untextured geometry
+  // after a short wait if any of the requests are slow.
+  let ready = false;
+  function reveal() {
+    ready = true;
+    renderer.shadowMap.needsUpdate = true;
+    schedule();
+  }
+  const fallback = setTimeout(reveal, 1200);
+  const manager = new T.LoadingManager(() => {
+    clearTimeout(fallback);
+    reveal();
+  });
+  const finish = surfaces(manager);
+  const box = architecture(scene, finish);
+  const setGate = entrance(scene, box, finish);
+  const clearSight = grounds(scene, box, manager, finish);
   let gate = 0,
     destination = 0;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -51,7 +67,7 @@ export function createVillaViewer(
     moving = false,
     last = 0;
   function schedule() {
-    if (!dead && visible && !document.hidden && !raf)
+    if (ready && !dead && visible && !document.hidden && !raf)
       raf = requestAnimationFrame(render);
   }
   const walk = walkthrough(
@@ -135,7 +151,7 @@ export function createVillaViewer(
     controls.enabled = true;
     canvas.style.cursor = "";
     active = name;
-    controls.target.y = name === "Front" ? 2.35 : 3.4;
+    controls.target.y = name === "Front" ? frontTargetHeight : 3.4;
     const [x, y, z] = presets[name];
     camera.position
       .set(x, y, z)
@@ -263,6 +279,7 @@ export function createVillaViewer(
     },
     destroy() {
       dead = true;
+      clearTimeout(fallback);
       cancelAnimationFrame(raf);
       observer.disconnect();
       watch.disconnect();

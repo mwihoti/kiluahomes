@@ -1,5 +1,6 @@
 import * as T from "three";
-export function architecture(scene: T.Scene) {
+import type { Finish } from "./surfaces";
+export function architecture(scene: T.Scene, finish?: Finish) {
   const cube = new T.BoxGeometry(),
     materials = new Map<string, T.MeshStandardMaterial>();
   function box(
@@ -12,14 +13,17 @@ export function architecture(scene: T.Scene) {
     d: number,
     parent: T.Object3D = scene,
   ) {
-    if (!materials.has(color))
-      materials.set(
+    if (!materials.has(color)) {
+      const mat = new T.MeshStandardMaterial({
         color,
-        new T.MeshStandardMaterial({
-          color,
-          roughness: color === "#29454b" ? 0.2 : 0.85,
-        }),
-      );
+        roughness: color === "#29454b" ? 0.2 : 0.85,
+      });
+      materials.set(color, mat);
+      if (color === white || color === trim)
+        finish?.(mat, "lime", 1.5, 1, 1.52);
+      if (color === "#834a2d" || color === "#955636")
+        finish?.(mat, "teak", 1, 0.15, 2.65);
+    }
     const mesh = new T.Mesh(cube, materials.get(color));
     mesh.position.set(x, y, z);
     mesh.scale.set(w, h, d);
@@ -164,8 +168,8 @@ export function architecture(scene: T.Scene) {
     box(black, 0, 0, 0, w, h, 0.08, g);
     for (let i = 0; i < panes; i++) {
       const u = ((i + 0.5) * w) / panes - w / 2;
-      box("#29454b", u, 0, 0.046, w / panes - 0.11, h - 0.18, 0.03, g);
-      box("#486068", u, h * 0.29, 0.065, w / panes - 0.11, h * 0.32, 0.012, g);
+      box("#29454b", u, 0, 0.046, w / panes - 0.11, h - 0.18, 0.03, g).name =
+        "pane";
     }
     box(trim, 0, -h / 2, 0, w + 0.1, 0.09, 0.35, g);
   }
