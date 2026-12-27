@@ -139,6 +139,9 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
     part(brass, 1.865, 0.969, 1.57, 0.022, 0.15, 0.25);
     for (const v of [1.516, 1.624])
       part("#e2c693", 1.846, 0.969, v, 0.02, 0.094, 0.083);
+    rounded(porcelain, 1.65, 0.24, 1.57, 0.49, 0.39, 0.347);
+    rounded(porcelain, 1.59, 0.389, 1.57, 0.59, 0.152, 0.398);
+    rounded("#879d9a", 1.55, 0.466, 1.57, 0.354, 0.013, 0.255);
   }
   return (camera: T.Vector3) => {
     for (const place of doors) place(camera);
