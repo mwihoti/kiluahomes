@@ -1,3 +1,7 @@
 .priceLinks {
   gap: 24px;
 }
+.stock {
+  font-size: 14px;
+  color: var(--muted);
+}
