@@ -10,7 +10,16 @@ function crown(random: () => number, cards = 34) {
   );
   const dummy = new T.Object3D(),
     up = new T.Vector3(0, 1, 0);
+  function limb(from: T.Vector3, to: T.Vector3, width: number) {
+    const along = to.clone().sub(from);
+    dummy.position.copy(from);
+    dummy.scale.set(width, along.length(), width);
+    dummy.quaternion.setFromUnitVectors(up, along.normalize());
+    dummy.updateMatrix();
+    wood.add(dummy.matrix, new T.Color("#ffffff"));
+  }
   const fork = new T.Vector3(0.1, 2.3, 0);
+  limb(new T.Vector3(0, -0.2, 0), fork, 0.3);
   const middle = new T.Vector3(0, 4.6, 0);
   const lobes = Array.from({ length: 8 }, (_, i) => {
     const a = i * 2.4 + random() * 0.6;
@@ -25,6 +34,7 @@ function crown(random: () => number, cards = 34) {
     };
   });
   for (const { centre, radius } of lobes) {
+    limb(fork, centre, 0.13);
     const base = new T.Color("#9fae80").lerp(new T.Color("#cdc78c"), random());
     for (let i = 0; i < cards; i++) {
       const y = 1 - (2 * (i + random())) / cards,
