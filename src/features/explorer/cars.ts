@@ -52,5 +52,12 @@ export function car(colour: string) {
       lower.push([centre + 0.41 * Math.cos(a), 0.34 + 0.41 * Math.sin(a)]);
     }
   add(profile(lower, 1.76, 0.07), paint);
+  const cabin = [
+    [-2.02, 0.98],
+    [-1.82, 1.56],
+    [0.12, 1.58],
+    [1.02, 0.98],
+  ];
+  add(profile(cabin, 1.56, 0.06), glass);
   return group;
 }
