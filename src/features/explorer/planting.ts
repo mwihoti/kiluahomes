@@ -207,7 +207,7 @@ export function planting(
       shrub(
         side * (0.48 + i * 0.88),
         -19.7 - random(),
-        0.84 + 1.38 * random(),
+        0.84 + 1.3 * random(),
         i % 5 === 0,
       );
   }
