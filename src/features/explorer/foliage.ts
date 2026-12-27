@@ -78,6 +78,7 @@ export function cluster(part: T.BufferGeometry) {
         v.fromBufferAttribute(position, i).applyMatrix4(matrix);
         points.push(v.x, v.y, v.z);
         n.fromBufferAttribute(normal, i).applyMatrix3(turn).normalize();
+        if (centre) n.multiplyScalar(0.35).add(v.sub(centre).normalize());
         n.normalize();
         normals.push(n.x, n.y, n.z);
         const shade = color ? color.getX(i) : 1;
