@@ -99,6 +99,22 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
           0.628,
         );
       }
+    // Glazed tile behind the shower and a recessed shelf.
+    part("#cabca9", 1.1, 1.38, 3.14, 1.84, 2.76, 0.04);
+    for (let i = 0; i < 15; i++) {
+      const shade = new T.Color(accent).multiplyScalar(
+        0.85 + 0.25 * Math.sin(31 * i),
+      );
+      part(
+        "#" + shade.getHexString(),
+        0.262 + i * 0.121,
+        1.38,
+        3.107,
+        0.117,
+        2.76,
+        0.028,
+      );
+    }
   }
   return (camera: T.Vector3) => {
     for (const place of doors) place(camera);
