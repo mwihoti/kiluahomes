@@ -31,6 +31,9 @@ export default function Villa(
       <button className="pill" onClick={() => open("Walkthrough")}>
         360° walkthrough
       </button>
+      <button className="pill" onClick={() => open("3D view")}>
+        View in 3D
+      </button>
       <div className="summary">
         <button className="link" onClick={() => open("Estate plan")}>
           Estate plan
