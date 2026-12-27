@@ -113,6 +113,19 @@ export function architecture(scene: T.Scene, finish?: Finish) {
     for (const z of lower)
       windowAt(side * 5.51, 2.46, z, 1.45, 1.88, (side * Math.PI) / 2, 2);
   }
+  // Small side extensions keep all three sleeping areas clear. Their covered
+  // garden paths are open underneath, with a column at each outer corner.
+  for (const { side, start, direction } of suites) {
+    const mid = start + (direction * suiteDepth) / 2;
+    box(white, 6.53 * side, 4.23, mid, 1.98, 0.46, suiteDepth + 0.34);
+    box(white, 6.56 * side, 7.97, mid, 2.04, 0.42, suiteDepth + 0.42);
+    for (const z of [
+      start - direction * 0.079,
+      start + direction * (suiteDepth + 0.079),
+    ]) {
+      box(white, 7.38 * side, 2, z, 0.23, 4, 0.234);
+    }
+  }
   // The rear steps down over the utility door, with paired openings in the tall wing (photo 16).
   const rearWindows = [
     [-3.76, 2.06, 1.09, 3.27],
