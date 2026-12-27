@@ -16,3 +16,19 @@ export function bare(x: number, z: number) {
     0.78 * step(ragged + 0.25 * Math.sin(x * 0.23 - z * 0.31), 0.42, 0.95);
   return Math.max(road, drive, patch, verge * (0.65 + 0.6 * ragged));
 }
+
+export function terrain(scene: T.Scene, manager?: T.LoadingManager) {
+  const material = new T.MeshStandardMaterial({
+    color: "#7d8450",
+    roughness: 1,
+    transparent: true,
+  });
+  const ground = new T.Mesh(
+    new T.PlaneGeometry(190, 190).rotateX(-Math.PI / 2),
+    material,
+  );
+  ground.position.y = -0.025;
+  ground.receiveShadow = true;
+  ground.renderOrder = -1;
+  scene.add(ground);
+}
