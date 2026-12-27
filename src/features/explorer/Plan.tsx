@@ -48,6 +48,7 @@ export default function Plan(props: Selection & { open: Open }) {
                   <button
                     key={p.code}
                     aria-label={p.code + " " + availability(p)}
+                    title={p.code + " · " + offer(p)}
                     aria-pressed={p.code === props.plot?.code}
                     className={p.status}
                     onClick={() => props.pick(p.code)}
