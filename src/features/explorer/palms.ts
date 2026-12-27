@@ -106,7 +106,7 @@ export function palms(
     const tree = new T.Group();
     tree.position.set(x, 0, z);
     tree.name = "Coconut palm";
-    const far = Math.hypot(x, z) > 22;
+    const far = Math.hypot(x, z) > 17;
     const bend = (random() - 0.5) * h * 0.36,
       lean = (random() - 0.5) * h * 0.23;
     const trunk = new T.CylinderGeometry(
