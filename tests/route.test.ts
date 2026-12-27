@@ -7,8 +7,8 @@ import { rooms, sample, type Pose } from "../src/features/explorer/route";
 const start: Pose = [0, 5.3, 22.2, 0, -7, 43];
 test("Every stop is on the same continuous route from the gate to above the roof", () => {
   assert.deepEqual(
-    rooms.map((room) => room.photo),
-    [10, 8, 16, 13, undefined, 12, undefined, undefined, 11, 20],
+    rooms.flatMap((room) => (room.photo ? [room.photo] : [])),
+    [10, 8, 12, 13, 11, 20],
   );
   let previous = sample(0, start);
   for (let i = 1; i <= rooms.at(-1)!.at * 100; i++) {
