@@ -99,3 +99,13 @@ export function cluster(part: T.BufferGeometry) {
     },
   };
 }
+
+// The atlas has two open sprigs above two dense boughs.
+export const sprigs = [
+  [0, 0.5],
+  [0.5, 0.5],
+] as const;
+export const boughs = [
+  [0, 0],
+  [0.5, 0],
+] as const;
