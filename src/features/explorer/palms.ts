@@ -1,4 +1,5 @@
 import * as T from "three";
+import { leafMaterial } from "./foliage";
 
 // Each leaflet follows its own drooping arc along the central rib.
 function frond(random: () => number, count: number) {
@@ -69,12 +70,9 @@ export function palms(
   bark: T.MeshStandardMaterial,
   random: () => number,
 ) {
-  const leaf = frond(random, 31),
-    distant = frond(random, 12);
-  const leafMat = new T.MeshLambertMaterial({
-    vertexColors: true,
-    side: T.DoubleSide,
-  });
+  const leaf = frond(random, 42),
+    distant = frond(random, 22);
+  const leafMat = leafMaterial(0.7, false);
   const nut = new T.SphereGeometry(1, 8, 6);
   const husk = new T.MeshStandardMaterial({ color: "#887e35" });
   const trees: T.Group[] = [];
