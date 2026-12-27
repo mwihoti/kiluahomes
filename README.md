@@ -48,6 +48,10 @@ The public Git repository excludes the original review photos and brochure. The 
 
 [Rear view](docs/rear-view.png) · [Living room](docs/living-room.png) · [Kitchen](docs/kitchen.png) · [Covered laundry](docs/laundry.png) · [Wash station](docs/wash-station.png) · [Staircase](docs/stairs.png) · [Upstairs](docs/walkway.png) · [Main bedroom](docs/main-bedroom.png) · [Wardrobe](docs/wardrobe.png) · [En suite](docs/en-suite.png) · [Balcony](docs/balcony.png) · [Rooftop](docs/rooftop.png) · [Villa finishes and garden credits](docs/coast.md)
 
+## Update the prices
+
+Prices, sold plots and payment terms come from the plot inventory. For live changes, use **Inventory** at [staff](http://localhost:3000/staff). To change the training data, edit the price list in `supabase/seed.sql` and run `npm run db`. The seed leaves plots that staff have edited unchanged.
+
 ## Marketing CRM
 
 Open [Marketing overview](http://localhost:3000/staff) to compare lead sources, manage campaign budgets, create tracked villa links, save opt-in audience segments, capture walk-ins and schedule follow-ups. See the [marketing guide](docs/marketing.md) for the end-to-end workflow and reporting definitions.
