@@ -47,3 +47,90 @@ function weave() {
   map.needsUpdate = true;
   return map;
 }
+
+// A small occupancy volume follows the actual walls, stairs and furniture.
+// Mip levels average the nearby solid fraction at successively larger radii.
+// This keeps contact shading stable while orbiting without a screen-space pass.
+export function villaFinishes(finish: Finish) {
+  const width = 256,
+    height = 160,
+    depth = 256;
+  const data = new Uint8Array(width * height * depth);
+  const volume = new T.Data3DTexture(data, width, height, depth);
+  volume.format = T.RedFormat;
+  volume.minFilter = T.LinearMipmapNearestFilter;
+  volume.magFilter = T.LinearFilter;
+  volume.generateMipmaps = true;
+  const fabric = weave();
+  const materials = new Set<T.MeshStandardMaterial>();
+  const matrix = new T.Matrix4(),
+    bounds = new T.Box3();
+  const origin = new T.Vector3(-8.5, -0.5, -11);
+  const span = new T.Vector3(17, 10.625, 17);
+  function fill(box: T.Box3) {
+    const lo = box.min.sub(origin).multiplyScalar(width / span.x);
+    const hi = box.max.sub(origin).multiplyScalar(width / span.x);
+    const x0 = Math.max(0, Math.floor(lo.x)),
+      x1 = Math.min(width, hi.x);
+    for (
+      let z = Math.max(0, Math.floor(lo.z));
+      z < Math.min(depth, hi.z);
+      z++
+    ) {
+      const dz = Math.min(1, hi.z - z, z + 1 - lo.z, hi.z - lo.z);
+      for (
+        let y = Math.max(0, Math.floor(lo.y));
+        y < Math.min(height, hi.y);
+        y++
+      ) {
+        const coverage =
+          255 * dz * Math.min(1, hi.y - y, y + 1 - lo.y, hi.y - lo.y);
+        let i = x0 + width * (y + height * z);
+        for (let x = x0; x < x1; x++, i++)
+          data[i] = Math.max(
+            data[i],
+            coverage * Math.min(1, hi.x - x, x + 1 - lo.x, hi.x - lo.x),
+          );
+      }
+    }
+  }
+  function apply(group: T.Object3D) {
+    group.updateMatrixWorld();
+    group.traverse((mesh) => {
+      if (
+        !(mesh instanceof T.Mesh) ||
+        !(mesh.material instanceof T.MeshStandardMaterial) ||
+        mesh.material.transparent
+      )
+        return;
+      const parent = mesh.parent?.name;
+      if (parent === "exterior glazing") return;
+      const moving =
+        parent === "front door" || parent?.endsWith("sliding door");
+      if (moving) mesh.material.userData.moving = true;
+      if (moving || mesh.geometry instanceof T.PlaneGeometry) return;
+      const geo = mesh.geometry;
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      if (mesh instanceof T.InstancedMesh) {
+        for (let i = 0; i < mesh.count; i++) {
+          mesh.getMatrixAt(i, matrix);
+          // Avoid filling the entire run below a sloped rail.
+          if (Math.abs(matrix.elements[6]) > 0.5) continue;
+          fill(
+            bounds
+              .copy(geo.boundingBox)
+              .applyMatrix4(matrix.premultiply(mesh.matrixWorld)),
+          );
+        }
+      } else fill(bounds.copy(geo.boundingBox).applyMatrix4(mesh.matrixWorld));
+    });
+    volume.needsUpdate = true;
+  }
+  return {
+    apply,
+    dispose() {
+      volume.dispose();
+      fabric.dispose();
+    },
+  };
+}
