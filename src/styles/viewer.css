@@ -213,3 +213,18 @@
     padding-inline: 10px;
   }
 }
+  aspect-ratio: 478 / 850;
+  border-radius: 10px;
+  border: 2px solid #fffef8;
+  background: #10281e;
+  object-fit: cover;
+  pointer-events: none;
+}
+.site-clip[hidden] {
+  display: none;
+}
+.controls .site-time {
+  flex: 1 1 180px;
+  max-width: 340px;
+  accent-color: #103c32;
+}
