@@ -88,6 +88,7 @@ export function terrain(scene: T.Scene, manager?: T.LoadingManager) {
         // Soft contact shade along the foot of the house and boundary wall.
         vec2 house=max(abs(field-vec2(0.,-2.1))-vec2(5.5,6.3),0.);
         land*=.6+.4*smoothstep(0.,1.3,length(house));
+        land*=.72+.28*smoothstep(0.1,.7,abs(field.y-10.6)+step(abs(field.x),3.3));
         diffuseColor.rgb=land;
         `,
       );
