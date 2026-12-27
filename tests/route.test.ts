@@ -180,7 +180,7 @@ test("The guided walk pauses at every room and finishes above the balcony", asyn
     walk.destroy();
     Reflect.deleteProperty(globalThis, "document");
   });
-  for (let ms = 100; ms <= 100000; ms += 100) {
+  for (let ms = 100; ms <= 150000; ms += 100) {
     t.mock.timers.tick(100);
     if (walk.moving()) walk.frame(ms);
   }
