@@ -4,16 +4,16 @@ import * as T from "three";
 import { architecture } from "../src/features/explorer/architecture";
 import { grounds } from "../src/features/explorer/grounds";
 import { entrance } from "../src/features/explorer/entrance";
-import { presets } from "../src/features/explorer/angles";
+import { frontTargetHeight, presets } from "../src/features/explorer/angles";
 
 test("Keep the front door visible from the driveway through full zoom-out", () => {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera();
-  const box = architecture(scene),
-    clear = grounds(scene, box);
+  const box = architecture(scene);
   entrance(scene, box);
+  const clear = grounds(scene, box);
   for (const distance of [1, 1.75, 2.1]) {
-    const target = new T.Vector3(0, 2.35, 0);
+    const target = new T.Vector3(0, frontTargetHeight, 0);
     camera.position
       .set(...presets.Front)
       .sub(target)

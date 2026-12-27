@@ -36,6 +36,16 @@ test("plot belongs to list, calculator and share URL", async ({ page }) => {
   await expect(page.getByRole("textbox")).toHaveValue(/#L05$/);
 });
 test("walkthrough and all exterior cameras", async ({ page }) => {
+  const textures = new Set<string>();
+  page.on("response", (response) => {
+    const path = new URL(response.url()).pathname;
+    if (
+      path.startsWith("/coast/") &&
+      response.ok() &&
+      response.headers()["content-type"]?.includes("image/webp")
+    )
+      textures.add(path);
+  });
   await page.goto("/");
   await page.getByRole("button", { name: "360° walkthrough" }).click();
   if (process.env.NEXT_PUBLIC_LOCAL_MEDIA === "true") {
@@ -47,6 +57,13 @@ test("walkthrough and all exterior cameras", async ({ page }) => {
   }
   await expect(page.locator("canvas")).toBeVisible();
   await expect(page.locator(".fallback")).toHaveCount(0, { timeout: 12000 });
+  await expect
+    .poll(() => Array.from(textures).sort(), { timeout: 12000 })
+    .toEqual(
+      ["garden-sky", "grass", "lime", "palm", "sand", "shrub", "teak"].map(
+        (name) => "/coast/" + name + ".webp",
+      ),
+    );
   await expect(page.getByLabel("Camera view")).toHaveValue("Front");
   await page.getByRole("button", { name: "Open gate" }).click();
   await expect(page.getByRole("button", { name: "Close gate" })).toBeVisible();
