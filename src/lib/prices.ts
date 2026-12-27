@@ -9,3 +9,5 @@ export type Tier = {
   state: "sold out" | "reserved" | "current" | "later";
 };
 
+export const millions = (n: number) => "KSh " + n / 1000000 + "M";
+
