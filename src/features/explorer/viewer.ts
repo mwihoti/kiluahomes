@@ -80,7 +80,18 @@ export function createVillaViewer(
   const finishes = villaFinishes(finish);
   finishes.apply(scene);
   const setGate = entrance(scene, box, finish);
-  const clearSight = grounds(scene, box, manager, finish);
+  const clearSight = grounds(
+    scene,
+    box,
+    manager,
+    finish,
+    (texture) => {
+      if (dead || modest) return;
+      sky = skyLight(renderer, texture);
+      scene.environment = sky.texture;
+    },
+    modest ? 0.45 : 1,
+  );
   let gate = 0,
     destination = 0,
     gateTime = 0;
