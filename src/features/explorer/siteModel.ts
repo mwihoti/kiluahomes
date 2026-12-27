@@ -300,4 +300,18 @@ export function siteModel(
   blockwork(-8, -14.6, 0, 20.5, 1.9);
   blockwork(20.5, 9, Math.PI / 2, 8, 1);
   box(cement, -8, 1.15, -2.4, 0.2, 2.3, 13);
+  // The unfinished house beyond the rear wall.
+  const shell = material("#c5bca8", "lime", 0.5, 1.3);
+  box(shell, 1, 2.6, -24, 13, 5.2, 7);
+  box(shell, 3.4, 6, -25, 8, 2.4, 5);
+  for (const [x, y, z] of [
+    [-3.4, 3.4, -20.46],
+    [0.2, 3.4, -20.46],
+    [3.6, 3.4, -20.46],
+    [6, 3.4, -20.46],
+    [2, 6, -22.46],
+    [5.4, 6, -22.46],
+  ])
+    box(black, x, y, z, 1.3, 1.25, 0.08);
+
 }
