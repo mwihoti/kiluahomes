@@ -78,6 +78,10 @@ export function terrain(scene: T.Scene, manager?: T.LoadingManager) {
         sand=smoothstep(.28,.72,sand+(grain-.2)*1.1-(turf.g-.1)*1.3);
         turf*=vec3(1.75,2.75,1.35)*(1.+.16*ragged);
         dirt=mix(dirt,vec3(grain),.12)*vec3(2.45,2.2,1.95);
+        // Packed wheel tracks along the road and up to the gate.
+        float tracks=smoothstep(.45,.1,abs(abs(field.y-22.)-.95))+
+          smoothstep(17.,16.,field.y)*smoothstep(.4,.1,abs(abs(field.x)-.85));
+        dirt*=1.+.13*min(1.,tracks);
         vec3 land=mix(turf,dirt,sand);
         diffuseColor.rgb=land;
         `,
