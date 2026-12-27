@@ -50,9 +50,13 @@ export function grounds(
   const sky = horizon(scene, water, manager, onSky);
   const bark = new T.MeshStandardMaterial({ color: "#a39a8a", roughness: 1 });
   finish(bark, "palm", 1, 5, 2.1);
-  const shade = trees(scene, finish, bark, random);
-  const clear = palms(scene, bark, random, shade);
-  planting(scene, finish, random, density);
+  // Move planting on the open side beyond a wider plot.
+  const spread = (x: number, z: number) =>
+    plot.extra && x > 7 && x < 24 && z > -22 && z < 10 ? x + plot.extra + 2 : x;
+  const shade = trees(scene, finish, bark, random, spread);
+  const clear = palms(scene, bark, random, shade, spread);
+  planting(scene, finish, random, density, plot);
+  outdoor(scene, box, finish, type);
   return (camera: T.Camera, inside = false, time = 0) => {
     sky?.follow(camera, time);
     clear(camera, inside);
