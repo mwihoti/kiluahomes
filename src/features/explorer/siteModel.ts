@@ -163,4 +163,11 @@ export function siteModel(
     box(white, x, y + 0.04, z, w, 0.1, d);
   for (let i = 0; i < 3; i++)
     box(cement, -1, 0.08 + i * 0.16, 5.05 - i * 0.35, 3, 0.16, 0.38);
+  // Grey soil pipe where the two heights meet.
+  const pipe = new T.MeshStandardMaterial({ color: "#71828c", roughness: 0.5 });
+  const tube = new T.Mesh(new T.CylinderGeometry(0.055, 0.055, 6.7, 10), pipe);
+  tube.position.set(5.6, 3.6, -1.68);
+  tube.castShadow = true;
+  scene.add(tube);
+
 }
