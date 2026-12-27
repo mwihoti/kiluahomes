@@ -2,6 +2,7 @@ import "@fontsource-variable/dm-sans/index.css";
 import "@fontsource-variable/source-serif-4/index.css";
 import "@/styles/base.css";
 import "@/styles/home.css";
+import "@/styles/prices.css";
 import "@/styles/dialog.css";
 import "@/styles/viewer.css";
 import "@/styles/mobile.css";
