@@ -84,6 +84,13 @@ export function createSiteViewer(
   const bark = new T.MeshStandardMaterial({ color: "#a39a8a", roughness: 1 });
   finish(bark, "palm", 1, 5, 2.1);
   const shade = trees(scene, finish, bark, random);
+  // Keep the yard, slab and filming route open.
+  for (const tree of shade) {
+    const { x, z } = tree.position;
+    const distance = Math.hypot(x - 4, z + 2);
+    if (distance < 25 || (modest && distance > 42)) scene.remove(tree);
+    if (modest) for (const part of tree.children) part.castShadow = false;
+  }
   const clearSight = palms(scene, bark, random, shade, undefined, [
     [-5.4, 6.8, 5.2],
     [7.4, -17, 5.6],
