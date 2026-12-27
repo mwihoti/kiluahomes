@@ -142,4 +142,13 @@ export function siteModel(
   ]);
   wall(-5.5, -9, -Math.PI / 2, 13, base, parapet);
   wall(-5.5, -9, -Math.PI / 2, 7.5, parapet, roof);
+  // Floors, ceilings and a few inner walls stop daylight passing through.
+  box(cement, 0, 0.24, -2.5, 11.06, 0.52, 13.06);
+  box(room, 0, 3.62, -2.5, 10.6, 0.16, 12.6);
+  box(white, 0, 3.72, 1.2, 10.7, 0.06, 5.2);
+  box(white, 0, 7.05, -5.25, 10.7, 0.16, 7.2);
+  box(room, -0.2, 2.05, -3.2, 0.16, 3.1, 9);
+  box(room, 2.6, 5.4, -4.9, 5.2, 3.3, 0.16);
+  box(room, 2.8, 2.05, -1.9, 5, 3.1, 0.16);
+  box(room, 1.9, 5.4, -5.2, 0.16, 3.3, 7);
 }
