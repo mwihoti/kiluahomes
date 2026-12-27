@@ -74,6 +74,7 @@ export function interior(scene: T.Scene) {
     rooms.add(plane);
   }
   floor(-5.4, 5.4, -8.31, 4.14, 0.55);
+  floor(-0.2, 5.35, -9.97, -8.31, 0.55);
   floor(-5.41, 5.42, 0.48, 2.14, 4.46);
   floor(-5.41, 5.42, 2.14, 4.17, 4.46, true);
   floor(-5.41, -0.49, -8.31, 0.48, 4.46);
