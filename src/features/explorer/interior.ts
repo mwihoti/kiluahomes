@@ -335,7 +335,9 @@ export function interior(scene: T.Scene) {
       );
   }
   disc("#825338", -2.97, 0.765, -0.58, 0.34, 0.38);
-  disc("#b17b52", -2.97, 0.97, -0.58, 0.72, 0.075);
+  disc(dark, -2.97, 0.94, -0.58, 0.685, 0.039);
+  disc("#b17b52", -2.97, 0.977, -0.58, 0.72, 0.061);
+  disc("#b17b52", -2.97, 1.01, -0.58, 0.72, 0.009, 0.707);
   box("#e1d4b9", -2.72, 1.04, -0.73, 0.39, 0.063, 0.27, 0, 0.3);
   box("#526859", -2.7, 1.087, -0.72, 0.36, 0.04, 0.26, 0, 0.19);
   // A slatted timber screen beside the lounge.
@@ -361,6 +363,7 @@ export function interior(scene: T.Scene) {
     const shape = new T.CylinderGeometry(top, r, h, 28);
     const mesh = new T.Mesh(shape, new T.MeshStandardMaterial({ color: c }));
     mesh.position.set(x, y, z);
+    if (c === "#b17b52") mesh.material.name = "timber";
     mesh.castShadow = mesh.receiveShadow = true;
     rooms.add(mesh);
   }
