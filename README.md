@@ -45,7 +45,7 @@ The public Git repository excludes the original review photos and brochure. The 
 - Choose a plot on the master plan or from the list. The calculator, enquiry, sharing and reload use the same code. Sold or stale offers require an explicit alternatives request. All sandbox prices are examples.
 - Use fictional details to request a visit or callback. The server records attribution, consent and jobs in one transaction before returning a receipt. A visit remains pending until staff confirm.
 
-[Rear view](docs/rear-view.png) · [Living room](docs/living-room.png) · [Covered laundry](docs/laundry.png) · [Wash station](docs/wash-station.png) · [Upstairs](docs/walkway.png) · [Main bedroom](docs/main-bedroom.png) · [Wardrobe](docs/wardrobe.png) · [En suite](docs/en-suite.png) · [Balcony](docs/balcony.png) · [Rooftop](docs/rooftop.png) · [Garden and panorama credits](docs/coast.md)
+[Rear view](docs/rear-view.png) · [Living room](docs/living-room.png) · [Kitchen](docs/kitchen.png) · [Covered laundry](docs/laundry.png) · [Wash station](docs/wash-station.png) · [Staircase](docs/stairs.png) · [Upstairs](docs/walkway.png) · [Main bedroom](docs/main-bedroom.png) · [Wardrobe](docs/wardrobe.png) · [En suite](docs/en-suite.png) · [Balcony](docs/balcony.png) · [Rooftop](docs/rooftop.png) · [Villa finishes and garden credits](docs/coast.md)
 
 ## Marketing CRM
 
