@@ -6,6 +6,7 @@ export type Panel =
   | "Estate plan"
   | "Gallery"
   | "Calculator"
+  | "Prices"
   | "Visit"
   | "Share"
   | "Villa"
