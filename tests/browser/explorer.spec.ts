@@ -106,3 +106,63 @@ test("twenty viewer switches release the canvas", async ({ page }) => {
     await page.getByLabel("Close", { exact: true }).click();
   }
 });
+
+for (const touch of [false, true]) {
+  test(
+    (touch ? "Tap" : "Click") +
+      " the front door and explore each room to the rooftop",
+    async ({ browser }) => {
+      test.setTimeout(100000);
+      const page = await browser.newPage({
+        baseURL: process.env.APP_URL,
+        reducedMotion: "reduce",
+        hasTouch: touch,
+        viewport: touch
+          ? { width: 390, height: 844 }
+          : { width: 1280, height: 860 },
+      });
+      try {
+        await page.goto("/");
+        await page.getByRole("button", { name: "360° walkthrough" }).click();
+        await page.getByText("3D exterior").click();
+        const canvas = page.locator("canvas");
+        const button = (name: string) =>
+          page.getByRole("button", { name, exact: true });
+        await expect(button("Enter villa")).toBeEnabled({ timeout: 15000 });
+        await canvas.scrollIntoViewIfNeeded();
+        const rect = (await canvas.boundingBox())!;
+        const x = rect.x + rect.width / 2,
+          y = rect.y + rect.height * 0.535;
+        if (touch) await page.touchscreen.tap(x, y);
+        else await page.mouse.click(x, y);
+        await expect(canvas).toHaveAttribute("data-room", "Living room", {
+          timeout: 15000,
+        });
+        if (process.env.NEXT_PUBLIC_LOCAL_MEDIA === "true") {
+          await button("Site photo").click();
+          await expect(page.locator(".site-reference")).toHaveAttribute(
+            "src",
+            "/assets/10.webp",
+          );
+          await button("Back to 3D").click();
+        }
+        for (const room of [
+          "Kitchen",
+          "Staircase",
+          "Upper walkway",
+          "Rooftop",
+        ]) {
+          await button("Next room").click();
+          await expect(canvas).toHaveAttribute("data-room", room);
+        }
+        await expect(button("Next room")).toBeDisabled();
+        await button("Outside").click();
+        await expect(page.getByLabel("Camera view")).toHaveValue("Front");
+        await button("Enter villa").click();
+        await expect(canvas).toHaveAttribute("data-room", "Living room");
+      } finally {
+        await page.close();
+      }
+    },
+  );
+}
