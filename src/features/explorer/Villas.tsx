@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { villa, type Plot } from "@/lib/types";
 import { asset } from "@/lib/client";
+import { ladder, millions, available, stock } from "@/lib/prices";
 import type { Open, Panel } from "./Nav";
 import { plotFor, plotTypes } from "./plots";
 export default function Villas({
@@ -33,12 +34,9 @@ export default function Villas({
       </div>
       <div className="pair">
         {["S", "L"].map((type, i) => {
-          const prices = plots
-            .filter(
-              (p) =>
-                p.code.startsWith(type) && p.status === "available" && p.price,
-            )
-            .map((p) => p.price!);
+          const tiers = ladder(plots, type),
+            steps = available(tiers),
+            { left, sold } = stock(tiers);
           return (
             <div className="villaOption" key={type}>
               <button className="villaCard" onClick={() => choose(type)}>
@@ -46,9 +44,9 @@ export default function Villas({
                 <span className="cardBody">
                   <span className="cardTitle">{villa(type)}</span>
                   <span className="price">
-                    {prices.length ? (
+                    {steps.length ? (
                       <>
-                        <small>From</small> KSh {Math.min(...prices) / 1000000}M
+                        <small>From</small> {millions(steps[0].price)}
                       </>
                     ) : (
                       "Check availability"
