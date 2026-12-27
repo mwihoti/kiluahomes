@@ -281,7 +281,7 @@ export default function Model({
                 viewer.current?.view(e.target.value as View);
               }}
             >
-              {Object.keys(presets).map((p) => (
+              {views.map((p) => (
                 <option key={p}>{p}</option>
               ))}
             </select>
@@ -314,7 +314,8 @@ export default function Model({
       <small>
         {walk
           ? "Drag to look around or choose a room. The camera rises from the balcony for a rooftop view. Layout and finishes are illustrative."
-          : "Tap the front door to walk inside. Drag to orbit or pinch to zoom. Both villa types share this illustrative model."}
+          : plotTypes[type].features +
+            ". Tap the front door to walk inside. Drag to orbit or pinch to zoom."}
       </small>
     </>
   );
