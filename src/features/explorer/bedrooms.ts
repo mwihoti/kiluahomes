@@ -1,6 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
+import { ensuites } from "./ensuites";
 export type Box = (
   c: string,
   x: number,
@@ -112,6 +113,7 @@ export function bedrooms(rooms: T.Group, box: Box, disc: Disc) {
     obj.castShadow = obj.receiveShadow = true;
     rooms.add(obj);
   }
+  const updateDoors = ensuites(rooms, box, soft);
   // Rotate the beds towards the wardrobes to leave a clear cross passage.
   function bed(
     cx: number,
@@ -270,4 +272,5 @@ export function bedrooms(rooms: T.Group, box: Box, disc: Disc) {
   wardrobe(4.474, 0.028, 1.54);
   wardrobe(-4.245, 0.028, 1.93);
   wardrobe(-0.97, -7.09, 1.86, true);
+  return updateDoors;
 }

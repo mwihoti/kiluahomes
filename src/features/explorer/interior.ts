@@ -151,7 +151,7 @@ export function interior(scene: T.Scene) {
   box(white, -0.575, 3.01, -1.72, 0.17, 4.94, 4.47);
   box(white, 2.29, 3.01, -1.72, 0.18, 4.94, 4.47);
   box(white, 0.85, 2.87, -1.03, 0.115, 4.65, 3.03);
-  bedrooms(rooms, box, disc);
+  const updateDoors = bedrooms(rooms, box, disc);
   box(wood, -0.575, 5.505, -1.73, 0.2, 0.06, 4.49);
   box(wood, 0.85, 5.21, -1.03, 0.15, 0.055, 3.03);
   box(white, 0.14, 4.98, 0.46, 1.39, 1.04, 0.14);
@@ -411,5 +411,5 @@ export function interior(scene: T.Scene) {
     luminaire.position.set(x, y, z);
     rooms.add(luminaire);
   }
-  return rooms;
+  return Object.assign(rooms, { updateDoors });
 }

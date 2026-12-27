@@ -1,0 +1,71 @@
+import * as T from "three";
+import { doorway, suites, suiteDepth } from "./suites";
+import type { Box, Soft } from "./bedrooms";
+
+// Each room has a sliding door, wall-hung vanity, WC and screened walk-in shower.
+// Build in local coordinates so mirrored layouts keep the same clearances.
+export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
+  const dark = "#364340",
+    brass = "#ae8557",
+    oak = "#ab7249",
+    porcelain = "#fffdf8";
+  const glass = new T.MeshStandardMaterial({
+    color: "#b4e2dc",
+    transparent: true,
+    opacity: 0.23,
+    depthWrite: false,
+    roughness: 0.14,
+  });
+  const trim = new T.MeshStandardMaterial({
+    color: brass,
+    metalness: 0.32,
+    roughness: 0.34,
+  });
+  const screen = new T.BoxGeometry(0.018, 2.03, 1.08);
+  const doors: Array<(camera: T.Vector3) => void> = [];
+  const timber = new T.MeshStandardMaterial({ color: "#aa7146" });
+  const handle = new T.MeshStandardMaterial({ color: "#433223" });
+  for (const { name, side, start, direction, accent } of suites) {
+    const x = (u: number) => side * (5.31 + u),
+      z = (v: number) => start + direction * v,
+      y = (h: number) => 4.46 + h;
+    const part = (
+      c: string,
+      u: number,
+      h: number,
+      v: number,
+      w: number,
+      t: number,
+      d: number,
+    ) => box(c, x(u), y(h), z(v), w, t, d);
+    const rounded = (
+      c: string,
+      u: number,
+      h: number,
+      v: number,
+      w: number,
+      t: number,
+      d: number,
+    ) => soft(c, x(u), y(h), z(v), w, t, d);
+    const fitting = (
+      label: string,
+      u: number,
+      h: number,
+      v: number,
+      geometry: T.BufferGeometry,
+      material: T.Material,
+    ) => {
+      const mesh = new T.Mesh(geometry, material);
+      mesh.position.set(x(u), y(h), z(v));
+      mesh.name = name + " " + label;
+      rooms.add(mesh);
+      return mesh;
+    };
+    for (const v of [doorway - 0.54, doorway + 0.54])
+      part("#8c603c", 0.095, 1.26, v, 0.235, 2.52, 0.065);
+    part("#8c603c", 0.095, 2.53, doorway, 0.235, 0.07, 1.14);
+  }
+  return (camera: T.Vector3) => {
+    for (const place of doors) place(camera);
+  };
+}
