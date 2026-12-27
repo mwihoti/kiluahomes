@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { available, ladder, millions, plan, stock } from "../src/lib/prices";
+import type { Plot } from "../src/lib/types";
+
+function plot(code: string, price: number | null, status: Plot["status"]) {
+  return {
+    ...{ code, price, status, x: 0, y: 0, version: 1, expires: null },
+    minimum: 15,
+    months: 15,
+  };
+}
+// The training stock comes from the published price list.
+const seed = readFileSync("supabase/seed.sql", "utf8");
+const listed = [...seed.matchAll(/\('([SL]\d\d)',(\d+),'(\w+)'\)/g)].map(
+  ([, code, price, status]) => plot(code, +price, status as Plot["status"]),
+);
+const shape = (prefix: string) =>
+  ladder(listed, prefix).map((t) => [t.price, t.sold, t.left, t.state]);
+
+test("every plot has a listed price", () => {
+  assert.equal(listed.length, 34);
+  assert.equal(new Set(listed.map((p) => p.code)).size, 34);
+});
+
