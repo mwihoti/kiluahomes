@@ -31,4 +31,49 @@ export function terrain(scene: T.Scene, manager?: T.LoadingManager) {
   ground.receiveShadow = true;
   ground.renderOrder = -1;
   scene.add(ground);
+  if (typeof document === "undefined") return;
+  const loader = new T.TextureLoader(manager);
+  const textures = ["grass", "sand"].map((name) => {
+    const map = loader.load("/coast/" + name + ".webp");
+    map.colorSpace = T.SRGBColorSpace;
+    map.wrapS = map.wrapT = T.RepeatWrapping;
+    return map;
+  });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.grassMap = { value: textures[0] };
+    shader.uniforms.sandMap = { value: textures[1] };
+    shader.vertexShader =
+      "varying vec2 field;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nfield=position.xz;",
+      );
+    shader.fragmentShader =
+      `varying vec2 field;
+      uniform sampler2D grassMap, sandMap;
+      float bare(vec2 p, float ragged){
+        float road=1.-smoothstep(3.9,5.4,abs(p.y-22.)+ragged*.75);
+        float drive=(1.-smoothstep(3.,4.1,abs(p.x)+ragged*.35))*smoothstep(10.,10.7,p.y);
+        float verge=.62*smoothstep(11.,15.,p.y+ragged);
+        float patches=.78*smoothstep(.42,.95,ragged+.25*sin(p.x*.23-p.y*.31));
+        return max(max(road,drive),max(patches,verge*(.65+.6*ragged)));
+      }
+      ` +
+      shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        `
+        float ragged=.5*sin(field.x*.9+1.7*sin(field.y*.37))
+          +.32*sin(field.y*1.3+2.*sin(field.x*.61))+.18*sin(field.x*3.1+field.y*2.3);
+        // Two rotated scales hide the repeat of each photograph.
+        vec2 turned=mat2(.8,.6,-.6,.8)*field;
+        vec3 turf=mix(texture2D(grassMap,field*.31).rgb,texture2D(grassMap,turned*.083).rgb,.45);
+        vec3 dirt=mix(texture2D(sandMap,field*.29).rgb,texture2D(sandMap,turned*.097).rgb,.4);
+        float grain=dot(dirt,vec3(.333));
+        float sand=bare(field,ragged);
+        turf*=vec3(1.75,2.75,1.35)*(1.+.16*ragged);
+        vec3 land=mix(turf,dirt,sand);
+        diffuseColor.rgb=land;
+        `,
+      );
+  };
 }
