@@ -70,4 +70,6 @@ export function outdoor(
       );
   for (const x of [-1, 1])
     box("#f4f1ea", cx + x * (w / 2 - 0.2), 2.76, cz, 0.2, 0.2, d + 0.3);
+  for (let i = 0; i < 17; i++)
+    box("#7a5236", cx, 2.93, cz - d / 2 + i * (d / 16), w + 0.5, 0.15, 0.07);
 }
