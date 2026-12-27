@@ -48,3 +48,10 @@
   color: var(--muted);
   text-decoration: line-through;
 }
+.state {
+  font-size: 13px;
+  font-weight: 600;
+}
+.state::first-letter {
+  text-transform: uppercase;
+}
