@@ -13,3 +13,16 @@
 .prices p {
   margin: 0;
 }
+.ladders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px;
+}
+.ladders section {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.ladders h3 {
+  margin: 0;
+}
