@@ -92,6 +92,7 @@ export function createVillaViewer(
     },
     modest ? 0.45 : 1,
   );
+  batch(scene);
   let gate = 0,
     destination = 0,
     gateTime = 0;
