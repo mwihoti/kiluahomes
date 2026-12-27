@@ -4,6 +4,11 @@ import * as T from "three";
 import { architecture } from "../src/features/explorer/architecture";
 import { grounds } from "../src/features/explorer/grounds";
 import { plotFor, type PlotType } from "../src/features/explorer/plots";
+import {
+  siteKeys,
+  siteSample,
+  videoLength,
+} from "../src/features/explorer/siteRoute";
 
 function build(type: PlotType) {
   const scene = new T.Scene();
@@ -39,3 +44,19 @@ test("parked cars leave the walk to the front door clear", () => {
     }
 });
 
+test("the site camera follows the video without jumps", () => {
+  for (const [time, from] of siteKeys)
+    siteSample(time)
+      .slice(0, 3)
+      .forEach((v, i) => assert.ok(Math.abs(v - from[i]) < 1e-6));
+  let last = siteSample(0);
+  for (let t = 0.1; t <= videoLength; t += 0.1) {
+    const next = siteSample(t);
+    assert.ok(Math.hypot(next[0] - last[0], next[2] - last[2]) < 0.35);
+    assert.ok(Math.abs(next[3] - last[3]) < 0.2);
+    // Stay outside the house.
+    assert.ok(next[0] > 6.5);
+    last = next;
+  }
+  assert.deepEqual(siteSample(99), siteSample(videoLength));
+});
