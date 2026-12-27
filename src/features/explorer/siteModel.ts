@@ -170,4 +170,37 @@ export function siteModel(
   tube.castShadow = true;
   scene.add(tube);
 
+  function rod(
+    from: number[],
+    to: number[],
+    radius: number,
+    mat: T.Material,
+    parent: T.Object3D = scene,
+  ) {
+    const a = new T.Vector3(...from),
+      b = new T.Vector3(...to);
+    const mesh = new T.Mesh(
+      new T.CylinderGeometry(radius, radius, a.distanceTo(b), 6),
+      mat,
+    );
+    mesh.position.copy(a).lerp(b, 0.5);
+    mesh.quaternion.setFromUnitVectors(
+      new T.Vector3(0, 1, 0),
+      b.sub(a).normalize(),
+    );
+    mesh.castShadow = true;
+    parent.add(mesh);
+  }
+  function ladder(foot: number[], head: number[], across: number[]) {
+    const shift = (p: number[], s: number) =>
+      p.map((v, i) => v + across[i] * s);
+    for (const s of [-0.22, 0.22])
+      rod(shift(foot, s), shift(head, s), 0.032, ladderWood);
+    for (let i = 1; i < 17; i++) {
+      const p = foot.map((v, k) => v + ((head[k] - v) * i) / 17);
+      rod(shift(p, -0.22), shift(p, 0.22), 0.02, ladderWood);
+    }
+  }
+  ladder([6.25, 0.1, -2.4], [5.62, 7.7, -2.4], [0, 0, 1]);
+  ladder([3.9, 3.75, 0.1], [3.9, 7.8, -1.35], [1, 0, 0]);
 }
