@@ -133,7 +133,7 @@ function glass(sky: T.Texture, side: number) {
 
 export function horizon(
   scene: T.Scene,
-  pool: T.Mesh<T.BufferGeometry, T.Material>,
+  pool?: T.Mesh<T.BufferGeometry, T.Material>,
   manager?: T.LoadingManager,
   onSky?: (sky: T.Texture) => void,
 ) {
@@ -161,8 +161,10 @@ export function horizon(
           }
         }
       }
-      pool.material.dispose();
-      pool.material = water(texture, clock);
+      if (pool) {
+        pool.material.dispose();
+        pool.material = water(texture, clock);
+      }
       onSky?.(texture);
     },
   );
