@@ -108,60 +108,66 @@ export function bedrooms(rooms: T.Group, box: Box, disc: Disc) {
       fabrics.get(colour),
     );
     obj.position.set(x, y, z);
-    obj.rotation.z = angle;
+    obj.rotation.x = angle;
     obj.castShadow = obj.receiveShadow = true;
     rooms.add(obj);
   }
-  function bed(wall: number, z: number, width: number, accent: string) {
-    const sign = wall < 0 ? 1 : -1;
-    const x = (distance: number) => wall + sign * distance;
+  // Rotate the beds towards the wardrobes to leave a clear cross passage.
+  function bed(
+    cx: number,
+    back: number,
+    sign: number,
+    width: number,
+    accent: string,
+  ) {
+    const z = (d: number) => back + sign * d;
     const twin = width < 1.2;
-    box(oak, x(0.092), 5.12, z, 0.15, 1.31, width + 0.19);
+    box(oak, cx, 5.12, z(0.092), width + 0.19, 1.31, 0.15);
     for (let j = -5; j <= 5; j++)
-      box("#bc8859", x(0.176), 5.21, z + (j * width) / 11, 0.043, 1.11, 0.053);
-    box(trim, x(1.16), 4.65, z, 2.14, 0.26, width + 0.06);
-    soft(cream, x(1.16), 4.91, z, 2.07, 0.31, width);
-    soft("#fff9ec", x(1.38), 5.08, z, 1.68, 0.17, width + 0.08);
-    soft(accent, x(1.86), 5.17, z, 0.55, 0.075, width + 0.13);
+      box("#bc8859", cx + (j * width) / 11, 5.21, z(0.176), 0.053, 1.11, 0.043);
+    box(trim, cx, 4.65, z(1.16), width + 0.06, 0.26, 2.14);
+    soft(cream, cx, 4.91, z(1.16), width, 0.31, 2.07);
+    soft("#fff9ec", cx, 5.08, z(1.38), width + 0.08, 0.17, 1.68);
+    soft(accent, cx, 5.17, z(1.86), width + 0.13, 0.075, 0.55);
     for (const offset of [-0.182, -0.14, 0.14, 0.182])
-      box("#e4d7bb", x(1.86 + offset), 5.21, z, 0.014, 0.006, width + 0.05);
+      box("#e4d7bb", cx, 5.21, z(1.86 + offset), width + 0.05, 0.006, 0.014);
     for (const j of twin ? [0] : [-1, 1]) {
       soft(
         "#f9e9ce",
-        x(0.43),
+        cx + j * width * 0.245,
         5.21,
-        z + j * width * 0.245,
-        0.45,
-        0.22,
+        z(0.43),
         width * (twin ? 0.79 : 0.46),
-        -sign * 0.3,
+        0.22,
+        0.45,
+        sign * 0.3,
       );
       soft(
         accent,
-        x(0.72),
+        cx + j * width * 0.19,
         5.29,
-        z + j * width * 0.19,
-        0.19,
-        0.42,
+        z(0.72),
         0.47,
-        sign * -0.3,
+        0.42,
+        0.19,
+        sign * 0.3,
       );
     }
     if (!twin)
       for (const d of [-1, 1]) {
-        const u = z + d * (width / 2 + 0.39);
-        box(oak, x(0.41), 4.75, u, 0.56, 0.52, 0.54);
-        box("#c68f60", x(0.697), 4.86, u, 0.025, 0.21, 0.51);
-        box("#634534", x(0.72), 4.88, u, 0.038, 0.025, 0.14);
-        disc("#bf8751", x(0.39), 5.05, u, 0.12, 0.06);
-        disc("#a97d52", x(0.39), 5.22, u, 0.024, 0.36);
-        disc("#ffe5b3", x(0.39), 5.44, u, 0.192, 0.27, 0.135);
+        const x = cx + d * (width / 2 + 0.39);
+        box(oak, x, 4.75, z(0.41), 0.54, 0.52, 0.56);
+        box("#c68f60", x, 4.86, z(0.697), 0.51, 0.21, 0.025);
+        box("#634534", x, 4.88, z(0.72), 0.14, 0.025, 0.038);
+        disc("#bf8751", x, 5.05, z(0.39), 0.12, 0.06);
+        disc("#a97d52", x, 5.22, z(0.39), 0.024, 0.36);
+        disc("#ffe5b3", x, 5.44, z(0.39), 0.192, 0.27, 0.135);
       }
   }
-  bed(5.31, -2.97, 1, "#467f85");
-  bed(5.31, -1.21, 1, "#467f85");
-  bed(-5.31, -1.93, 1.56, "#b76648");
-  bed(-5.31, -6.23, 1.96, "#567f71");
+  bed(3.08, -4.01, 1, 1, "#467f85");
+  bed(4.61, -4.01, 1, 1, "#467f85");
+  bed(-3.72, -4.01, 1, 1.56, "#b76648");
+  bed(-3.66, -4.18, -1, 1.9, "#567f71");
   for (const [x, z, w, d] of [
     [3.92, -2.1, 2.41, 3.4],
     [-3.94, -1.9, 2.49, 3.4],
