@@ -233,4 +233,26 @@ export function siteModel(
   ])
     box(chalk, x, -0.015, z, w, 0.02, d);
 
+  // Ribbed water tanks beside the porch.
+  for (const [x, z, r, h] of [
+    [-3.9, 5.7, 0.62, 1.15],
+    [-2.75, 5.35, 0.68, 1.45],
+  ]) {
+    const outline = [new T.Vector2(0, 0)];
+    for (let i = 0; i <= 26; i++)
+      outline.push(
+        new T.Vector2(r * (i % 4 < 2 ? 1 : 0.955), (i / 26) * h * 0.86),
+      );
+    outline.push(
+      new T.Vector2(r * 0.82, h * 0.95),
+      new T.Vector2(r * 0.32, h),
+      new T.Vector2(r * 0.3, h + 0.07),
+      new T.Vector2(0, h + 0.07),
+    );
+    const tank = new T.Mesh(new T.LatheGeometry(outline, 28), black);
+    tank.position.set(x, 0, z);
+    tank.castShadow = tank.receiveShadow = true;
+    scene.add(tank);
+  }
+
 }
