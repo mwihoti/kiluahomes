@@ -13,6 +13,7 @@ import Plan from "./Plan";
 import Gallery from "./Gallery";
 import Visit from "./Visit";
 import Calculator from "./Calculator";
+import Prices from "./Prices";
 const Walkthrough = dynamic(() => import("./Walkthrough"), {
   loading: () => <div className="form">Opening walkthrough…</div>,
 });
@@ -132,6 +133,7 @@ export default function Explorer({
           {panel === "Estate plan" && <Plan {...props} />}
           {panel === "Visit" && <Visit {...props} />}
           {panel === "Calculator" && <Calculator key={code} {...props} />}
+          {panel === "Prices" && <Prices {...props} />}
           {panel === "Share" && <Share code={plot?.code} />}
           {panel === "Gallery" && <Gallery />}
         </Dialog>
