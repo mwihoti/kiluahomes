@@ -69,3 +69,10 @@
   background: white;
   font-size: 13px;
 }
+.codes button:disabled {
+  color: var(--muted);
+  background: transparent;
+}
+.codes .sold {
+  text-decoration: line-through;
+}
