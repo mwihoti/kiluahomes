@@ -171,6 +171,21 @@ export function createSiteViewer(
       fail();
     }
   }
+  const resize = new ResizeObserver(() => {
+    const { clientWidth: w, clientHeight: h } = canvas;
+    if (!h) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    schedule();
+  });
+  resize.observe(canvas);
+  const watch = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  });
+  watch.observe(canvas);
+  controls.addEventListener("change", schedule);
   return {
   };
 }
