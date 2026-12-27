@@ -13,6 +13,16 @@ price=case when left(code,1)='S' then 7900000 else 13500000 end,minimum=10,month
 status=case when status='sold' then status else 'available' end
 where development='vipingo' and reviewer is null and version=1;
 
+-- Prices, sold plots and terms published on kiluahomes.co.ke on 27 December 2026.
+-- Rows edited by staff keep their own reviewer and are left alone.
+update kh.plots p set published=true,reviewer='sandbox',verified=now(),expires=now()+interval '30 days',
+price=l.price,minimum=10,months=18,status=l.status
+from (values
+ ('S01',7900000,'sold')
+) l(code,price,status)
+where p.development='vipingo' and p.code=l.code
+and (p.reviewer='sandbox' or (p.reviewer is null and p.version=1));
+
 -- Fictional, local-only campaign cohorts. No delivery jobs or real contact numbers.
 insert into kh.campaigns(development,editor,tag,name,channel,medium,state,budget,spent,representative,copy)
 values
