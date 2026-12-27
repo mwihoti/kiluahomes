@@ -109,3 +109,16 @@ export const boughs = [
   [0, 0],
   [0.5, 0],
 ] as const;
+
+// A card growing from its stem and arching over at the tip.
+export function card() {
+  const leaf = new T.PlaneGeometry(1, 1, 2, 1);
+  const { position } = leaf.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i),
+      y = position.getY(i) + 0.5;
+    position.setXYZ(i, x, y, 0.3 * Math.abs(x) - 0.22 * y);
+  }
+  leaf.computeVertexNormals();
+  return leaf;
+}
