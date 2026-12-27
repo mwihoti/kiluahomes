@@ -61,6 +61,8 @@ function water(sky: T.Texture, time: { value: number }) {
         vec2 c=slope(floorAt*1.7+4.)*5.;
         float caustic=pow(clamp(1.-abs(c.x+c.y),0.,1.),5.);
         vec3 base=mix(vec3(.10,.42,.47),vec3(.17,.52,.55),grout)*(.78+.5*caustic);
+        float thick=depth/max(.35,-bent.y);
+        base*=exp(-vec3(.42,.075,.05)*thick);
         vec3 colour=mix(base,sample360(r),fresnel);
         gl_FragColor=vec4(colour,1.);
         #include <colorspace_fragment>
