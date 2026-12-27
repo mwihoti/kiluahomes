@@ -57,4 +57,17 @@ export function outdoor(
   const [cx, cz, w, d] = [10.4, -14.6, 5.6, 6.4];
   const deck = box("#9d8a76", cx, 0.04, cz, w, 0.14, d);
   finish(deck.material, "teak", 3, 3, 1.7);
+  for (const x of [-1, 1])
+    for (const z of [-1, 0, 1])
+      box(
+        "#f4f1ea",
+        cx + x * (w / 2 - 0.2),
+        1.4,
+        cz + z * (d / 2 - 0.2),
+        0.2,
+        2.65,
+        0.2,
+      );
+  for (const x of [-1, 1])
+    box("#f4f1ea", cx + x * (w / 2 - 0.2), 2.76, cz, 0.2, 0.2, d + 0.3);
 }
