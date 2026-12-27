@@ -203,4 +203,7 @@ export function siteModel(
   }
   ladder([6.25, 0.1, -2.4], [5.62, 7.7, -2.4], [0, 0, 1]);
   ladder([3.9, 3.75, 0.1], [3.9, 7.8, -1.35], [1, 0, 0]);
+
+  // The neighbouring slab with its columns and starter bars.
+  box(slab, 11.8, 0.05, -3.2, 9, 0.16, 13);
 }
