@@ -46,6 +46,9 @@ export default function Villa(
         <button className="link" onClick={() => open("Estate plan")}>
           Estate plan
         </button>
+        <button className="link" onClick={() => open("Prices")}>
+          All prices
+        </button>
         <button className="link" onClick={() => open("Visit")}>
           Enquire
         </button>
