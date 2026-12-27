@@ -89,5 +89,21 @@ export function car(colour: string) {
       add(hub, metal).position.set(x, 0.33, z);
     }
   add(new T.BoxGeometry(3.6, 0.2, 1.4), dark).position.y = 0.4;
+  for (const side of [-1, 1]) {
+    add(new T.BoxGeometry(0.06, 0.13, 0.36), metal).position.set(
+      2.17,
+      0.74,
+      side * 0.62,
+    );
+    const lamp = new T.MeshStandardMaterial({
+      color: "#7d1713",
+      roughness: 0.25,
+    });
+    add(new T.BoxGeometry(0.05, 0.22, 0.22), lamp).position.set(
+      -2.2,
+      0.84,
+      side * 0.7,
+    );
+  }
   return group;
 }
