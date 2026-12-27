@@ -205,3 +205,29 @@ test("The guided walk pauses at every room and finishes above the balcony", asyn
   assert.equal(camera.position.y, 9.8);
   assert.equal(walk.moving(), false);
 });
+
+test("Each en suite has a private sliding door, toilet and screened shower", () => {
+  const scene = new T.Scene();
+  architecture(scene);
+  const villa = interior(scene);
+  function visit(label: string) {
+    const room = rooms.find((r) => r.label === label)!;
+    const [x, y, z] = sample(room.at, start);
+    const point = new T.Vector3(x, y, z);
+    villa.updateDoors(point);
+    return point;
+  }
+  for (const name of ["Twin", "Guest", "Main"]) {
+    const door = scene.getObjectByName(name + " sliding door")!;
+    const toilet = scene.getObjectByName(name + " toilet seat")!;
+    const shower = scene.getObjectByName(name + " shower screen")!;
+    visit(name + " bedroom");
+    const closed = door.position.z;
+    const point = visit(name + " en suite");
+    assert.ok(Math.abs(door.position.z - closed) > 1);
+    assert.ok(point.distanceTo(toilet.position) < 2);
+    assert.ok(point.distanceTo(shower.position) < 2);
+    visit(name + " wardrobe");
+    assert.equal(door.position.z, closed);
+  }
+});
