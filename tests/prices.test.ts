@@ -76,3 +76,7 @@ test("a fully reserved step is neither sold out nor current", () => {
   );
 });
 
+test("short prices keep their decimals", () => {
+  assert.equal(millions(9500000), "KSh 9.5M");
+  assert.equal(millions(18000000), "KSh 18M");
+});
