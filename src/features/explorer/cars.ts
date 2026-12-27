@@ -79,5 +79,14 @@ export function car(colour: string) {
         1.28,
         side * 0.785,
       );
+  const tyre = new T.CylinderGeometry(0.33, 0.33, 0.22, 24).rotateX(
+    Math.PI / 2,
+  );
+  const hub = new T.CylinderGeometry(0.2, 0.2, 0.235, 10).rotateX(Math.PI / 2);
+  for (const x of [-1.35, 1.35])
+    for (const z of [-0.77, 0.77]) {
+      add(tyre, dark).position.set(x, 0.33, z);
+      add(hub, metal).position.set(x, 0.33, z);
+    }
   return group;
 }
