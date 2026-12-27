@@ -11,3 +11,28 @@ export type Tier = {
 
 export const millions = (n: number) => "KSh " + n / 1000000 + "M";
 
+export function ladder(plots: Plot[], prefix: string): Tier[] {
+  const groups = new Map<number, Plot[]>();
+  for (const plot of plots) {
+    // Expired and unverified plots have no price to show.
+    if (!plot.code.startsWith(prefix) || !plot.price) continue;
+    groups.set(plot.price, [...(groups.get(plot.price) || []), plot]);
+  }
+  let current = false;
+  return [...groups]
+    .sort(([a], [b]) => a - b)
+    .map(([price, group]) => {
+      const left = group.filter((p) => p.status === "available").length;
+      const sold = group.filter((p) => p.status === "sold").length;
+      const state = left
+        ? current
+          ? "later"
+          : "current"
+        : sold === group.length
+          ? "sold out"
+          : "reserved";
+      if (left) current = true;
+      return { price, plots: group, sold, left, state };
+    });
+}
+
