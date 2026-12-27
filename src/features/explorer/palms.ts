@@ -45,8 +45,10 @@ function frond(random: () => number, count: number) {
         const x = side * length * (0.95 * f - 0.3 * f * f);
         const h = y(t) - sag * f * f + 0.1 * Math.sin(f * Math.PI);
         const z = t * 3.7 + offset * f;
-        vertex(x, h - w * 0.47, z - w, shade * (1 - 0.32 * f));
-        vertex(x, h + w * 0.47, z + w, shade * (1 - 0.21 * f));
+        // Pale at the rib, darker along the blade and sunlit near the tip.
+        const tone = shade * (1.08 - 0.42 * Math.sin(f * 2.6));
+        vertex(x, h - w * 0.75, z - w, tone * 0.92);
+        vertex(x, h + w * 0.75, z + w, tone * 1.08);
         if (k) {
           const b = first + 2 * k;
           indices.push(b - 2, b, b - 1, b - 1, b, b + 1);
