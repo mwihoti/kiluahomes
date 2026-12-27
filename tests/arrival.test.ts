@@ -36,7 +36,8 @@ test("Opening both gate leaves clears the centre of the entrance", () => {
   const scene = new T.Scene();
   const move = entrance(scene, architecture(scene));
   const ray = new T.Raycaster(
-    new T.Vector3(0.5, 1, 16),
+    // Aim at a pale rather than one of the gaps between them.
+    new T.Vector3(0.39, 1, 16),
     new T.Vector3(0, 0, -1),
   );
   for (const [open, depth] of [

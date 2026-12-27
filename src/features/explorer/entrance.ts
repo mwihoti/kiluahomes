@@ -14,11 +14,11 @@ export function entrance(
   const iron = "#1f1d1c",
     stone = "#b3aea3";
   const profile = new T.Shape();
-  profile.moveTo(-0.105, 0);
-  profile.lineTo(0.105, 0);
-  profile.lineTo(0.105, 1.89);
+  profile.moveTo(-0.086, 0);
+  profile.lineTo(0.086, 0);
+  profile.lineTo(0.086, 1.89);
   profile.lineTo(0, 2.075);
-  profile.lineTo(-0.105, 1.89);
+  profile.lineTo(-0.086, 1.89);
   profile.closePath();
   const plank = new T.ExtrudeGeometry(profile, {
     depth: 0.065,
