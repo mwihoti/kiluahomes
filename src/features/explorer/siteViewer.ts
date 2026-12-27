@@ -276,5 +276,17 @@ export function createSiteViewer(
       update();
       schedule();
     },
+    adjust(dx: number, dy: number, dz = 0) {
+      if (!orbiting) return look(dx, dy, dz);
+      const s = new T.Spherical().setFromVector3(
+        camera.position.clone().sub(controls.target),
+      );
+      s.theta += dx;
+      s.phi = T.MathUtils.clamp(s.phi + dy, 0.1, Math.PI / 2 - 0.04);
+      s.radius *= 1 + dz / 60;
+      camera.position.setFromSpherical(s).add(controls.target);
+      controls.update();
+      schedule();
+    },
   };
 }
