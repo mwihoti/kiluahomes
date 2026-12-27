@@ -4,9 +4,32 @@ import { money, villa } from "@/lib/types";
 import type { Open } from "./Nav";
 import { availability, type Selection } from "./Selection";
 
+function Step({ tier, plot, choose }: StepProps) {
+  return (
+    <li className={"step " + tier.state.replace(" ", "-")}>
+      <div className="summary">
+        <strong>{millions(tier.price)}</strong>
+        <span className="state">{tier.state}</span>
+      </div>
+      <small>
+        {tier.left} of {tier.plots.length} left
+      </small>
+    </li>
+  );
+}
+type StepProps = {
+  tier: Tier;
+  plot: Selection["plot"];
+  choose: (code: string) => void;
+};
+
 export default function Prices(
   props: Selection & { open: Open; demo: boolean },
 ) {
+  function choose(code: string) {
+    props.pick(code);
+    props.open("Villa");
+  }
   const types = ["S", "L"].map((prefix) => ({
     prefix,
     tiers: ladder(props.plots, prefix),
@@ -20,6 +43,22 @@ export default function Prices(
         {types.map(({ prefix, tiers }) => (
           <section key={prefix} aria-label={villa(prefix) + " prices"}>
             <h3>{villa(prefix)}</h3>
+            {tiers.length ? (
+              <>
+                <ol>
+                  {tiers.map((tier) => (
+                    <Step
+                      key={tier.price}
+                      tier={tier}
+                      plot={props.plot}
+                      choose={choose}
+                    />
+                  ))}
+                </ol>
+              </>
+            ) : (
+              <p>Ask the team for current prices.</p>
+            )}
           </section>
         ))}
       </div>
