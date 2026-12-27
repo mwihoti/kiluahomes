@@ -48,6 +48,120 @@ export function createSiteViewer(
   const ambient = new T.HemisphereLight("#dcebff", "#d9c8ab", 1.5);
   scene.add(sun, sun.target, ambient);
 
+  let dead = false,
+    ready = false,
+    visible = true,
+    raf = 0;
+  let sky: T.WebGLRenderTarget | undefined;
+  function schedule() {
+    if (ready && !dead && visible && !document.hidden && !raf)
+      raf = requestAnimationFrame(render);
+  }
+  function reveal() {
+    ready = true;
+    renderer.shadowMap.needsUpdate = true;
+    schedule();
+  }
+  const fallback = setTimeout(reveal, 1200);
+  const manager = new T.LoadingManager(() => {
+    clearTimeout(fallback);
+    reveal();
+  });
+  const finish = surfaces(manager);
+  let seed = 90210;
+  function random() {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  const dome = horizon(scene, undefined, manager, (texture) => {
+    if (dead || modest) return;
+    sky = skyLight(renderer, texture);
+    scene.environment = sky.texture;
+    scene.environmentIntensity = 0.95;
+    ambient.intensity = 0.25;
+  });
+  const bark = new T.MeshStandardMaterial({ color: "#a39a8a", roughness: 1 });
+  finish(bark, "palm", 1, 5, 2.1);
+  const shade = trees(scene, finish, bark, random);
+  const clearSight = palms(scene, bark, random, shade, undefined, [
+    [-5.4, 6.8, 5.2],
+    [7.4, -17, 5.6],
+    [-11, 2, 9],
+    [-12, -9, 10],
+    [24, -11, 11],
+    [27, 3, 9],
+  ]);
+
+  const controls = new OrbitControls(camera, canvas);
+  controls.enablePan = false;
+  controls.minDistance = 11;
+  controls.maxDistance = 44;
+  controls.maxPolarAngle = Math.PI / 2 - 0.04;
+  controls.enabled = false;
+  const budget = pace(modest ? 0.4 : 1);
+  let time = 0,
+    playing = false,
+    orbiting = false,
+    dragging = false,
+    last = 0,
+    heading = 0,
+    pitch = 0,
+    zoom = 0;
+  function update() {
+    report({ time, playing, orbiting });
+  }
+  function render(now: number) {
+    raf = 0;
+    if (dead || !visible || document.hidden) return;
+    try {
+      const delta = last ? Math.min(0.2, (now - last) / 1000) : 0;
+      last = playing ? now : 0;
+      if (playing) {
+        time = Math.min(videoLength, videoTime() ?? time + delta);
+        if (time >= videoLength - 0.02) playing = false;
+        update();
+      }
+      if (orbiting) controls.update();
+      else {
+        const [x, y, z, yaw, tilt] = siteSample(time);
+        camera.position.set(x, y, z);
+        camera.rotation.set(
+          T.MathUtils.clamp(tilt + pitch, -1.4, 1.4),
+          -(yaw + heading),
+          0,
+          "YXZ",
+        );
+        camera.fov = T.MathUtils.clamp(
+          58 + Math.max(0, 1.2 - camera.aspect) * 24 + zoom,
+          30,
+          85,
+        );
+        camera.updateProjectionMatrix();
+      }
+      const pixels = Math.max(1, canvas.clientWidth * canvas.clientHeight);
+      const sharpest = Math.min(
+        1.5,
+        Math.max(1, devicePixelRatio),
+        Math.sqrt(1500000 / pixels),
+      );
+      const moving = playing || dragging;
+      const ratio = moving
+        ? Math.sqrt(budget.pixels(now, sharpest ** 2 * pixels) / pixels)
+        : Math.min(
+            modest ? 1 : 2,
+            Math.max(1.5, devicePixelRatio),
+            Math.sqrt((modest ? 500000 : 2800000) / pixels),
+          );
+      if (!moving) budget.rest();
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+      dome?.follow(camera, 0);
+      clearSight(camera, !orbiting);
+      renderer.render(scene, camera);
+      if (playing) schedule();
+    } catch {
+      fail();
+    }
+  }
   return {
   };
 }
