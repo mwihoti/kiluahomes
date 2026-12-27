@@ -29,8 +29,9 @@ export function entrance(
   const wood = ["#6b5142", "#574236", "#735a4a", "#5f4a3c", "#7a6252"].map(
     (color) => new T.MeshStandardMaterial({ color }),
   );
-  for (const board of wood) finish?.(board, "teak", 0.6, 1.4, 2.8, Math.PI / 2);
-  const masonry = ["#afa795", "#bdb4a4", "#9e9787", "#cec2ae"];
+  for (const board of wood)
+    finish?.(board, "teak", 0.6, 1.4, 1.75, Math.PI / 2);
+  const masonry = ["#a19d93", "#aeaaa0", "#918d84", "#bab5a9"];
   const textured = new Set<T.Material>();
   for (const side of [-1, 1]) {
     const leaf = new T.Group();
