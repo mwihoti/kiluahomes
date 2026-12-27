@@ -1,0 +1,393 @@
+import * as T from "three";
+
+// Tile joints are drawn in world units, including where a slab is divided by a stair opening.
+function tileMaterial(clay: boolean) {
+  const n = 512,
+    data = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const u = x % 64,
+        v = y % 64,
+        k = (x + y * n) * 4;
+      const sample = Math.sin(
+        Math.floor(x / 64) * 732 + Math.floor(y / 64) * 31,
+      );
+      const shade =
+        (clay ? 10 : 3) * sample +
+        Math.sin(x * 7 + y * 391) * 2 +
+        Math.sin(x * 0.4 + y * 0.25) * 1.2;
+      const grout = u < 1 || v < 1;
+      const color = clay
+        ? grout
+          ? [130, 99, 83]
+          : [188, 119, 87]
+        : grout
+          ? [158, 155, 144]
+          : [231, 228, 217];
+      for (let c = 0; c < 3; c++) data[k + c] = color[c] + shade;
+      data[k + 3] = 255;
+    }
+  const map = new T.DataTexture(data, n, n);
+  map.wrapS = map.wrapT = T.RepeatWrapping;
+  map.generateMipmaps = true;
+  map.minFilter = T.LinearMipmapLinearFilter;
+  map.magFilter = T.LinearFilter;
+  map.colorSpace = T.SRGBColorSpace;
+  map.needsUpdate = true;
+  return new T.MeshStandardMaterial({ map, roughness: clay ? 0.84 : 0.48 });
+}
+export function interior(scene: T.Scene) {
+  const rooms = new T.Group();
+  rooms.name = "Villa interior";
+  scene.add(rooms);
+  const white = "#fffaf0",
+    wood = "#9b603b",
+    dark = "#493a2e",
+    tile = "#e6e2d6",
+    iron = "#393d37";
+  const ceramic = tileMaterial(false),
+    clay = tileMaterial(true);
+  function floor(
+    x0: number,
+    x1: number,
+    z0: number,
+    z1: number,
+    y: number,
+    terrace = false,
+  ) {
+    const geometry = new T.PlaneGeometry(x1 - x0, z1 - z0);
+    geometry.rotateX(-Math.PI / 2);
+    geometry.translate((x1 + x0) / 2, y + 0.004, (z0 + z1) / 2);
+    const { position, uv } = geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i),
+        z = position.getZ(i);
+      uv.setXY(
+        i,
+        terrace ? x / 3.2 : (x + z) / 6.8,
+        terrace ? z / 3.2 : (z - x) / 6.8,
+      );
+    }
+    const plane = new T.Mesh(geometry, terrace ? clay : ceramic);
+    plane.receiveShadow = true;
+    rooms.add(plane);
+  }
+  floor(-5.4, 5.4, -4.1, 4.14, 0.55);
+  floor(-4.41, 5.42, 0.48, 2.14, 4.46);
+  floor(-4.41, -0.49, -3.96, 0.48, 4.46);
+  floor(2.2, 5.42, -3.96, 0.48, 4.46);
+  floor(-0.49, 2.2, -3.96, -2.55, 2.505);
+  floor(-4.6, 5.61, 0.4, 2.42, 8.18, true);
+  floor(-2.62, 5.61, -4.25, 0.4, 8.18, true);
+  floor(-4.6, -2.62, -4.25, -2.96, 8.18, true);
+  floor(-4.6, -4.2, -2.96, 0.4, 8.18, true);
+  const matrices: T.Matrix4[] = [],
+    colors: T.Color[] = [];
+  function box(
+    color: string,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    rx = 0,
+    ry = 0,
+    rz = 0,
+  ) {
+    const m = new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz));
+    m.scale(new T.Vector3(w, h, d)).setPosition(x, y, z);
+    matrices.push(m);
+    colors.push(new T.Color(color));
+  }
+  // Stair flights rise from the centre of the living room to the covered passage.
+  function flight(
+    x: number,
+    z: number,
+    run: number,
+    base: number,
+    rise: number,
+    count: number,
+    width: number,
+  ) {
+    for (let i = 0; i < count; i++) {
+      const h = (rise * (i + 1)) / count,
+        mid = z + (run * (i + 0.5)) / count,
+        depth = Math.abs(run) / count;
+      box("#c4bbab", x, base + h / 2, mid, width, h, depth);
+      box(tile, x, base + h - 0.014, mid, width, 0.03, depth + 0.024);
+      box(
+        "#a7a296",
+        x,
+        base + h - 0.04,
+        mid - (Math.sign(run) * depth) / 2,
+        width,
+        0.018,
+        0.012,
+      );
+      for (const dx of [-0.21, 0.21])
+        box("#aaa496", x + dx, base + h + 0.003, mid, 0.009, 0.003, depth);
+    }
+  }
+  flight(0.15, 0.48, -3.03, 0.55, 1.955, 11, 1.28);
+  flight(1.55, -2.55, 3.03, 2.505, 1.955, 11, 1.3);
+  flight(-3.41, 1.48, -4.44, 4.46, 3.72, 20, 1.54);
+  box(white, 1.55, 1.525, -1.035, 1.3, 1.96, 3.03);
+  for (let i = 0; i < 14; i++)
+    box(
+      i % 2 ? "#91583a" : "#ab734b",
+      0.938 + i * 0.094,
+      1.53,
+      0.511,
+      0.086,
+      1.93,
+      0.044,
+    );
+  box(iron, 1.59, 1.56, 0.56, 0.025, 0.39, 0.055);
+  box(white, 0.86, 1.48, -3.26, 2.7, 2.04, 1.42);
+  box(white, -0.575, 3.01, -1.72, 0.17, 4.94, 4.47);
+  box(white, 2.29, 3.01, -1.72, 0.18, 4.94, 4.47);
+  box(white, 0.85, 2.87, -1.03, 0.115, 4.65, 3.03);
+  box(white, -2.54, 6.1, -1.78, 0.16, 3.32, 4.5);
+  box(white, -1.51, 6.09, 0.39, 2, 3.38, 0.17);
+  box(white, 3.84, 6.09, 0.39, 3.12, 3.38, 0.17);
+  for (const x of [-0.575, 2.29]) box(wood, x, 5.505, -1.73, 0.2, 0.06, 4.49);
+  box(wood, 0.85, 5.21, -1.03, 0.15, 0.055, 3.03);
+  box(white, 0.14, 4.98, 0.46, 1.39, 1.04, 0.14);
+  box(wood, 0.14, 5.52, 0.46, 1.42, 0.052, 0.17);
+  // Continuous timber handrails on the outer stair walls.
+  for (const [x, y, z, run, rise] of [
+    [-0.39, 2.53, -1.035, 3.03, 1.955],
+    [2.1, 4.48, -1.035, -3.03, 1.955],
+    [-4.12, 7.29, -0.74, 4.44, 3.72],
+  ]) {
+    box(
+      wood,
+      x,
+      y,
+      z,
+      0.065,
+      0.072,
+      Math.hypot(rise, run),
+      Math.atan(rise / run),
+    );
+  }
+  // Black window reveals, deep sills and mullions framing the garden.
+  for (const item of scene.children) {
+    if (item.name !== "exterior glazing") continue;
+    const { x, y, z } = item.position;
+    const [w, h] = item.children[0].scale.toArray();
+    const across = Math.abs(Math.sin(item.rotation.y)) > 0.5;
+    const strip = (
+      c: string,
+      u: number,
+      v: number,
+      a: number,
+      b: number,
+      d: number,
+    ) =>
+      box(
+        c,
+        x + (across ? 0 : u),
+        y + v,
+        z + (across ? u : 0),
+        across ? d : a,
+        b,
+        across ? a : d,
+      );
+    for (const u of [-w / 2, 0, w / 2]) strip(iron, u, 0, 0.048, h, 0.1);
+    for (const v of [-h / 2, h / 2]) strip(iron, 0, v, w, 0.055, 0.1);
+    strip("#f3e9d6", 0, -h / 2, w + 0.09, 0.07, 0.57);
+  }
+  for (const side of [-1, 1]) {
+    box("#bbae97", side * 5.31, 0.61, 0, 0.045, 0.12, 7.95);
+    box("#bbae97", side * 2.95, 0.61, -4, 4.86, 0.12, 0.045);
+    box("#bbae97", side * 3.46, 0.61, 3.9, 3.78, 0.12, 0.045);
+  }
+  // A light oak kitchen beneath two adjoining corner windows.
+  for (let j = 0; j < 2; j++) {
+    const side = j === 1;
+    const unit = (
+      c: string,
+      u: number,
+      y: number,
+      v: number,
+      w: number,
+      h: number,
+      d: number,
+    ) =>
+      box(
+        c,
+        side ? 4.94 + v : 3.54 + u,
+        y,
+        side ? -1.44 + u : -3.67 + v,
+        side ? d : w,
+        h,
+        side ? w : d,
+      );
+    const length = side ? 4.02 : 2.28;
+    unit(dark, 0, 0.64, 0, length, 0.16, 0.58);
+    unit("#836042", 0, 1.04, 0, length, 0.72, 0.64);
+    unit("#eee5d4", 0, 1.456, 0, length + 0.04, 0.106, 0.77);
+    const count = side ? 7 : 4;
+    for (let i = 0; i < count; i++) {
+      const u = ((i + 0.5) / count - 0.5) * length;
+      unit(
+        i % 2 === 0 ? "#bc885c" : "#b98155",
+        u,
+        1.055,
+        side ? -0.32 : 0.32,
+        length / count - 0.014,
+        0.698,
+        0.036,
+      );
+      unit(iron, u, 1.31, side ? -0.35 : 0.35, 0.18, 0.026, 0.035);
+    }
+  }
+  box("#868d87", 3.69, 1.516, -3.64, 0.87, 0.02, 0.48);
+  box("#384541", 3.69, 1.53, -3.64, 0.78, 0.014, 0.385);
+  box(iron, 3.69, 1.685, -3.9, 0.055, 0.36, 0.055);
+  box(iron, 3.69, 1.85, -3.77, 0.055, 0.05, 0.28);
+  box(iron, 4.908, 1.523, -0.69, 0.52, 0.022, 0.84);
+  for (const z of [-0.9, -0.48])
+    for (const x of [4.79, 5.03]) disc("#6d7165", x, 1.538, z, 0.094, 0.008);
+  box("#d5c4ac", 4.29, 0.99, 2.09, 2, 0.9, 0.75);
+  box("#eee9df", 4.29, 1.48, 2.09, 2.14, 0.09, 0.86);
+  // Low seating leaves a clear line from the threshold to the stairs.
+  box("#bdab88", -3.18, 0.568, -0.67, 3.67, 0.022, 3.88);
+  for (const x of [-4.89, -1.47])
+    box("#886643", x, 0.582, -0.67, 0.04, 0.008, 3.8);
+  box(wood, -4.54, 0.72, -0.6, 1.04, 0.26, 3.15);
+  box("#e6d6bc", -4.88, 1.07, -0.6, 0.29, 0.82, 3.13);
+  for (let i = -1; i <= 1; i++) {
+    box("#f4e8d3", -4.434, 0.96, -0.6 + i * 0.99, 0.84, 0.25, 0.972);
+    box(
+      "#f2e5d0",
+      -4.705,
+      1.315,
+      -0.6 + i * 0.99,
+      0.244,
+      0.6,
+      0.973,
+      0,
+      0,
+      0.2,
+    );
+    if (i)
+      box(
+        i === 1 ? "#597762" : "#bc724e",
+        -4.4,
+        1.304,
+        -0.6 + i * 1.11,
+        0.28,
+        0.48,
+        0.56,
+        0.16,
+        0.09,
+        0.25,
+      );
+  }
+  disc("#825338", -2.97, 0.765, -0.58, 0.34, 0.38);
+  disc("#b17b52", -2.97, 0.97, -0.58, 0.72, 0.075);
+  box("#e1d4b9", -2.72, 1.04, -0.73, 0.39, 0.063, 0.27, 0, 0.3);
+  box("#526859", -2.7, 1.087, -0.72, 0.36, 0.04, 0.26, 0, 0.19);
+  // A slatted timber screen beside the lounge.
+  for (let i = 0; i < 20; i++)
+    box(
+      i % 2 ? "#96603c" : "#a06a46",
+      -0.701,
+      2.28,
+      -1.98 + i * 0.115,
+      0.076,
+      3.4,
+      0.074,
+    );
+  function disc(
+    c: string,
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    h: number,
+    top = r,
+  ) {
+    const shape = new T.CylinderGeometry(top, r, h, 28);
+    const mesh = new T.Mesh(shape, new T.MeshStandardMaterial({ color: c }));
+    mesh.position.set(x, y, z);
+    mesh.castShadow = mesh.receiveShadow = true;
+    rooms.add(mesh);
+  }
+  function pot(x: number, y: number, z: number, size: number) {
+    disc(
+      "#bc7751",
+      x,
+      y + 0.29 * size,
+      z,
+      0.22 * size,
+      0.58 * size,
+      0.32 * size,
+    );
+    disc("#4e402e", x, y + 0.576 * size, z, 0.296 * size, 0.021 * size);
+    for (let i = 0; i < 12; i++) {
+      const angle = i * 2.4;
+      const mesh = new T.Mesh(blade, foliage[i % 3]);
+      mesh.position.set(
+        x + size * 0.21 * Math.sin(angle),
+        y + (0.93 + 0.16 * Math.cos(i * 8)) * size,
+        z + size * 0.21 * Math.cos(angle),
+      );
+      mesh.rotation.set(0.35 + i * 0.048, angle, 0, "YXZ");
+      mesh.scale.set(
+        0.127 * size,
+        (0.42 + 0.13 * Math.sin(i)) * size,
+        0.031 * size,
+      );
+      mesh.castShadow = true;
+      rooms.add(mesh);
+    }
+  }
+  const blade = new T.SphereGeometry(1, 12, 6);
+  const foliage = ["#335738", "#688741", "#507547"].map(
+    (color) => new T.MeshStandardMaterial({ color }),
+  );
+  pot(-4.59, 0.56, -3.24, 1.27);
+  pot(-1.38, 0.56, -3.26, 1);
+  pot(4.88, 1.5, -3.16, 0.55);
+  pot(-1.47, 4.46, 0.76, 0.62);
+  pot(-1.95, 8.19, 0.94, 1.18);
+  pot(4.94, 8.19, 1.71, 1.33);
+  for (const x of [-3.28, 3.78]) {
+    for (const z of [-2.8, 0.2, 2.76]) {
+      disc("#b29462", x, 3.975, z, 0.104, 0.035);
+      disc("#fff8de", x, 3.95, z, 0.08, 0.023);
+    }
+  }
+  // Terrace bench, timber seat and cushions.
+  box("#fcf1de", 5.02, 8.42, -1.43, 0.78, 0.46, 4);
+  for (let i = 0; i < 6; i++)
+    box("#a76c45", 4.69 + i * 0.127, 8.68, -1.43, 0.115, 0.069, 4.04);
+  for (let i = -1; i < 2; i++)
+    box("#efdebb", 4.98, 8.786, -1.43 + i * 1.27, 0.73, 0.149, 1.224);
+  const solids = new T.InstancedMesh(
+    new T.BoxGeometry(),
+    new T.MeshStandardMaterial(),
+    matrices.length,
+  );
+  matrices.forEach((matrix, i) => {
+    solids.setMatrixAt(i, matrix);
+    solids.setColorAt(i, colors[i]);
+  });
+  solids.castShadow = solids.receiveShadow = true;
+  rooms.add(solids);
+  for (const [x, y, z, power] of [
+    [-2.6, 3.48, 0.24, 15],
+    [3.7, 3.43, -1.45, 13],
+    [0.7, 5.52, -2.59, 15],
+    [-1.6, 7, 1.4, 8],
+  ]) {
+    const luminaire = new T.PointLight("#fff1da", power, 6);
+    luminaire.position.set(x, y, z);
+    rooms.add(luminaire);
+  }
+  return rooms;
+}

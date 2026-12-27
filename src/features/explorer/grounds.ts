@@ -88,7 +88,12 @@ export function grounds(scene: T.Scene, box: ReturnType<typeof architecture>) {
     [10, -9, 8],
     [1, -15, 8],
     [-9, -11, 7.4],
-    [13, 4, 7.5],
+    [13, 4, 10.4],
+    [7, 13, 11.6],
+    [-5.3, 16, 10.25],
+    [-12.8, -13, 11.7],
+    [17, -3, 11.2],
+    [13, 15, 9.9],
   ])
     palm(x, z, h);
   function plant(x: number, z: number, h: number, i: number) {
@@ -124,12 +129,25 @@ export function grounds(scene: T.Scene, box: ReturnType<typeof architecture>) {
     horizon.setColorAt(i, colors[i % 4].color);
   }
   scene.add(horizon);
-  return (camera: T.Camera) => {
+  const garden = new T.InstancedMesh(bush, new T.MeshStandardMaterial(), 135);
+  for (let i = 0; i < garden.count; i++) {
+    const a = i * 2.4,
+      r = 14.5 + Math.sin(i * 11) * 2.5;
+    const h = 1.68 + Math.sin(i * 5) * 0.77;
+    matrix
+      .makeScale(h * 0.75, h, h * 0.75)
+      .setPosition(r * Math.sin(a), 0, r * Math.cos(a));
+    garden.setMatrixAt(i, matrix);
+    garden.setColorAt(i, colors[i % 4].color);
+  }
+  scene.add(garden);
+  return (camera: T.Camera, inside = false) => {
+    garden.visible = inside;
     const axis = camera.position.clone().setY(0).normalize();
     for (const group of palms) {
       const center = group.position;
       const side = Math.abs(axis.x * center.z - axis.z * center.x);
-      group.visible = axis.dot(center) <= 0 || side > 5.7;
+      group.visible = inside || axis.dot(center) <= 0 || side > 5.7;
     }
   };
 }
