@@ -122,6 +122,13 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
       part(color, 1.4 + i * 0.17, 1.205, 3, 0.09, 0.21, 0.073);
       part(dark, 1.4 + i * 0.17, 1.325, 3, 0.052, 0.04, 0.057);
     }
+    // Shower head, mixer, linear drain and clear glass return.
+    part(brass, 1.96, 1.59, 2.61, 0.039, 1.18, 0.039);
+    part(brass, 1.76, 2.17, 2.61, 0.46, 0.035, 0.035);
+    part(brass, 1.52, 2.14, 2.61, 0.29, 0.043, 0.29);
+    part(dark, 1.52, 2.115, 2.61, 0.266, 0.01, 0.266);
+    part(brass, 1.93, 1.02, 2.61, 0.1, 0.07, 0.29);
+    part("#938d81", 1.12, 0.021, 2.99, 1.26, 0.009, 0.06);
   }
   return (camera: T.Vector3) => {
     for (const place of doors) place(camera);
