@@ -105,6 +105,13 @@ function glass(sky: T.Texture, side: number) {
         vec3 inside=vec3(.36,.33,.28);
         if(t==level) inside=ray.y>0.?vec3(.42,.41,.38):vec3(.40,.36,.30);
         else if(t==back){
+          // A headboard or sofa line, a picture and an open doorway.
+          float seat=step(abs(hs+.5),1.15)*step(hy,.95);
+          float art=step(abs(hs+.5),.55)*step(abs(hy-1.75),.38);
+          float door=step(abs(hs-1.8),.45)*step(hy,2.1);
+          inside=mix(inside,vec3(.16,.13,.10),seat);
+          inside=mix(inside,vec3(.10,.15,.15),art);
+          inside=mix(inside,vec3(.05,.045,.04),door);
         }
         vec3 r=reflect(ray,n);
         float fresnel=.09+.91*pow(1.-max(0.,dot(-ray,n)),5.);
