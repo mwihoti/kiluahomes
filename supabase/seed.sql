@@ -16,7 +16,7 @@ where development='vipingo' and reviewer is null and version=1;
 -- Prices, sold plots and terms published on kiluahomes.co.ke on 27 December 2026.
 -- Rows edited by staff keep their own reviewer and are left alone.
 update kh.plots p set published=true,reviewer='sandbox',verified=now(),expires=now()+interval '30 days',
-price=l.price,minimum=15,months=18,status=l.status
+price=l.price,minimum=15,months=15,status=l.status
 from (values
  ('S01',7900000,'sold'),
  ('S02',7900000,'sold'),
