@@ -161,4 +161,6 @@ export function siteModel(
     [-5.47, roof, -5.25, 0.38, 7.7],
   ])
     box(white, x, y + 0.04, z, w, 0.1, d);
+  for (let i = 0; i < 3; i++)
+    box(cement, -1, 0.08 + i * 0.16, 5.05 - i * 0.35, 3, 0.16, 0.38);
 }
