@@ -90,6 +90,7 @@ export function terrain(scene: T.Scene, manager?: T.LoadingManager) {
         land*=.6+.4*smoothstep(0.,1.3,length(house));
         land*=.72+.28*smoothstep(0.1,.7,abs(field.y-10.6)+step(abs(field.x),3.3));
         diffuseColor.rgb=land;
+        diffuseColor.a=1.-smoothstep(68.,92.,length(field));
         `,
       );
   };
