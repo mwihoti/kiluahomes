@@ -4,6 +4,7 @@ import {
   Bath,
   TreePalm,
   Calculator,
+  Tag,
   Map as MapIcon,
   Box,
 } from "lucide-react";
@@ -27,10 +28,16 @@ export default function Villas({
     <section className="wrap villas" id="villas">
       <div className="sectionTitle row">
         <h2>Choose your villa</h2>
-        <button className="link" onClick={() => open("Calculator")}>
-          <Calculator size={18} />
-          Payment calculator
-        </button>
+        <div className="row priceLinks">
+          <button className="link" onClick={() => open("Prices")}>
+            <Tag size={18} />
+            All prices
+          </button>
+          <button className="link" onClick={() => open("Calculator")}>
+            <Calculator size={18} />
+            Payment calculator
+          </button>
+        </div>
       </div>
       <div className="pair">
         {["S", "L"].map((type, i) => {
