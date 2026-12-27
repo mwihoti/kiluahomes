@@ -61,3 +61,7 @@ test("deposits and instalments match the published payment plan", () => {
   ]);
 });
 
+test("plots without a current price stay out of the ladder", () => {
+  assert.deepEqual(ladder([plot("S01", null, "unverified")], "S"), []);
+});
+
