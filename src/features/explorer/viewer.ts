@@ -17,7 +17,7 @@ export function createVillaViewer(
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(43, 1, 0.1, 180);
   scene.background = new T.Color("#b4dcf4");
-  scene.fog = new T.Fog("#c6d5da", 31, 133);
+  scene.fog = new T.Fog("#b9cbd6", 38, 190);
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
