@@ -23,3 +23,17 @@ The website writes plot codes as SV 05 and LV 03. This application uses S05 and 
 
 A 4-bedroom upgrade is available at extra cost. The website gives no price for it.
 
+## Payment plan
+
+The deposit is 15% and the balance is paid over 15 months. Legal and survey costs are extra.
+
+| Price | Deposit | Monthly |
+| --- | --- | --- |
+| KSh 9.5M | 1,425,000 | 538,333 |
+| KSh 12.5M | 1,875,000 | 708,333 |
+| KSh 13.5M | 2,025,000 | 765,000 |
+| KSh 16.8M | 2,520,000 | 952,000 |
+| KSh 18M | 2,700,000 | 1,020,000 |
+
+The website shows monthly payments to the nearest shilling. The calculator keeps cents and settles the difference in the last payment.
+
