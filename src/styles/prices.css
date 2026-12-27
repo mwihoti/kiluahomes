@@ -55,3 +55,17 @@
 .state::first-letter {
   text-transform: uppercase;
 }
+.codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.codes button {
+  min-width: 44px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  font-size: 13px;
+}
