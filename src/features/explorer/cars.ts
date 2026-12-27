@@ -59,5 +59,18 @@ export function car(colour: string) {
     [1.02, 0.98],
   ];
   add(profile(cabin, 1.56, 0.06), glass);
+  add(
+    profile(
+      [
+        [-1.9, 1.54],
+        [-1.78, 1.64],
+        [0.05, 1.65],
+        [0.24, 1.55],
+      ],
+      1.52,
+      0.05,
+    ),
+    paint,
+  );
   return group;
 }
