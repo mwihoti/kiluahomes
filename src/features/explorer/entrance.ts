@@ -26,7 +26,7 @@ export function entrance(
     bevelSize: 0.004,
     bevelSegments: 1,
   });
-  const wood = ["#83452b", "#693622", "#8c5134", "#743921", "#965536"].map(
+  const wood = ["#6b5142", "#574236", "#735a4a", "#5f4a3c", "#7a6252"].map(
     (color) => new T.MeshStandardMaterial({ color }),
   );
   for (const board of wood) finish?.(board, "teak", 0.6, 1.4, 2.8, Math.PI / 2);
