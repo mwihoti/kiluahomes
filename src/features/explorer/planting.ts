@@ -94,7 +94,7 @@ export function planting(
         [1, height * (0.75 + 0.2 * random()), 1],
         0.3,
         a,
-        new T.Color("#584b27"),
+        new T.Color("#5e5238"),
       );
     }
     const count = Math.round((34 + height * 44) * density);
