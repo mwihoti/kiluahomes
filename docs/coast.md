@@ -4,6 +4,10 @@ The site photographs informed the coconut palms, grassy ground, sandy approach a
 
 The 3D viewer loads seven WebP files from `public/coast`. The sky and reflections share one panoramic image. The palms, grasses, shrubs and flowers use seeded geometry so that their positions stay consistent when returning to the villa. The garden can still render with base colours when textures are unavailable.
 
+## Exterior realism
+
+Photos 6, 7, 9, 14 and 15 guide the shade trees, grey cement plinth, slatted gate, block wall and patchy grass over coral sand. The sky lights the outside walls. The rooms seen through the windows from outside are a simple illustration and do not match the furnished interior.
+
 ## Villa finishes
 
 Photos 5, 10 and 12 guide the white plaster and pale diagonal floor tiling. Photo 8 shows the kitchen counter positions and photo 11 shows the terracotta terrace. The completed cabinetry, soft furnishings and bathroom fittings illustrate one possible finish.
