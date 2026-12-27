@@ -17,6 +17,10 @@ export function leafMaterial(glow = 0.4, cards = true) {
         .replace(
           "#include <lights_fragment_end>",
           `#include <lights_fragment_end>
+          // Leaves see the sky even where the walls need little ambient light.
+          float upward = .5 + .5*dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz);
+          reflectedLight.indirectDiffuse = diffuseColor.rgb
+            * mix(vec3(.42,.43,.28),vec3(.78,.88,.95),upward);
           #if NUM_DIR_LIGHTS > 0
             float through = clamp(.35 - .65*dot(normal,directLight.direction),0.,1.);
             reflectedLight.directDiffuse += diffuseColor.rgb * directLight.color
