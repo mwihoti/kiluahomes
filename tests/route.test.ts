@@ -231,3 +231,26 @@ test("Each en suite has a private sliding door, toilet and screened shower", () 
     assert.equal(door.position.z, closed);
   }
 });
+
+test("The covered laundry has three open garden bays above a continuous low wall", () => {
+  const scene = new T.Scene();
+  architecture(scene);
+  const laundry = scene.getObjectByName("Covered laundry")!;
+  scene.updateMatrixWorld();
+  const outward = new T.Vector3(0, 0, -1);
+  function blocked(x: number, y: number) {
+    return (
+      new T.Raycaster(
+        new T.Vector3(x, y, -9.17),
+        outward,
+        0,
+        1.2,
+      ).intersectObject(laundry).length > 0
+    );
+  }
+  for (const x of [1.12, 2.73, 4.24]) {
+    assert.equal(blocked(x, 1), true);
+    assert.equal(blocked(x, 2), false);
+  }
+  for (const x of [1.97, 3.55]) assert.equal(blocked(x, 2), true);
+});
