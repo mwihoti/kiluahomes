@@ -123,7 +123,10 @@ test("The first-floor route stays level through the bedrooms and exits onto the 
     assert.ok(y > 6 && y < 6.12);
   }
   for (const label of [
-    "Outdoor laundry",
+    "Covered laundry",
+    "Twin en suite",
+    "Guest en suite",
+    "Main en suite",
     "Twin bedroom",
     "Guest bedroom",
     "Main bedroom",
@@ -142,11 +145,10 @@ test("The first-floor route stays level through the bedrooms and exits onto the 
       origin,
       new T.Vector3(0, 1, 0),
     ).intersectObjects(scene.children);
-    if (label.endsWith("bedroom"))
-      assert.ok(above.length > 0, label + " ceiling");
+    if (label !== "Balcony") assert.ok(above.length > 0, label + " ceiling");
     else assert.equal(above.length, 0, label + " should open to the sky");
   }
-  assert.ok(eye("Outdoor laundry").z < eye("Kitchen").z);
+  assert.ok(eye("Covered laundry").z < eye("Kitchen").z);
   assert.ok(eye("Balcony").x > eye("Main bedroom").x);
 });
 
