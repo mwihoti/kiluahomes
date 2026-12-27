@@ -36,5 +36,21 @@ export function car(colour: string) {
     group.add(mesh);
     return mesh;
   }
+  // Arches are cut into the lower edge of the body.
+  const lower: number[][] = [
+    [-2.15, 0.42],
+    [-2.2, 0.78],
+    [-2.1, 1],
+    [0.95, 1.02],
+    [1.95, 0.9],
+    [2.17, 0.72],
+    [2.17, 0.38],
+  ];
+  for (const centre of [1.35, -1.35])
+    for (let i = 0; i <= 8; i++) {
+      const a = (i * Math.PI) / 8;
+      lower.push([centre + 0.41 * Math.cos(a), 0.34 + 0.41 * Math.sin(a)]);
+    }
+  add(profile(lower, 1.76, 0.07), paint);
   return group;
 }
