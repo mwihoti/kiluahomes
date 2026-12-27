@@ -24,6 +24,13 @@ export function leafMaterial(glow = 0.4, cards = true) {
           #endif`,
         )
         .replace(
+          "#include <color_fragment>",
+          `#include <color_fragment>
+          // Waxy tropical leaves photograph greyer than a flat scan.
+          diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),
+            diffuseColor.rgb, .76);`,
+        )
+        .replace(
           "#include <lights_fragment_end>",
           `#include <lights_fragment_end>
           // Leaves see the sky even where the walls need little ambient light.
