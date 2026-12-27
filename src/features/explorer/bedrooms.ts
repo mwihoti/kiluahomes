@@ -154,25 +154,31 @@ export function bedrooms(rooms: T.Group, box: Box, disc: Disc) {
     for (const offset of [-0.182, -0.14, 0.14, 0.182])
       box("#e4d7bb", cx, 5.21, z(1.86 + offset), width + 0.05, 0.006, 0.014);
     for (const j of twin ? [0] : [-1, 1]) {
-      soft(
+      cushion(
         "#f9e9ce",
         cx + j * width * 0.245,
         5.21,
         z(0.43),
         width * (twin ? 0.79 : 0.46),
-        0.22,
-        0.45,
+        0.26,
+        0.47,
         sign * 0.3,
+        0,
+        0,
+        true,
       );
-      soft(
+      cushion(
         accent,
         cx + j * width * 0.19,
         5.29,
         z(0.72),
         0.47,
         0.42,
-        0.19,
+        0.235,
         sign * 0.3,
+        0,
+        0,
+        true,
       );
     }
     if (!twin)
