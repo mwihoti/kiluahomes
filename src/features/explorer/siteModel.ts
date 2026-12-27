@@ -426,4 +426,9 @@ export function siteModel(
   turf.receiveShadow = true;
   scene.add(turf);
 
+  // The road, a parked car and the power line at the entrance.
+  const visitor = car("#cfd3d4");
+  visitor.position.set(18.5, 0, 17.8);
+  visitor.rotation.y = 0.12;
+  scene.add(visitor);
 }
