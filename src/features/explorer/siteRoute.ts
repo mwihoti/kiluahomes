@@ -17,3 +17,12 @@ export const siteKeys: Key[] = [
   [23, [9.6, 1.75, -7.6], [17, 2, -4.6]],
   [25.9, [9.4, 1.8, -7.4], [15.2, 2, 3]],
 ];
+const facing = siteKeys.map(([, a, b]) => {
+  const d = b.map((v, i) => v - a[i]);
+  return [Math.atan2(d[0], -d[2]), Math.atan2(d[1], Math.hypot(d[0], d[2]))];
+});
+// Keep turning the same way instead of jumping by a full circle.
+for (let i = 1; i < facing.length; i++)
+  while (facing[i][0] < facing[i - 1][0] - Math.PI) facing[i][0] += Math.PI * 2;
+const values = siteKeys.map(([, from], i) => [...from, ...facing[i]]);
+
