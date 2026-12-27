@@ -212,11 +212,40 @@ export function bedrooms(rooms: T.Group, box: Box, disc: Disc) {
         0.054,
       );
     }
-  // Built-in wardrobe on the return wall, away from the balcony exit.
-  box(trim, -0.969, 5.82, -7.09, 0.52, 2.69, 1.86);
-  for (let i = 0; i < 4; i++) {
-    const z = -7.79 + i * 0.466;
-    box("#ba885e", -1.24, 5.82, z, 0.045, 2.66, 0.454);
-    box("#60402c", -1.28, 5.7, z + (i % 2 ? -0.17 : 0.17), 0.046, 0.44, 0.026);
+  // The main suite has a return wall. The smaller rooms use the wall beside the entry.
+  function wardrobe(cx: number, cz: number, width: number, alongZ = false) {
+    const panel = (
+      c: string,
+      u: number,
+      y: number,
+      v: number,
+      w: number,
+      h: number,
+      d: number,
+    ) =>
+      box(
+        c,
+        cx + (alongZ ? -v : u),
+        y,
+        cz + (alongZ ? u : -v),
+        alongZ ? d : w,
+        h,
+        alongZ ? w : d,
+      );
+    panel(trim, 0, 5.85, 0, width, 2.76, 0.55);
+    for (let i = 0; i < 4; i++) {
+      const w = width / 4,
+        u = (i - 1.5) * w;
+      panel(
+        i % 2 ? "#b67e52" : "#be865b",
+        u,
+        5.67,
+        0.284,
+        w - 0.014,
+        2.29,
+        0.036,
+      );
+    }
   }
+  wardrobe(-0.97, -7.09, 1.86, true);
 }
