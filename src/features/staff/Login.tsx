@@ -3,9 +3,13 @@ import { request } from "@/lib/client";
 import { values } from "./types";
 export function Login({
   demo,
+  personal,
+  workspaceLink,
   refresh,
 }: {
   demo: boolean;
+  personal: boolean;
+  workspaceLink: boolean;
   refresh: () => void;
 }) {
   const [error, set] = useState("");
@@ -27,20 +31,32 @@ export function Login({
           Sign in with a sandbox account. Use fictional buyer details only.
         </div>
       )}
-      <label>
-        {demo ? "Account" : "Email"}
-        {demo ? (
-          <select name="user">
-            {["owner", "daniel", "backup", "admin", "second", "outsider"].map(
-              (r) => (
-                <option key={r}>{r}</option>
-              ),
-            )}
-          </select>
-        ) : (
-          <input type="email" required name="user" />
-        )}
-      </label>
+      {workspaceLink && (
+        <a className="link" href="http://127.0.0.1:3001/staff">
+          Open private CRM →
+        </a>
+      )}
+      {personal ? (
+        <>
+          <p>Private workspace · Sign in as owner on this computer.</p>
+          <input type="hidden" name="user" value="owner" />
+        </>
+      ) : (
+        <label>
+          {demo ? "Account" : "Email"}
+          {demo ? (
+            <select name="user">
+              {["owner", "daniel", "backup", "admin", "second", "outsider"].map(
+                (r) => (
+                  <option key={r}>{r}</option>
+                ),
+              )}
+            </select>
+          ) : (
+            <input type="email" required name="user" />
+          )}
+        </label>
+      )}
       <label>
         Password
         <input
@@ -50,7 +66,7 @@ export function Login({
           required
         />
       </label>
-      {!demo && (
+      {!demo && !personal && (
         <label>
           Authenticator code
           <input name="otp" inputMode="numeric" required pattern="[0-9]{6}" />

@@ -1,3 +1,4 @@
+import { notice } from "../../src/lib/types";
 import { test, expect, type Page } from "@playwright/test";
 async function login(page: Page, user = "owner") {
   await page.goto("/staff");
@@ -116,4 +117,35 @@ test("reload a saved audience segment and remove the filter", async ({
   await page.getByLabel("Delete segment").click();
   await page.getByRole("button", { name: "Delete filter only" }).click();
   await expect(page.getByLabel("My saved segments")).not.toContainText(name);
+});
+test("An incoming enquiry updates the open pipeline and stage directory", async ({
+  page,
+  request,
+}) => {
+  await login(page);
+  const label = "Arrival " + Date.now();
+  const result = await request.post("/api/public/enquiries", {
+    headers: { origin: process.env.APP_URL! },
+    data: {
+      name: label,
+      phone: "0712345678",
+      notice,
+      kind: "callback",
+      code: "S05",
+      key: crypto.randomUUID(),
+      permission: true,
+    },
+  });
+  expect(result.status()).toBe(201);
+  await expect(
+    page.getByRole("button", { name: new RegExp(label) }).first(),
+  ).toBeVisible({ timeout: 30000 });
+  await page.getByRole("button", { name: /Show \d+ new leads/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Leads", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: new RegExp(label) }).first(),
+  ).toBeVisible();
+  await expect(page.getByLabel("All stages")).toHaveValue("new");
 });

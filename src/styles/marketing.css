@@ -536,10 +536,9 @@
 }
 .m-fields {
   display: grid;
-  grid-template-columns: minmax(145px, 1.6fr) minmax(
-      90px,
-      1fr
-    ) 0.45fr 0.85fr 0.8fr 16px;
+  grid-template-columns:
+    minmax(145px, 1.6fr) minmax(90px, 1fr)
+    0.45fr 0.85fr 0.8fr 16px;
   align-items: center;
   gap: 10px;
   padding: 11px 21px;
@@ -1138,4 +1137,106 @@
 .m-segments input {
   max-width: 220px;
   font-size: 14px;
+}
+.m-private,
+.m-sync {
+  color: var(--green);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.m-private {
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #e3f2ea;
+  font-weight: 600;
+}
+.m-sync::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 6px;
+}
+.m-sync.disconnected {
+  color: #944320;
+}
+.m-panel.m-pipeline {
+  display: grid;
+  grid-template-columns: 1.15fr repeat(5, 1fr);
+  padding: 14px 18px;
+  align-items: center;
+}
+.m-pipeline h3 {
+  margin: 0;
+}
+.m-pipeline small {
+  color: var(--sub);
+}
+.m-pipeline button {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px;
+  border-left: 1px solid var(--border);
+}
+.m-pipeline button:hover {
+  background: #edf6f1;
+}
+.m-pipeline strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+@media (max-width: 1220px) {
+  .m-panel.m-pipeline {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .m-pipeline > div {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .m-pipeline button {
+    border: none;
+    background: #f8faf8;
+    border-radius: 8px;
+  }
+  .m-sync {
+    display: none;
+  }
+}
+@media (max-width: 730px) {
+  .m-panel.m-pipeline {
+    padding: 12px;
+  }
+  .m-pipeline button {
+    flex-direction: column-reverse;
+    padding: 8px 0;
+    min-width: 0;
+  }
+  .m-pipeline .m-badge {
+    font-size: 11px;
+    padding: 2px;
+    background: none;
+  }
+}
+@media (max-width: 450px) {
+  .m-private {
+    display: none;
+  }
+  .m-panel.m-pipeline {
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .m-pipeline button {
+    flex-direction: row;
+    padding: 8px;
+  }
+  .m-pipeline button:last-child {
+    grid-column: 1/-1;
+  }
 }

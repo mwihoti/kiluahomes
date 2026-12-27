@@ -1,4 +1,4 @@
-import { useState } from "react";
+import type { Campaign as Tracked } from "../marketing/types";
 import { money } from "@/lib/types";
 type Campaign = {
   campaign: string;
@@ -15,11 +15,10 @@ export type Summary = {
   campaigns: Campaign[];
   alerts: { state: string; count: string }[];
 };
-function Funnel({ item: c }: { item: Campaign }) {
-  const [spent, set] = useState("");
+function Funnel({ item: c, tracked }: { item: Campaign; tracked?: Tracked }) {
   return (
     <div className="board form">
-      <h3>{c.campaign}</h3>
+      <h3>{tracked?.name || c.campaign}</h3>
       {Object.entries({
         Receipts: c.receipts,
         Qualified: c.qualified,
@@ -35,30 +34,45 @@ function Funnel({ item: c }: { item: Campaign }) {
           <strong>{value}</strong>
         </div>
       ))}
-      <label>
-        Approved spend in KSh
-        <input
-          type="number"
-          min="0"
-          value={spent}
-          onChange={(e) => set(e.target.value)}
-        />
-      </label>
-      <strong>
-        {!c.attended
-          ? "No visits yet"
-          : spent && +spent >= 0
-            ? money(+spent / c.attended) + " per attended visit"
-            : "Enter spend to estimate cost"}
-      </strong>
+      {tracked && (
+        <>
+          <h4>Campaign lifetime</h4>
+          <div className="summary">
+            Recorded spend <strong>{money(tracked.spent)}</strong>
+          </div>
+          <div className="summary">
+            Cost per lead{" "}
+            <strong>
+              {tracked.leads ? money(tracked.spent / tracked.leads) : "—"}
+            </strong>
+          </div>
+          <div className="summary">
+            Cost per attended visit{" "}
+            <strong>
+              {tracked.attended ? money(tracked.spent / tracked.attended) : "—"}
+            </strong>
+          </div>
+        </>
+      )}
     </div>
   );
 }
-export default function Report({ summary }: { summary: Summary }) {
+export default function Report({
+  summary,
+  demo,
+  campaigns,
+}: {
+  summary: Summary;
+  demo: boolean;
+  campaigns: Tracked[];
+}) {
   return (
     <div className="form">
       <h3>Past seven days</h3>
-      <p>Test requests are excluded. Disputes are separated from outcomes.</p>
+      <p>
+        {demo ? "Sandbox enquiries only." : "Live enquiries only."} Disputes are
+        separated from outcomes.
+      </p>
       {summary.alerts.map((a) => (
         <div key={a.state} className="notice">
           {a.count} alerts · {a.state}
@@ -66,10 +80,14 @@ export default function Report({ summary }: { summary: Summary }) {
       ))}
       <div className="workspace">
         {summary.campaigns.map((item) => (
-          <Funnel item={item} key={item.campaign} />
+          <Funnel
+            item={item}
+            tracked={campaigns.find((c) => c.tag === item.campaign)}
+            key={item.campaign}
+          />
         ))}
       </div>
-      {!summary.campaigns.length && <p>No live enquiries yet.</p>}
+      {!summary.campaigns.length && <p>No enquiries in this period.</p>}
       <a className="link" href="/api/staff/reports?download=1">
         Export weekly receipts (logged)
       </a>

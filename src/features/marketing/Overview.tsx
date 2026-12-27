@@ -8,7 +8,7 @@ import {
   UserRoundCheck,
   ChevronDown,
 } from "lucide-react";
-import type { Counts, Dashboard, Go } from "./types";
+import { stages, type Counts, type Dashboard, type Go } from "./types";
 import {
   dateLabel,
   title,
@@ -228,6 +228,26 @@ export default function Overview({
   return (
     <>
       <Metrics current={data.current} previous={data.previous} />
+      <article className="m-panel m-pipeline">
+        <div>
+          <h3>Sales pipeline</h3>
+          <small>All dates</small>
+        </div>
+        {stages.map((stage) => {
+          const count =
+            data.pipeline.find((p) => p.stage === stage)?.count ?? 0;
+          return (
+            <button
+              key={stage}
+              onClick={() => go("Leads", { stage })}
+              aria-label={"Show " + count + " " + stage + " leads"}
+            >
+              <span className={"m-badge is-" + stage}>{title(stage)}</span>
+              <strong>{count}</strong>
+            </button>
+          );
+        })}
+      </article>
       <div className="m-split">
         <Trend data={data} />
         <Sources data={data} />

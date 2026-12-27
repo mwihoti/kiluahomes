@@ -55,7 +55,15 @@ const navigation = [
   ["Reports", ChartNoAxesCombined, true],
 ] as const;
 type Modal = "lead" | "campaign" | "detail" | "edit";
-export default function Inbox({ demo }: { demo: boolean }) {
+export default function Inbox({
+  demo,
+  personal,
+  workspaceLink,
+}: {
+  demo: boolean;
+  personal: boolean;
+  workspaceLink: boolean;
+}) {
   const [data, load] = useState<Dashboard>();
   const [login, sign] = useState(false),
     [error, warn] = useState(""),
@@ -73,6 +81,8 @@ export default function Inbox({ demo }: { demo: boolean }) {
   const [range, period] = useState(30),
     [refresh, inc] = useState(0),
     [busy, lock] = useState(false);
+  const [updated, synced] = useState(""),
+    [disconnected, offline] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const campaign = data?.campaigns.find((c) => c.id === campaignId);
   const reload = () => {
@@ -98,17 +108,40 @@ export default function Inbox({ demo }: { demo: boolean }) {
       notify("");
     } else warn(msg);
   }
+  const auto = !!data && !id && !modal && !busy && section !== "Inventory";
+  useEffect(() => {
+    if (!auto) return;
+    const check = () => {
+      if (!document.hidden) inc((n) => n + 1);
+    };
+    const timer = setInterval(check, 15000);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("online", check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("online", check);
+    };
+  }, [auto]);
   useEffect(() => {
     let stale = false;
     request<Dashboard>("staff/marketing?days=" + range)
       .then((r) => {
         if (!stale) {
+          synced(
+            new Date().toLocaleTimeString("en-GB", {
+              timeZone: "Africa/Nairobi",
+            }),
+          );
+          offline(false);
           load(r);
           sign(false);
         }
       })
       .catch((e) => {
-        if (!stale) fail(e);
+        if (stale) return;
+        if (data && !(e as Error).message.startsWith("Sign in")) offline(true);
+        else fail(e);
       });
     return () => {
       stale = true;
@@ -238,7 +271,12 @@ export default function Inbox({ demo }: { demo: boolean }) {
         <div>
           <Brand />
           {login ? (
-            <Login demo={demo} refresh={reload} />
+            <Login
+              demo={demo}
+              personal={personal}
+              workspaceLink={workspaceLink}
+              refresh={reload}
+            />
           ) : error ? (
             <div role="alert">
               {error}
@@ -310,6 +348,11 @@ export default function Inbox({ demo }: { demo: boolean }) {
           )}
         </div>
         <div className="m-sidefoot">
+          {workspaceLink && (
+            <a href="http://127.0.0.1:3001/staff">
+              Private CRM <ArrowUpRight size={17} />
+            </a>
+          )}
           <a href="/" target="_blank" rel="noreferrer">
             Villa explorer <ArrowUpRight size={17} />
           </a>
@@ -355,6 +398,17 @@ export default function Inbox({ demo }: { demo: boolean }) {
             <kbd>/</kbd>
           </div>
           <div className="m-account">
+            <span
+              className={"m-sync" + (disconnected ? " disconnected" : "")}
+              title="Last dashboard update in Nairobi"
+            >
+              {disconnected
+                ? "Reconnecting"
+                : auto
+                  ? "Updated " + updated
+                  : "Auto-refresh paused"}
+            </span>
+            {personal && <span className="m-private">Private · Local</span>}
             {demo && <span className="m-sandbox">Sandbox</span>}
             <button title="Refresh" aria-label="Refresh" onClick={reload}>
               <RefreshCw size={17} />
@@ -413,6 +467,12 @@ export default function Inbox({ demo }: { demo: boolean }) {
                 )}
             </div>
           </div>
+          {disconnected && (
+            <div role="alert">
+              Dashboard updates interrupted. Showing saved results from{" "}
+              {updated}. <button onClick={reload}>Retry</button>
+            </div>
+          )}
           {message && !modal && (
             <div className="m-toast" role="status">
               {message}
@@ -451,11 +511,22 @@ export default function Inbox({ demo }: { demo: boolean }) {
               {section === "Inventory" && register && (
                 <Inventory demo={demo} register={register} save={save} />
               )}
-              {section === "Reports" && summary && <Report summary={summary} />}
+              {section === "Reports" && summary && (
+                <Report
+                  summary={summary}
+                  demo={demo}
+                  campaigns={data.campaigns}
+                />
+              )}
             </fieldset>
           )}
           <small className="m-foot">
-            {demo ? "Synthetic data · " : ""}Times shown in Nairobi ·{" "}
+            {demo
+              ? "Synthetic data · "
+              : personal
+                ? "Private workspace · Local storage · "
+                : ""}
+            Times shown in Nairobi ·{" "}
             {section === "Overview"
               ? "Site visits include confirmed and attended bookings. Recent leads and follow-ups cover all dates."
               : "Kilua Homes CRM"}

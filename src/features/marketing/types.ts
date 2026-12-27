@@ -117,6 +117,7 @@ export type Dashboard = {
   recent: Prospect[];
   tasks: Prospect[];
   previous: Counts;
+  pipeline: { stage: string; count: number }[];
   current: Counts;
   overdue: number;
   audience: number;

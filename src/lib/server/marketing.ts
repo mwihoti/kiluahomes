@@ -118,6 +118,11 @@ export async function dashboard(
         >`select id,name,criteria from kh.segments order by name`
       : [],
     members,
+    pipeline: Array.from(
+      await sql<
+        { stage: string; count: number }[]
+      >`select stage,count(*)::int count from kh.leads where test=${sandbox()} group by stage`,
+    ),
     current,
     previous,
     days,
@@ -133,7 +138,7 @@ export async function dashboard(
     campaigns: me.manager ? await campaigns(sql, me) : [],
     plots: me.manager
       ? (
-          await sql`select code from kh.plots where published and status='available' and expires>now() order by code`
+          await sql`select code from kh.plots where enquiry_only or (published and status='available' and expires>now()) order by code`
         ).map((r) => r.code)
       : [],
     reps: me.manager

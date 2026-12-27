@@ -1,17 +1,18 @@
-import { type SQL } from "./db";
+import { type SQL, sandbox } from "./db";
 import { manager, type Member } from "./session";
 export async function report(sql: SQL, me: Member, download: boolean) {
   manager(me);
   const rows =
     await sql`select l.ref,l.code,l.created,l.stage,l.due,l.responded,d.decision,v.status,s.created verified,
  coalesce(nullif(l.source#>>'{first,utm_campaign}',''),'Unattributed') campaign,
- exists(select from kh.events where lead=l.id and action='Stage · qualified') qualified
+ (l.stage in ('qualified','won') or exists(select from kh.events where lead=l.id and action='Stage · qualified')) qualified
  from kh.leads l left join kh.decisions d on d.lead=l.id left join kh.visits v on v.lead=l.id left join kh.sales s on s.lead=l.id
- where not l.test and l.created>=now()-interval '7 days'`;
+ where l.test=${sandbox()} and (l.created at time zone 'Africa/Nairobi')::date between (now() at time zone 'Africa/Nairobi')::date-6 and (now() at time zone 'Africa/Nairobi')::date order by l.created desc`;
   if (download) {
     await sql`insert into kh.exports values(kh.actor(),kh.site(),${rows.length},now())`;
     return Response.json(rows, {
       headers: {
+        "Cache-Control": "private, no-store",
         "Content-Disposition": "attachment; filename=kilua-week.json",
       },
     });

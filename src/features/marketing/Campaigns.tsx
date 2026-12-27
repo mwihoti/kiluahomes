@@ -240,6 +240,10 @@ export function CampaignDetails({
       </div>
       {c.state === "Active" ? (
         <>
+          {location.hostname === "127.0.0.1" ||
+          location.hostname === "localhost" ? (
+            <small>Local link · Opens on this computer only.</small>
+          ) : null}
           <label>
             Tracking link
             <input readOnly value={url} onFocus={(e) => e.target.select()} />
