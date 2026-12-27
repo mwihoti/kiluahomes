@@ -376,4 +376,16 @@ export function siteModel(
   chips.castShadow = chips.receiveShadow = true;
   scene.add(chips);
 
+  // Offcuts and poles stacked below the tree.
+  for (let i = 0; i < 16; i++) {
+    const z = -11.2 - random() * 1.5,
+      y = 0.06 + random() * 0.24;
+    rod(
+      [12.6 + random(), y, z],
+      [16.4 + random() * 1.4, y + 0.05, z + random() - 0.5],
+      0.035 + random() * 0.03,
+      i % 3 ? ladderWood : cement,
+    );
+  }
+
 }
