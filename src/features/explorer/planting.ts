@@ -174,7 +174,9 @@ export function planting(
     }
   }
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 13; i++) {
+    const extra = side > 0 ? plot.extra : 0;
+    const more = Math.ceil(extra / 0.6);
+    for (let i = 0; i < 13 + more; i++) {
       shrub(side * (4.12 + i * 0.57), 9.68, 1.35 + random() * 0.85, i % 5 < 3);
       if (i % 3 !== 1)
         shrub(
@@ -193,14 +195,14 @@ export function planting(
       );
     for (let i = 0; i < 22; i++) {
       shrub(
-        side * (8.5 + random() * 0.75),
+        side * (8.5 + extra + random() * 0.75),
         -11.6 + i * 0.98,
         0.86 + random() * 1.4,
         i % 6 === 0,
       );
       if (i % 2)
         clump(
-          side * (7.95 + random() * 0.3),
+          side * (7.95 + extra + random() * 0.3),
           -11.6 + i * 0.98,
           0.5 * random() + 0.38,
         );
