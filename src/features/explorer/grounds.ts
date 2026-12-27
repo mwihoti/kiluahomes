@@ -20,9 +20,9 @@ function lawn(scene: T.Scene, finish: ReturnType<typeof surfaces>) {
       1,
       Math.abs(z - 10.6),
       Math.abs(x - 8.7),
-      Math.abs(z + 13),
+      Math.abs(z + 19.5),
     );
-    const edge = Math.min(1, Math.max(0, x - 5.5, Math.abs(z) - 4.12));
+    const edge = Math.min(1, Math.max(0, x - 5.5, Math.abs(z + 2.1) - 6.22));
     const shade = (0.57 + 0.43 * edge) * (0.67 + 0.33 * verge);
     const dry = T.MathUtils.smoothstep(Math.hypot(x, z) + patch * 2, 8, 31);
     tones.push(
@@ -59,25 +59,25 @@ export function grounds(
     return seed / 4294967296;
   }
   lawn(scene, finish);
-  const deck = box("#e8dfc7", 0, 0, -8.7, 12, 0.09, 6.5);
+  const deck = box("#e8dfc7", 0, 0, -15.15, 12, 0.09, 6.5);
   finish(deck.material, "lime", 4, 2, 1.4);
-  const pool = box("#3fbcc7", 0, 0.05, -8.7, 10.8, 0.08, 5.42);
+  const pool = box("#3fbcc7", 0, 0.05, -15.15, 10.8, 0.08, 5.42);
   for (const side of [-1, 1]) {
     for (let i = 0; i < 18; i++)
       box(
         "#f3ebd9",
         -5.1 + 0.6 * i,
         0.083,
-        -8.7 + side * 2.86,
+        -15.15 + side * 2.86,
         0.592,
         0.06,
         0.3,
       );
     for (let i = 0; i < 10; i++)
-      box("#f3ebd9", side * 5.55, 0.083, -11.4 + i * 0.6, 0.3, 0.06, 0.592);
+      box("#f3ebd9", side * 5.55, 0.083, -17.85 + i * 0.6, 0.3, 0.06, 0.592);
   }
-  for (let i = 0; i < 9; i++)
-    box("#dfd6bd", 6.8, 0, -5 + i * 1.4, 1.25, 0.12, 1.24);
+  for (let i = 0; i < 14; i++)
+    box("#dfd6bd", 6.8, 0, -12 + i * 1.4, 1.25, 0.12, 1.24);
   const sky = horizon(scene, pool, manager);
   const bark = new T.MeshStandardMaterial({ color: "#a38c75" });
   finish(bark, "palm", 1, 5, 2.5);

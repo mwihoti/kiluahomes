@@ -1,0 +1,204 @@
+import * as T from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+
+type Box = (
+  c: string,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  rx?: number,
+  ry?: number,
+  rz?: number,
+) => void;
+type Disc = (
+  c: string,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  h: number,
+  top?: number,
+) => void;
+export function bedrooms(rooms: T.Group, box: Box, disc: Disc) {
+  const plaster = "#fffaf0",
+    oak = "#995836",
+    trim = "#794631",
+    cream = "#fbf2de";
+  // A clear corridor beside the stairwell serves both west bedrooms.
+  function partition(
+    x: number,
+    z: number,
+    alongZ: boolean,
+    length: number,
+    door: number,
+  ) {
+    const piece = (
+      colour: string,
+      u: number,
+      y: number,
+      w: number,
+      h: number,
+      d: number,
+    ) => {
+      box(
+        colour,
+        x + (alongZ ? 0 : u),
+        y,
+        z + (alongZ ? u : 0),
+        alongZ ? d : w,
+        h,
+        alongZ ? w : d,
+      );
+    };
+    const left = door - 0.58,
+      right = door + 0.58;
+    piece(plaster, (left - length / 2) / 2, 6.11, left + length / 2, 3.3, 0.14);
+    piece(
+      plaster,
+      (right + length / 2) / 2,
+      6.11,
+      length / 2 - right,
+      3.3,
+      0.14,
+    );
+    piece(plaster, door, 7.44, 1.16, 0.64, 0.14);
+    for (const u of [left, right]) piece(trim, u, 5.79, 0.075, 2.68, 0.205);
+    piece(trim, door, 7.11, 1.23, 0.08, 0.205);
+  }
+  partition(3.84, 0.39, false, 3.12, -0.81);
+  partition(-2.04, -1.86, true, 4.49, 1.37);
+  partition(-3, -4.1, false, 4.99, 1.68);
+  box(plaster, -3.74, 6.11, 0.39, 3.44, 3.3, 0.14);
+  // Enclose the stair on the bedroom side and leave daylight above the half landing.
+  box(plaster, 2.29, 6.11, -1.83, 0.18, 3.3, 4.54);
+  box(plaster, 0.85, 4.02, -4.05, 2.7, 3.04, 0.16);
+  box(oak, 0.85, 5.55, -4.05, 2.7, 0.07, 0.19);
+
+  const fabrics = new Map<string, T.MeshStandardMaterial>();
+  function soft(
+    colour: string,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    angle = 0,
+  ) {
+    if (!fabrics.has(colour))
+      fabrics.set(
+        colour,
+        new T.MeshStandardMaterial({ color: colour, roughness: 0.94 }),
+      );
+    const obj = new T.Mesh(
+      new RoundedBoxGeometry(w, h, d, 2, 0.075),
+      fabrics.get(colour),
+    );
+    obj.position.set(x, y, z);
+    obj.rotation.z = angle;
+    obj.castShadow = obj.receiveShadow = true;
+    rooms.add(obj);
+  }
+  function bed(wall: number, z: number, width: number, accent: string) {
+    const sign = wall < 0 ? 1 : -1;
+    const x = (distance: number) => wall + sign * distance;
+    const twin = width < 1.2;
+    box(oak, x(0.092), 5.12, z, 0.15, 1.31, width + 0.19);
+    for (let j = -5; j <= 5; j++)
+      box("#bc8859", x(0.176), 5.21, z + (j * width) / 11, 0.043, 1.11, 0.053);
+    box(trim, x(1.16), 4.65, z, 2.14, 0.26, width + 0.06);
+    soft(cream, x(1.16), 4.91, z, 2.07, 0.31, width);
+    soft("#fff9ec", x(1.38), 5.08, z, 1.68, 0.17, width + 0.08);
+    soft(accent, x(1.86), 5.17, z, 0.55, 0.075, width + 0.13);
+    for (const offset of [-0.182, -0.14, 0.14, 0.182])
+      box("#e4d7bb", x(1.86 + offset), 5.21, z, 0.014, 0.006, width + 0.05);
+    for (const j of twin ? [0] : [-1, 1]) {
+      soft(
+        "#f9e9ce",
+        x(0.43),
+        5.21,
+        z + j * width * 0.245,
+        0.45,
+        0.22,
+        width * (twin ? 0.79 : 0.46),
+        -sign * 0.3,
+      );
+      soft(
+        accent,
+        x(0.72),
+        5.29,
+        z + j * width * 0.19,
+        0.19,
+        0.42,
+        0.47,
+        sign * -0.3,
+      );
+    }
+    if (!twin)
+      for (const d of [-1, 1]) {
+        const u = z + d * (width / 2 + 0.39);
+        box(oak, x(0.41), 4.75, u, 0.56, 0.52, 0.54);
+        box("#c68f60", x(0.697), 4.86, u, 0.025, 0.21, 0.51);
+        box("#634534", x(0.72), 4.88, u, 0.038, 0.025, 0.14);
+        disc("#bf8751", x(0.39), 5.05, u, 0.12, 0.06);
+        disc("#a97d52", x(0.39), 5.22, u, 0.024, 0.36);
+        disc("#ffe5b3", x(0.39), 5.44, u, 0.192, 0.27, 0.135);
+      }
+  }
+  bed(5.31, -2.97, 1, "#467f85");
+  bed(5.31, -1.21, 1, "#467f85");
+  bed(-5.31, -1.93, 1.56, "#b76648");
+  bed(-5.31, -6.23, 1.96, "#567f71");
+  for (const [x, z, w, d] of [
+    [3.92, -2.1, 2.41, 3.4],
+    [-3.94, -1.9, 2.49, 3.4],
+    [-3.54, -6.23, 3.1, 3.37],
+  ]) {
+    box("#cfad82", x, 4.476, z, w, 0.02, d);
+    for (const s of [-1, 1])
+      for (const gap of [0.08, 0.15])
+        box("#8f6850", x + s * (w / 2 - gap), 4.489, z, 0.023, 0.007, d);
+    disc("#ac895c", x, 7.74, z, 0.19, 0.03);
+    disc("#fff6db", x, 7.71, z, 0.15, 0.04);
+  }
+  // Two woven wall panels in the guest room.
+  for (const x of [-3.96, -3.08]) {
+    box(trim, x, 6.08, -4.002, 0.71, 1.06, 0.048);
+    box(cream, x, 6.08, -3.97, 0.65, 1, 0.028);
+    for (let i = 0; i < 21; i++) {
+      const u = i / 20 - 0.5;
+      box(
+        i % 2 ? "#b76e4d" : "#c3825e",
+        x + u * 0.49,
+        6.05 + 0.1 * Math.sin(4 * u + x),
+        -3.951,
+        0.021,
+        0.76 * Math.sqrt(1 - 4 * u * u) + 0.015,
+        0.012,
+      );
+    }
+  }
+  // Floor-length linen curtains flank the large garden opening.
+  for (const side of [-1, 1])
+    for (let j = 0; j < 6; j++) {
+      disc(
+        j % 2 ? "#e3d6ba" : "#f6edd7",
+        -3.76 + side * (1.01 + 0.076 * j),
+        5.96,
+        -8.08 + 0.04 * Math.cos(Math.PI * j),
+        0.068,
+        2.91,
+        0.054,
+      );
+    }
+  // Built-in wardrobe on the return wall, away from the balcony exit.
+  box(trim, -0.969, 5.82, -7.09, 0.52, 2.69, 1.86);
+  for (let i = 0; i < 4; i++) {
+    const z = -7.79 + i * 0.466;
+    box("#ba885e", -1.24, 5.82, z, 0.045, 2.66, 0.454);
+    box("#60402c", -1.28, 5.7, z + (i % 2 ? -0.17 : 0.17), 0.046, 0.44, 0.026);
+  }
+}

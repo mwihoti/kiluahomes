@@ -1,4 +1,5 @@
 import * as T from "three";
+import { bedrooms } from "./bedrooms";
 
 // Tile joints are drawn in world units, including where a slab is divided by a stair opening.
 function tileMaterial(clay: boolean) {
@@ -72,15 +73,16 @@ export function interior(scene: T.Scene) {
     plane.receiveShadow = true;
     rooms.add(plane);
   }
-  floor(-5.4, 5.4, -4.1, 4.14, 0.55);
-  floor(-4.41, 5.42, 0.48, 2.14, 4.46);
-  floor(-4.41, -0.49, -3.96, 0.48, 4.46);
-  floor(2.2, 5.42, -3.96, 0.48, 4.46);
+  floor(-5.4, 5.4, -8.31, 4.14, 0.55);
+  floor(-5.41, 5.42, 0.48, 2.14, 4.46);
+  floor(-5.41, 5.42, 2.14, 4.17, 4.46, true);
+  floor(-5.41, -0.49, -8.31, 0.48, 4.46);
+  floor(2.2, 5.42, -4.11, 0.48, 4.46);
+  floor(-0.49, 2.2, -4.11, -3.96, 4.46);
+  floor(-0.49, 5.41, -8.4, -4.11, 4.46, true);
   floor(-0.49, 2.2, -3.96, -2.55, 2.505);
-  floor(-4.6, 5.61, 0.4, 2.42, 8.18, true);
-  floor(-2.62, 5.61, -4.25, 0.4, 8.18, true);
-  floor(-4.6, -2.62, -4.25, -2.96, 8.18, true);
-  floor(-4.6, -4.2, -2.96, 0.4, 8.18, true);
+  floor(-5.61, 5.61, -4.36, 2.42, 8.18, true);
+  floor(-5.61, -0.38, -8.52, -4.36, 8.18, true);
   const matrices: T.Matrix4[] = [],
     colors: T.Color[] = [];
   function box(
@@ -131,7 +133,7 @@ export function interior(scene: T.Scene) {
   }
   flight(0.15, 0.48, -3.03, 0.55, 1.955, 11, 1.28);
   flight(1.55, -2.55, 3.03, 2.505, 1.955, 11, 1.3);
-  flight(-3.41, 1.48, -4.44, 4.46, 3.72, 20, 1.54);
+
   box(white, 1.55, 1.525, -1.035, 1.3, 1.96, 3.03);
   for (let i = 0; i < 14; i++)
     box(
@@ -148,10 +150,8 @@ export function interior(scene: T.Scene) {
   box(white, -0.575, 3.01, -1.72, 0.17, 4.94, 4.47);
   box(white, 2.29, 3.01, -1.72, 0.18, 4.94, 4.47);
   box(white, 0.85, 2.87, -1.03, 0.115, 4.65, 3.03);
-  box(white, -2.54, 6.1, -1.78, 0.16, 3.32, 4.5);
-  box(white, -1.51, 6.09, 0.39, 2, 3.38, 0.17);
-  box(white, 3.84, 6.09, 0.39, 3.12, 3.38, 0.17);
-  for (const x of [-0.575, 2.29]) box(wood, x, 5.505, -1.73, 0.2, 0.06, 4.49);
+  bedrooms(rooms, box, disc);
+  box(wood, -0.575, 5.505, -1.73, 0.2, 0.06, 4.49);
   box(wood, 0.85, 5.21, -1.03, 0.15, 0.055, 3.03);
   box(white, 0.14, 4.98, 0.46, 1.39, 1.04, 0.14);
   box(wood, 0.14, 5.52, 0.46, 1.42, 0.052, 0.17);
@@ -159,7 +159,6 @@ export function interior(scene: T.Scene) {
   for (const [x, y, z, run, rise] of [
     [-0.39, 2.53, -1.035, 3.03, 1.955],
     [2.1, 4.48, -1.035, -3.03, 1.955],
-    [-4.12, 7.29, -0.74, 4.44, 3.72],
   ]) {
     box(
       wood,
@@ -200,8 +199,8 @@ export function interior(scene: T.Scene) {
     strip("#f3e9d6", 0, -h / 2, w + 0.09, 0.07, 0.57);
   }
   for (const side of [-1, 1]) {
-    box("#bbae97", side * 5.31, 0.61, 0, 0.045, 0.12, 7.95);
-    box("#bbae97", side * 2.95, 0.61, -4, 4.86, 0.12, 0.045);
+    box("#bbae97", side * 5.31, 0.61, -2.1, 0.045, 0.12, 12.1);
+
     box("#bbae97", side * 3.46, 0.61, 3.9, 3.78, 0.12, 0.045);
   }
   // A light oak kitchen beneath two adjoining corner windows.
@@ -220,7 +219,7 @@ export function interior(scene: T.Scene) {
         c,
         side ? 4.94 + v : 3.54 + u,
         y,
-        side ? -1.44 + u : -3.67 + v,
+        side ? -5.64 + u : -7.87 + v,
         side ? d : w,
         h,
         side ? w : d,
@@ -244,15 +243,28 @@ export function interior(scene: T.Scene) {
       unit(iron, u, 1.31, side ? -0.35 : 0.35, 0.18, 0.026, 0.035);
     }
   }
-  box("#868d87", 3.69, 1.516, -3.64, 0.87, 0.02, 0.48);
-  box("#384541", 3.69, 1.53, -3.64, 0.78, 0.014, 0.385);
-  box(iron, 3.69, 1.685, -3.9, 0.055, 0.36, 0.055);
-  box(iron, 3.69, 1.85, -3.77, 0.055, 0.05, 0.28);
-  box(iron, 4.908, 1.523, -0.69, 0.52, 0.022, 0.84);
-  for (const z of [-0.9, -0.48])
+  box("#868d87", 3.69, 1.516, -7.84, 0.87, 0.02, 0.48);
+  box("#384541", 3.69, 1.53, -7.84, 0.78, 0.014, 0.385);
+  box(iron, 3.69, 1.685, -8.1, 0.055, 0.36, 0.055);
+  box(iron, 3.69, 1.85, -7.97, 0.055, 0.05, 0.28);
+  box(iron, 4.908, 1.523, -4.89, 0.52, 0.022, 0.84);
+  for (const z of [-5.1, -4.68])
     for (const x of [4.79, 5.03]) disc("#6d7165", x, 1.538, z, 0.094, 0.008);
-  box("#d5c4ac", 4.29, 0.99, 2.09, 2, 0.9, 0.75);
-  box("#eee9df", 4.29, 1.48, 2.09, 2.14, 0.09, 0.86);
+  box("#d5c4ac", 4.29, 0.99, -2.44, 2, 0.9, 0.75);
+  box("#eee9df", 4.29, 1.48, -2.44, 2.14, 0.09, 0.86);
+  // Dining area beyond the lounge, looking out through the rear picture window.
+  box(wood, -3.35, 1.33, -6.3, 1.1, 0.1, 2.59);
+  for (const side of [-1, 1]) {
+    box(dark, -3.35, 0.94, -6.3 + side * 0.91, 0.76, 0.77, 0.11);
+    for (let j = -1; j <= 1; j++) {
+      const z = -6.3 + j * 0.79;
+      box(wood, -3.35 + side * 0.95, 1.01, z, 0.53, 0.13, 0.52);
+      box("#c89f70", -3.35 + side * 1.19, 1.24, z, 0.09, 0.61, 0.54);
+      for (const dx of [-0.19, 0.19])
+        for (const dz of [-0.19, 0.19])
+          box(dark, -3.35 + side * 0.95 + dx, 0.75, z + dz, 0.05, 0.46, 0.05);
+    }
+  }
   // Low seating leaves a clear line from the threshold to the stairs.
   box("#bdab88", -3.18, 0.568, -0.67, 3.67, 0.022, 3.88);
   for (const x of [-4.89, -1.47])
@@ -352,12 +364,17 @@ export function interior(scene: T.Scene) {
   );
   pot(-4.59, 0.56, -3.24, 1.27);
   pot(-1.38, 0.56, -3.26, 1);
-  pot(4.88, 1.5, -3.16, 0.55);
-  pot(-1.47, 4.46, 0.76, 0.62);
+  pot(4.88, 1.5, -7.36, 0.55);
+  pot(-3.35, 1.39, -6.3, 0.42);
+  pot(4.92, 4.47, -7.84, 1.18);
+  pot(0.05, 4.47, -7.9, 0.83);
+  pot(4.97, 4.47, 3.54, 0.92);
+  pot(-4.93, 4.47, 3.54, 0.92);
+
   pot(-1.95, 8.19, 0.94, 1.18);
   pot(4.94, 8.19, 1.71, 1.33);
   for (const x of [-3.28, 3.78]) {
-    for (const z of [-2.8, 0.2, 2.76]) {
+    for (const z of [-6.2, -2.8, 0.2, 2.76]) {
       disc("#b29462", x, 3.975, z, 0.104, 0.035);
       disc("#fff8de", x, 3.95, z, 0.08, 0.023);
     }
@@ -381,9 +398,12 @@ export function interior(scene: T.Scene) {
   rooms.add(solids);
   for (const [x, y, z, power] of [
     [-2.6, 3.48, 0.24, 15],
-    [3.7, 3.43, -1.45, 13],
-    [0.7, 5.52, -2.59, 15],
+    [3.7, 3.43, -5.38, 19],
+    [0.7, 5.52, -2.59, 8],
     [-1.6, 7, 1.4, 8],
+    [-3.4, 7.19, -6.22, 10],
+    [-3.74, 7.19, -1.66, 8],
+    [3.66, 7.19, -2.06, 9],
   ]) {
     const luminaire = new T.PointLight("#fff1da", power, 6);
     luminaire.position.set(x, y, z);

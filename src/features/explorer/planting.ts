@@ -228,7 +228,7 @@ export function planting(scene: T.Scene, finish: Finish, random: () => number) {
     for (let i = 0; i < 9; i++)
       shrub(
         side * (0.48 + i * 0.88),
-        -13.2 - random(),
+        -19.7 - random(),
         0.84 + 1.38 * random(),
         i % 5 === 0,
       );
@@ -244,7 +244,11 @@ export function planting(scene: T.Scene, finish: Finish, random: () => number) {
       radius = 20 + random() * 17;
     const x = radius * Math.sin(angle),
       z = radius * Math.cos(angle);
-    if (z > 14 && (z < 29 || Math.abs(x) < 7)) continue;
+    if (
+      (z > 14 && (z < 29 || Math.abs(x) < 7)) ||
+      (z < -14 && Math.abs(x) < 10)
+    )
+      continue;
     for (let j = 0; j < 4; j++) {
       tuft(x + 3 * random(), z + 3 * random(), 1.06 + random() * 2.07, true);
     }
