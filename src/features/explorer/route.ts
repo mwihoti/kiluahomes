@@ -12,10 +12,10 @@ export type Pose = [
 export const rooms = [
   { label: "Living room", photo: 10, at: 5.4 },
   { label: "Kitchen", photo: 8, at: 10.4 },
-  { label: "Outdoor laundry", photo: 16, at: 14 },
+  { label: "Covered laundry", photo: 12, at: 14 },
   { label: "Staircase", photo: 13, at: 22 },
   { label: "Twin bedroom", at: 31.9 },
-  { label: "Upper walkway", photo: 12, at: 34.1 },
+  { label: "Upper walkway", at: 34.1 },
   { label: "Guest bedroom", at: 37.6 },
   { label: "Main bedroom", at: 42.6 },
   { label: "Balcony", photo: 11, at: 45.3 },
