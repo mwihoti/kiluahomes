@@ -388,4 +388,17 @@ export function siteModel(
     );
   }
 
+  // The old mango tree at the back of the site.
+  const foliage = leafMaterial(0.75);
+  finish(foliage, "shrub");
+  const { leaves, wood } = crown(random, 62);
+  const mango = new T.Group();
+  mango.position.set(16.2, 0.2, -14.8);
+  mango.scale.set(1.75, 1.32, 1.75);
+  for (const part of [new T.Mesh(leaves, foliage), new T.Mesh(wood, bark)]) {
+    part.castShadow = part.receiveShadow = true;
+    mango.add(part);
+  }
+  scene.add(mango);
+
 }
