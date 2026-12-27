@@ -44,3 +44,7 @@
   border-color: var(--ink);
   background: var(--paper);
 }
+.step.sold-out strong {
+  color: var(--muted);
+  text-decoration: line-through;
+}
