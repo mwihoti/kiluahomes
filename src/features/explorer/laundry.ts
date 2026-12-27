@@ -35,4 +35,15 @@ export function laundry(scene: T.Scene, box: ReturnType<typeof architecture>) {
   ]) {
     block(white, x, 2.39, -10.05, w, 1.91, 0.19);
   }
+  for (const z of [-9.94, -8.41])
+    block(
+      base,
+      z < -9 ? 2.57 : 3.58,
+      0.596,
+      z,
+      z < -9 ? 5.66 : 3.51,
+      0.092,
+      0.026,
+    );
+  block(base, 5.32, 0.596, -9.17, 0.025, 0.092, 1.54);
 }
