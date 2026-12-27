@@ -105,6 +105,8 @@ export function trees(
     const x = Math.sin(angle) * distance,
       z = Math.cos(angle) * distance;
     const scale = far ? 1.15 + random() * 0.75 : 0.95 + random() * 0.6;
+    // Keep crowns clear of the road and the arrival view.
+    if (Math.abs(z - 22) < 5 + scale * 3.4) continue;
     spots.push([x, z, scale, i % 3 ? 0 : scale * 1.7]);
   }
   for (const [i, [x, z, scale, sunk]] of spots.entries()) {
