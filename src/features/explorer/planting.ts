@@ -223,7 +223,7 @@ export function planting(
     if (ax < 7.7 && z > -10.4 && z < 4.6 && ax > 5.6 && random() < 0.7)
       continue;
     if (ax < 5.9 && z > -10.3 && z < 5.1) continue;
-    if (ax < 6.1 && z < -11.8 && z > -18.6) continue;
+    if (plot.pool && ax < 6.1 && z < -11.8 && z > -18.6) continue;
     if (x > 6.1 && x < 7.5 && z > -12.7 && z < 6.9) continue;
     if (ax < 3.45 && z > 4.6 && z < 11) continue;
     const sand = bare(x, z);
