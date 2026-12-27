@@ -37,6 +37,40 @@ type StepProps = {
   choose: (code: string) => void;
 };
 
+function Payments({ tiers }: { tiers: Tier[] }) {
+  const rows = available(tiers).flatMap((tier) => {
+    const terms = plan(tier);
+    return terms ? [{ tier, terms }] : [];
+  });
+  if (!rows.length) return null;
+  return (
+    <table className="terms">
+      <thead>
+        <tr>
+          <th scope="col">Price</th>
+          <th scope="col">Deposit</th>
+          <th scope="col">Monthly</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ tier, terms }) => (
+          <tr key={tier.price}>
+            <th scope="row">{millions(tier.price)}</th>
+            <td>
+              {money(terms.deposit)}
+              <small>{terms.percent}%</small>
+            </td>
+            <td>
+              {money(Math.round(terms.monthly))}
+              <small>{terms.months} months</small>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export default function Prices(
   props: Selection & { open: Open; demo: boolean },
 ) {
@@ -72,6 +106,7 @@ export default function Prices(
                     />
                   ))}
                 </ol>
+                <Payments tiers={tiers} />
               </>
             ) : (
               <p>Ask the team for current prices.</p>
