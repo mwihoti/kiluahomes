@@ -46,6 +46,9 @@ export default function Model({
   }
   const [preset, choose] = useState<View>("Front");
   const photo = walk ? stop?.photo : preset === "Rear" ? 16 : 14;
+  const views = Object.keys(presets).filter(
+    (name) => name !== "Poolside" || plotTypes[type].pool,
+  );
   const [spinning, set] = useState(false),
     [state, load] = useState("loading");
   useEffect(() => {
@@ -220,7 +223,7 @@ export default function Model({
                 ? "Entrance gate · Site photo"
                 : reference === 9
                   ? "Villa front · Under construction"
-                  : "Illustrative model"}
+                  : plotTypes[type].title + " · Illustrative"}
         </span>
       </div>
       <div className="row controls" inert={!!reference || state !== "ready"}>
