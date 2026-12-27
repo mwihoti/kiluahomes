@@ -224,4 +224,13 @@ export function siteModel(
             steel,
           );
     }
+  // Lime lines set out the next trenches.
+  const chalk = material("#efeee8");
+  for (const [x, z, w, d] of [
+    [6.7, -2.5, 0.05, 12],
+    [7.6, 5.4, 6, 0.05],
+    [7.2, 6.5, 7, 0.05],
+  ])
+    box(chalk, x, -0.015, z, w, 0.02, d);
+
 }
