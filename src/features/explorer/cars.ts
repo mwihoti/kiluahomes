@@ -72,5 +72,12 @@ export function car(colour: string) {
     ),
     paint,
   );
+  for (const x of [-0.75])
+    for (const side of [-1, 1])
+      add(new T.BoxGeometry(0.09, 0.6, 0.02), paint).position.set(
+        x,
+        1.28,
+        side * 0.785,
+      );
   return group;
 }
