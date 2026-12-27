@@ -253,6 +253,9 @@ export function planting(scene: T.Scene, finish: Finish, random: () => number) {
       tuft(x + 3 * random(), z + 3 * random(), 1.06 + random() * 2.07, true);
     }
   }
+  // A planted privacy strip between the open laundry bays and the pool deck.
+  for (let i = 0; i < 9; i++)
+    shrub(0.6 + i * 0.63, -11.13, 1.5 + 0.86 * random(), false);
   leaves.build(scene, true);
   flowers.build(scene);
   twigs.build(scene);
