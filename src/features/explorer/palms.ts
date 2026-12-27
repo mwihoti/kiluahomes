@@ -184,7 +184,8 @@ export function palms(
     for (const tree of [...trees, ...shade]) {
       const { x, z } = tree.position;
       const depth = x * axis.x + z * axis.z;
-      const side = Math.abs(axis.x * z - axis.z * x);
+      const side =
+        Math.abs(axis.x * z - axis.z * x) - (tree.userData.reach ?? 0);
       tree.visible =
         inside ||
         depth <= 0 ||
