@@ -69,6 +69,7 @@ export function palms(
   scene: T.Scene,
   bark: T.MeshStandardMaterial,
   random: () => number,
+  shade: T.Group[] = [],
 ) {
   const leaf = frond(random, 42),
     distant = frond(random, 22);
@@ -180,7 +181,7 @@ export function palms(
     const axis = camera.position.clone().setY(0);
     const distance = axis.length();
     axis.normalize();
-    for (const tree of trees) {
+    for (const tree of [...trees, ...shade]) {
       const { x, z } = tree.position;
       const depth = x * axis.x + z * axis.z;
       const side = Math.abs(axis.x * z - axis.z * x);
