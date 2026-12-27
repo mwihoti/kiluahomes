@@ -40,7 +40,7 @@ export default function SelectionField({
               .filter((p) => p.code.startsWith(t))
               .map((p) => (
                 <option key={p.code} value={p.code}>
-                  {p.code} · {villa(p.code)} · {availability(p)}
+                  {p.code} · {villa(p.code)} · {offer(p)}
                 </option>
               ))}
           </optgroup>
