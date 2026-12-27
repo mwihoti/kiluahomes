@@ -223,6 +223,7 @@ export function planting(
     )
       continue;
     clump(x, z, 0.9 + random() * 0.9);
+    shrub(x + 1.8 * random(), z + 1.8 * random(), 1.1 + random() * 1.5, false);
   }
   // A planted privacy strip between the open laundry bays and the pool deck.
   for (let i = 0; i < 9; i++)
