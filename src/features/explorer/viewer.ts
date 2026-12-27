@@ -233,7 +233,9 @@ export function createVillaViewer(
       name === "Front" ? frontTargetHeight : rear ? 4.05 : 3.4,
       rear ? -7 : name === "Above" ? -2 : 0,
     );
-    const [x, y, z] = presets[name];
+    const shot = plotShots[type][name];
+    if (shot) controls.target.set(shot.to[0], shot.to[1], shot.to[2]);
+    const [x, y, z] = shot?.from ?? presets[name];
     camera.position
       .set(x, y, z)
       .sub(controls.target)
