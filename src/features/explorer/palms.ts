@@ -22,23 +22,28 @@ function frond(random: () => number, count: number) {
       indices.push(a - 2, a - 1, a, a, a - 1, a + 1);
     }
   }
+  // Narrow leaflets hang from the rib. The odd one is torn short or missing.
   for (let j = 0; j < count; j++) {
     for (const side of [-1, 1]) {
-      const t = 0.07 + ((j + random() * 0.45) * 0.9) / count;
-      const length = Math.sin(t * Math.PI) ** 0.58 * (0.87 + 0.25 * random());
-      const shade = 0.62 + random() * 0.62;
-      const sag = (0.5 + 0.41 * random()) * length;
-      const offset = 0.32 * length + 0.17 * random(),
-        first = p.length / 3;
-      const segments = count > 20 ? 2 : 1;
+      if (random() < 0.035) continue;
+      const t = 0.1 + ((j + random() * 0.7) * 0.9) / count;
+      const torn = random() < 0.08 ? 0.55 : 1;
+      const length =
+        torn *
+        Math.sin(Math.min(1, t) * Math.PI * 0.93 + 0.12) ** 0.6 *
+        (0.84 + 0.26 * random());
+      const shade = 0.68 + random() * 0.5;
+      const sag = (0.42 + 0.62 * random()) * length;
+      const offset = (0.4 + 0.22 * random()) * length;
+      const first = p.length / 3,
+        segments = near ? 2 : 1;
       for (let k = 0; k <= segments; k++) {
         const f = k / segments;
-        const w =
-          ((segments === 1 ? (k ? 0.013 : 0.052) : [0.04, 0.046, 0.003][k]) *
-            46) /
-          count;
-        const x = side * length * (0.84 * f - 0.26 * f * f);
-        const h = y(t) - sag * f * f + 0.094 * Math.sin(f * Math.PI);
+        const w = near
+          ? [0.016, 0.027, 0.002][k]
+          : ((k ? 0.012 : 0.034) * 34) / count;
+        const x = side * length * (0.95 * f - 0.3 * f * f);
+        const h = y(t) - sag * f * f + 0.1 * Math.sin(f * Math.PI);
         const z = t * 3.7 + offset * f;
         vertex(x, h - w * 0.47, z - w, shade * (1 - 0.32 * f));
         vertex(x, h + w * 0.47, z + w, shade * (1 - 0.21 * f));
