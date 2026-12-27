@@ -31,6 +31,23 @@ export function createSiteViewer(
   renderer.shadowMap.type = modest ? T.BasicShadowMap : T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
+  // The high sun in the video lights the long side of the house.
+  const sun = new T.DirectionalLight("#fff4e4", 4.3);
+  sun.target.position.set(5, 0, -2);
+  sun.position.set(22, 24, 5);
+  sun.castShadow = true;
+  Object.assign(sun.shadow.camera, {
+    left: -24,
+    right: 24,
+    top: 24,
+    bottom: -24,
+  });
+  sun.shadow.mapSize.setScalar(modest ? 1024 : 4096);
+  sun.shadow.bias = -0.0002;
+  sun.shadow.normalBias = 0.024;
+  const ambient = new T.HemisphereLight("#dcebff", "#d9c8ab", 1.5);
+  scene.add(sun, sun.target, ambient);
+
   return {
   };
 }
