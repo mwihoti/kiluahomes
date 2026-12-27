@@ -1,3 +1,4 @@
+import { basin, mixer } from "./plumbing";
 import * as T from "three";
 import { doorway, suites, suiteDepth } from "./suites";
 import type { Box, Soft } from "./bedrooms";
@@ -159,11 +160,8 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
       part(brass, 1.47, 0.51 + i * 0.264, 0.56, 0.033, 0.018, 0.35);
     }
     part("#faf1de", 1.75, 0.835, 0.56, 0.576, 0.064, 1.016);
-    rounded(porcelain, 1.72, 0.927, 0.56, 0.392, 0.145, 0.649);
-    rounded("#b2bbb6", 1.719, 1.002, 0.56, 0.301, 0.012, 0.554);
-    part(brass, 1.96, 1.04, 0.56, 0.032, 0.36, 0.032);
-    part(brass, 1.877, 1.21, 0.56, 0.18, 0.03, 0.03);
-    part(brass, 1.79, 1.17, 0.56, 0.029, 0.1, 0.03);
+    basin(rooms, x(1.7), y(0.867), z(0.56));
+    mixer(rooms, x(1.965), y(0.868), z(0.56), (-side * Math.PI) / 2, true);
     part("#ffedce", 2.003, 1.76, 0.56, 0.048, 1.09, 0.91);
     part(brass, 1.969, 1.76, 0.56, 0.042, 1.032, 0.855);
     part("#a4bfc1", 1.938, 1.76, 0.56, 0.027, 0.982, 0.807);
