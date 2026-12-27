@@ -49,4 +49,6 @@ export function laundry(scene: T.Scene, box: ReturnType<typeof architecture>) {
   // Keep the working end behind the first sightline down the passage.
   block("#b78357", 0.13, 0.97, -8.805, 0.6, 0.84, 0.74);
   block("#f1ebe2", 0.15, 1.436, -9.17, 0.66, 0.074, 1.47);
+  block(metal, 0.14, 1.478, -8.824, 0.44, 0.013, 0.55);
+  block("#98a7a9", 0.14, 1.485, -8.824, 0.394, 0.012, 0.49);
 }
