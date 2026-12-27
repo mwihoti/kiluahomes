@@ -20,7 +20,8 @@ price=l.price,minimum=10,months=18,status=l.status
 from (values
  ('S01',7900000,'sold'),
  ('S02',7900000,'sold'),
- ('S03',7900000,'sold')
+ ('S03',7900000,'sold'),
+ ('S04',7900000,'sold')
 ) l(code,price,status)
 where p.development='vipingo' and p.code=l.code
 and (p.reviewer='sandbox' or (p.reviewer is null and p.version=1));
