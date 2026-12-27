@@ -40,7 +40,28 @@ export function createVillaViewer(
   sun.shadow.mapSize.setScalar(modest ? 1024 : 4096);
   sun.shadow.bias = -0.00018;
   sun.shadow.normalBias = 0.024;
-  scene.add(new T.HemisphereLight("#e1efff", "#f7efe4", 1.86), sun);
+  const ambient = new T.HemisphereLight("#e1efff", "#f7efe4", 1.86);
+  scene.add(ambient, sun);
+  let sky: T.WebGLRenderTarget | undefined;
+  // Rooms rely on even ambient light. Outdoors, let the sky and sun shape the
+  // walls. Blend over a short distance so there is no jump at a doorway.
+  const mix = T.MathUtils.lerp;
+  function expose() {
+    const { x, y, z } = camera.position;
+    const terrace = x > -0.59 && z < -4.2 && y > 4.5;
+    const away = Math.max(
+      Math.abs(x) - 7.4,
+      z - 2.4,
+      -8.4 - z,
+      y - 7.8,
+      terrace ? Math.min(x + 0.59, -4.2 - z) : -1,
+    );
+    const outside = walk.active() ? T.MathUtils.smoothstep(away, -0.1, 1.6) : 1;
+    sun.intensity = mix(2.9, 4.1, outside);
+    ambient.intensity = mix(2.5, sky ? 0.3 : 1.6, outside);
+    scene.environmentIntensity = mix(0.12, 1.2, outside);
+    renderer.toneMappingExposure = mix(0.82, 0.86, outside);
+  }
   // Batch texture arrivals into one shadow pass. Show untextured geometry
   // after a short wait if any of the requests are slow.
   let ready = false;
@@ -128,7 +149,12 @@ export function createVillaViewer(
         ? Math.min(1, Math.sqrt(320000 / pixels))
         : Math.min(2, devicePixelRatio, Math.sqrt(2400000 / pixels));
       if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
-      clearSight(camera, walk.active() && camera.position.z < 3.9);
+      clearSight(
+        camera,
+        walk.active() && camera.position.z < 3.9,
+        reduced.matches ? 0 : time / 1000,
+      );
+      expose();
       renderer.render(scene, camera);
       if (controls.autoRotate) schedule();
     } catch {
