@@ -211,6 +211,21 @@ export function planting(
         i % 5 === 0,
       );
   }
+  // Grass thins out with the same bare patches that the ground shader paints.
+  for (let i = 0; i < 3900 * density; i++) {
+    const x = (random() - 0.5) * 34,
+      z = -21 + random() * 39;
+    const ax = Math.abs(x);
+    if (ax < 7.7 && z > -10.4 && z < 4.6 && ax > 5.6 && random() < 0.7)
+      continue;
+    if (ax < 5.9 && z > -10.3 && z < 5.1) continue;
+    if (ax < 6.1 && z < -11.8 && z > -18.6) continue;
+    if (x > 6.1 && x < 7.5 && z > -12.7 && z < 6.9) continue;
+    if (ax < 3.45 && z > 4.6 && z < 11) continue;
+    const sand = bare(x, z);
+    if (sand > 0.35 + 0.55 * random()) continue;
+    tuft(x, z, 0.06 + 0.13 * random() * (1.3 - sand), sand * 1.2);
+  }
   // Broken clumps of broad-leaf plants under the palms, clear of the road.
   for (let i = 0; i < 96; i++) {
     const angle = i * 2.4,
