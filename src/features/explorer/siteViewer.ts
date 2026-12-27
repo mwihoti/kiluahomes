@@ -186,6 +186,10 @@ export function createSiteViewer(
   });
   watch.observe(canvas);
   controls.addEventListener("change", schedule);
+  const events = new AbortController();
+  const options = { signal: events.signal };
+  document.addEventListener("visibilitychange", schedule, options);
+  canvas.addEventListener("webglcontextlost", fail, options);
   return {
   };
 }
