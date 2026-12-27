@@ -386,6 +386,7 @@ export function interior(scene: T.Scene) {
       0.58 * size,
       0.32 * size,
     );
+    disc("#a76645", x, y + 0.55 * size, z, 0.329 * size, 0.052 * size);
     disc("#4e402e", x, y + 0.576 * size, z, 0.296 * size, 0.021 * size);
     for (let i = 0; i < 12; i++) {
       const angle = i * 2.4;
@@ -405,9 +406,21 @@ export function interior(scene: T.Scene) {
       rooms.add(mesh);
     }
   }
-  const blade = new T.SphereGeometry(1, 12, 6);
+  const blade = new T.PlaneGeometry(2, 2, 6, 12);
+  const vertices = blade.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    const u = vertices.getX(i),
+      v = vertices.getY(i);
+    vertices.setXYZ(
+      i,
+      u * (1 - v * v),
+      v,
+      1.8 * Math.abs(u) * (1 - v * v) + 2.3 * v * v,
+    );
+  }
+  blade.computeVertexNormals();
   const foliage = ["#335738", "#688741", "#507547"].map(
-    (color) => new T.MeshStandardMaterial({ color }),
+    (color) => new T.MeshStandardMaterial({ color, side: T.DoubleSide }),
   );
   pot(-4.59, 0.56, -3.24, 1.27);
   pot(-1.38, 0.56, -3.26, 1);
