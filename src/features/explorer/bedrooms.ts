@@ -267,5 +267,6 @@ export function bedrooms(rooms: T.Group, box: Box, disc: Disc) {
       );
     }
   }
+  wardrobe(-4.245, 0.028, 1.93);
   wardrobe(-0.97, -7.09, 1.86, true);
 }
