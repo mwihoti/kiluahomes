@@ -32,10 +32,10 @@ export function createVillaViewer(
   sun.position.set(-19, 20, 15.2);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, {
-    left: -19,
-    right: 19,
-    top: 19,
-    bottom: -19,
+    left: -25,
+    right: 25,
+    top: 25,
+    bottom: -25,
   });
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.00018;
