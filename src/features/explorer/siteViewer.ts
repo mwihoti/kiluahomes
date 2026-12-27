@@ -73,6 +73,7 @@ export function createSiteViewer(
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
     return seed / 4294967296;
   }
+  terrain(scene, manager, true);
   const dome = horizon(scene, undefined, manager, (texture) => {
     if (dead || modest) return;
     sky = skyLight(renderer, texture);
