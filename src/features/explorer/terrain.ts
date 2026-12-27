@@ -40,6 +40,9 @@ export function terrain(scene: T.Scene, manager?: T.LoadingManager) {
     map.anisotropy = 8;
     return map;
   });
+  material.addEventListener("dispose", () => {
+    for (const map of textures) map.dispose();
+  });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.grassMap = { value: textures[0] };
     shader.uniforms.sandMap = { value: textures[1] };
