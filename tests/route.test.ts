@@ -27,7 +27,11 @@ test("Every stop is on the same continuous route from the gate to above the roof
 test("Camera clears the kitchen door, stair treads, bedroom furniture and balcony parapet", () => {
   const scene = new T.Scene();
   architecture(scene);
-  interior(scene);
+  const villa = interior(scene);
+  const sliding = villa.children.filter((obj) =>
+    obj.name.endsWith("sliding door"),
+  );
+  assert.equal(sliding.length, 3);
   const door = scene.getObjectByName("front door")!;
   door.rotation.y = -Math.PI / 2;
   scene.updateMatrixWorld();
@@ -37,7 +41,7 @@ test("Camera clears the kitchen door, stair treads, bedroom furniture and balcon
     new T.Vector3(0.5, 0.5, 0.5),
   );
   scene.traverse((item) => {
-    if (!(item instanceof T.Mesh)) return;
+    if (!(item instanceof T.Mesh) || sliding.includes(item.parent!)) return;
     if (item.geometry.type === "RoundedBoxGeometry") {
       solids.push(new T.Box3().setFromObject(item));
       return;
@@ -58,6 +62,14 @@ test("Camera clears the kitchen door, stair treads, bedroom furniture and balcon
       new T.Vector3(x - 0.19, y - 1.18, z - 0.19),
       new T.Vector3(x + 0.19, y + 0.16, z + 0.19),
     );
+    villa.updateDoors(new T.Vector3(x, y, z));
+    for (const panel of sliding) {
+      panel.updateMatrixWorld(true);
+      assert.ok(
+        !body.intersectsBox(new T.Box3().setFromObject(panel)),
+        panel.name + " obstruction at " + i / 100 + " s",
+      );
+    }
     const hit = solids.find((s) => body.intersectsBox(s));
     assert.ok(!hit, "Obstruction at " + i / 100 + " s " + JSON.stringify(hit));
   }
