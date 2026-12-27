@@ -40,3 +40,8 @@ test("large villas follow the published price steps", () => {
   ]);
 });
 
+test("stock counts match the published totals", () => {
+  assert.deepEqual(stock(ladder(listed, "S")), { left: 16, sold: 4 });
+  assert.deepEqual(stock(ladder(listed, "L")), { left: 12, sold: 2 });
+});
+
