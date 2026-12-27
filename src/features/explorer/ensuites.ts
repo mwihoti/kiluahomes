@@ -76,6 +76,16 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
       pull.position.set(face * 0.032, -0.12, -direction * 0.423);
       door.add(pull);
     }
+    doors.push((camera) => {
+      const distance = Math.hypot(
+        camera.x - door.position.x,
+        camera.y - y(1.57),
+        camera.z - z(doorway),
+      );
+      door.position.z = z(
+        doorway + 1.11 * (1 - T.MathUtils.smoothstep(distance, 0.73, 1.85)),
+      );
+    });
   }
   return (camera: T.Vector3) => {
     for (const place of doors) place(camera);

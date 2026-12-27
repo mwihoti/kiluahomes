@@ -36,6 +36,7 @@ export function walkthrough(
   function move() {
     const [x, y, z, yaw, tilt, fov] = sample(time, start);
     camera.position.set(x, y, z);
+    inside?.updateDoors(camera.position);
     camera.rotation.set(
       T.MathUtils.degToRad(T.MathUtils.clamp(tilt + pitch, -82, 82)),
       -T.MathUtils.degToRad(yaw + heading),
