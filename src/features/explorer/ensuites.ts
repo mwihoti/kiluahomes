@@ -129,6 +129,8 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
     part(dark, 1.52, 2.115, 2.61, 0.266, 0.01, 0.266);
     part(brass, 1.93, 1.02, 2.61, 0.1, 0.07, 0.29);
     part("#938d81", 1.12, 0.021, 2.99, 1.26, 0.009, 0.06);
+    const panel = fitting("shower screen", 1.49, 1.055, 2.13, screen, glass);
+    panel.rotation.y = Math.PI / 2;
   }
   return (camera: T.Vector3) => {
     for (const place of doors) place(camera);
