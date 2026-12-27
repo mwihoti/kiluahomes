@@ -247,3 +247,28 @@ test("both villa options and the site have a 3D view", async ({ page }) => {
   ).toBeVisible();
   await expect(canvas).toBeVisible();
 });
+
+test("price steps lead to the chosen plot and its terms", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator(".villaCard");
+  await expect(cards.nth(0)).toContainText("KSh 9.5M");
+  await expect(cards.nth(0)).toContainText("16 left · 4 sold");
+  await expect(cards.nth(1)).toContainText("KSh 13.5M");
+  await expect(cards.nth(1)).toContainText("12 left · 2 sold");
+  await page.getByRole("button", { name: "All prices" }).click();
+  const standard = page.getByRole("region", { name: "Standard Villa prices" });
+  await expect(standard.locator(".step")).toHaveCount(3);
+  await expect(standard.locator(".step.current")).toContainText("KSh 9.5M");
+  await expect(standard.getByRole("table")).toContainText("KSh 1,425,000");
+  await expect(
+    standard.getByRole("button", { name: "S04 Sold" }),
+  ).toBeDisabled();
+  await page.setViewportSize({ width: 340, height: 680 });
+  expect(
+    await page
+      .getByRole("dialog")
+      .evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(0);
+  await page.getByRole("button", { name: "L03 Available" }).click();
+  await expect(page.getByRole("dialog")).toContainText("KSh 13,500,000");
+});
