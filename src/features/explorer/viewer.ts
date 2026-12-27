@@ -1,3 +1,4 @@
+import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { architecture } from "./architecture";
@@ -302,7 +303,8 @@ export function createVillaViewer(
       document.removeEventListener("visibilitychange", schedule);
       canvas.removeEventListener("webglcontextlost", fail);
       scene.traverse((item) => {
-        if (item instanceof T.InstancedMesh) item.dispose();
+        if (item instanceof T.InstancedMesh || item instanceof Reflector)
+          item.dispose();
         if (item instanceof T.Mesh) {
           item.geometry.dispose();
           item.material.map?.dispose();

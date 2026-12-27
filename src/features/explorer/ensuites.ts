@@ -1,3 +1,4 @@
+import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { basin, mixer } from "./plumbing";
 import * as T from "three";
 import { doorway, suites, suiteDepth } from "./suites";
@@ -23,7 +24,7 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
     roughness: 0.34,
   });
   const screen = new T.BoxGeometry(0.018, 2.03, 1.08);
-  const doors: Array<(camera: T.Vector3) => void> = [];
+  const updates: Array<(camera: T.Vector3) => void> = [];
   const timber = new T.MeshStandardMaterial({ color: "#aa7146" });
   const handle = new T.MeshStandardMaterial({ color: "#433223" });
   for (const { name, side, start, direction, accent } of suites) {
@@ -77,7 +78,7 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
       pull.position.set(face * 0.032, -0.12, -direction * 0.423);
       door.add(pull);
     }
-    doors.push((camera) => {
+    updates.push((camera) => {
       const distance = Math.hypot(
         camera.x - door.position.x,
         camera.y - y(1.57),
@@ -183,6 +184,28 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
     part("#ffedce", 2.003, 1.76, 0.56, 0.048, 1.09, 0.91);
     part(brass, 1.969, 1.76, 0.56, 0.042, 1.032, 0.855);
     part("#a4bfc1", 1.938, 1.76, 0.56, 0.027, 0.982, 0.807);
+    // Only the occupied suite needs a reflection pass. The tinted backing
+    // remains visible through the doorway from the bedroom.
+    const mirror = new Reflector(new T.PlaneGeometry(0.807, 0.982), {
+      textureWidth: 512,
+      textureHeight: 384,
+      multisample: 0,
+      color: 0xb2bab9,
+      clipBias: 0.001,
+    });
+    mirror.getRenderTarget().texture.type = T.UnsignedByteType;
+    mirror.position.set(x(1.921), y(1.76), z(0.56));
+    mirror.rotation.y = (-side * Math.PI) / 2;
+    mirror.name = name + " vanity mirror";
+    mirror.visible = false;
+    rooms.add(mirror);
+    updates.push((camera) => {
+      mirror.visible =
+        camera.x * side > 5.14 &&
+        camera.y > 4.46 &&
+        camera.y < 7.76 &&
+        Math.abs(camera.z - z(suiteDepth / 2)) < suiteDepth / 2;
+    });
     part(brass, 0.997, 1.37, 0.079, 0.73, 0.034, 0.04);
     rounded(accent, 1.03, 1.057, 0.107, 0.51, 0.663, 0.048);
     part("#eee1cd", 1.03, 0.795, 0.14, 0.494, 0.026, 0.009);
@@ -199,6 +222,6 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
     rooms.add(light);
   }
   return (camera: T.Vector3) => {
-    for (const place of doors) place(camera);
+    for (const update of updates) update(camera);
   };
 }
