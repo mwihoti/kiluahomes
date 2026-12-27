@@ -222,13 +222,23 @@ test("Each en suite has a private sliding door, toilet and screened shower", () 
     const toilet = scene.getObjectByName(name + " toilet seat")!;
     const shower = scene.getObjectByName(name + " shower screen")!;
     visit(name + " bedroom");
+    const mirror = scene.getObjectByName(name + " vanity mirror")!;
+    assert.equal(mirror.visible, false);
     const closed = door.position.z;
     const point = visit(name + " en suite");
     assert.ok(Math.abs(door.position.z - closed) > 1);
+    assert.equal(mirror.visible, true);
+    assert.deepEqual(
+      villa.children
+        .filter((obj) => obj.name.endsWith("vanity mirror") && obj.visible)
+        .map((obj) => obj.name),
+      [mirror.name],
+    );
     assert.ok(point.distanceTo(toilet.position) < 2);
     assert.ok(point.distanceTo(shower.position) < 2);
     visit(name + " wardrobe");
     assert.equal(door.position.z, closed);
+    assert.equal(mirror.visible, false);
   }
 });
 
