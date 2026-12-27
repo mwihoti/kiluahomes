@@ -245,6 +245,7 @@ export function bedrooms(rooms: T.Group, box: Box, disc: Disc) {
         2.29,
         0.036,
       );
+      panel("#bc895e", u, 7.018, 0.284, w - 0.014, 0.38, 0.036);
     }
   }
   wardrobe(-0.97, -7.09, 1.86, true);
