@@ -405,6 +405,7 @@ export function interior(scene: T.Scene) {
     [-3.4, 7.19, -6.22, 10],
     [-3.74, 7.19, -1.66, 8],
     [3.66, 7.19, -2.06, 9],
+    [2.8, 3.03, -9.13, 2.1],
   ]) {
     const luminaire = new T.PointLight("#fff1da", power, 6);
     luminaire.position.set(x, y, z);
