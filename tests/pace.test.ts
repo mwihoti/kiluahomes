@@ -29,3 +29,10 @@ test("Movement drops to a sustainable size when pixels are the limit", () => {
   const least = run((n) => n / 1000, 900000);
   assert.ok(least >= 320000 && least < 340000);
 });
+
+test("Movement stays sharp when fewer pixels would not make it smoother", () => {
+  assert.equal(
+    run(() => 60, 850000),
+    850000,
+  );
+});
