@@ -118,9 +118,13 @@ export default function Explorer({
         <Dialog
           key={panel}
           title={title! + (plot ? " · " + plot.code : "")}
-          wide={["Walkthrough", "3D view", "Estate plan", "Gallery"].includes(
-            panel,
-          )}
+          wide={[
+            "Walkthrough",
+            "3D view",
+            "Estate plan",
+            "Gallery",
+            "Prices",
+          ].includes(panel)}
           close={close}
           back={stack.length > 1 ? () => push(stack.slice(0, -1)) : undefined}
         >
