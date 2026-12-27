@@ -158,7 +158,12 @@ export function createVillaViewer(
     controls.enabled = true;
     canvas.style.cursor = "";
     active = name;
-    controls.target.y = name === "Front" ? frontTargetHeight : 3.4;
+    const rear = name === "Rear" || name === "Poolside";
+    controls.target.set(
+      0,
+      name === "Front" ? frontTargetHeight : rear ? 4.05 : 3.4,
+      rear ? -7 : name === "Above" ? -2 : 0,
+    );
     const [x, y, z] = presets[name];
     camera.position
       .set(x, y, z)

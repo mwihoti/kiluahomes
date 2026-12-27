@@ -80,7 +80,7 @@ export function walkthrough(
           update();
           schedule();
         },
-        index === 2 ? 2500 : 4500,
+        rooms[index].label === "Staircase" ? 2500 : 4000,
       );
   }
   function enter() {

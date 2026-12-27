@@ -38,6 +38,7 @@ export default function Model({ photos }: { photos: () => void }) {
     viewer.current?.gate(value);
   }
   const [preset, choose] = useState<View>("Front");
+  const photo = walk ? stop?.photo : preset === "Rear" ? 16 : 14;
   const [spinning, set] = useState(false),
     [state, load] = useState("loading");
   useEffect(() => {
@@ -131,11 +132,13 @@ export default function Model({ photos }: { photos: () => void }) {
             className="site-reference"
             src={asset(reference)}
             alt={
-              reference === 14
-                ? "Timber entrance gate"
-                : stop
-                  ? stop.label + " during construction"
-                  : "Villa front during construction"
+              reference === 16
+                ? "Rear elevation and kitchen doorway during construction"
+                : reference === 14
+                  ? "Timber entrance gate"
+                  : stop
+                    ? stop.label + " during construction"
+                    : "Villa front during construction"
             }
           />
         )}
@@ -161,13 +164,13 @@ export default function Model({ photos }: { photos: () => void }) {
                 {open ? "Close gate" : "Open gate"}
               </button>
             )}
-            {hasMedia && (
+            {hasMedia && photo && (
               <>
                 <button
                   onClick={() => {
                     spin(false);
                     if (walk?.playing) toggle();
-                    compare(reference ? undefined : (stop?.photo ?? 14));
+                    compare(reference ? undefined : photo);
                   }}
                 >
                   <Camera size={16} />
@@ -177,7 +180,7 @@ export default function Model({ photos }: { photos: () => void }) {
                       ? "Site photo"
                       : "Site photos"}
                 </button>
-                {reference && !walk && (
+                {reference && !walk && reference !== 16 && (
                   <button onClick={() => compare(reference === 14 ? 9 : 14)}>
                     {reference === 14 ? "House front" : "Front gate"}
                   </button>
@@ -189,7 +192,9 @@ export default function Model({ photos }: { photos: () => void }) {
         <span className="caption" aria-live="polite">
           {stop && walk
             ? reference
-              ? stop.label + " · Site photo"
+              ? reference === 16
+                ? "Rear elevation · Site photo"
+                : stop.label + " · Site photo"
               : walk.index +
                 1 +
                 " / " +
@@ -197,11 +202,13 @@ export default function Model({ photos }: { photos: () => void }) {
                 " · " +
                 (walk.travelling ? "To " : "") +
                 stop.label
-            : reference === 14
-              ? "Entrance gate · Site photo"
-              : reference === 9
-                ? "Villa front · Under construction"
-                : "Illustrative model"}
+            : reference === 16
+              ? "Rear elevation · Site photo"
+              : reference === 14
+                ? "Entrance gate · Site photo"
+                : reference === 9
+                  ? "Villa front · Under construction"
+                  : "Illustrative model"}
         </span>
       </div>
       <div className="row controls" inert={!!reference || state !== "ready"}>
@@ -291,7 +298,7 @@ export default function Model({ photos }: { photos: () => void }) {
       </div>
       <small>
         {walk
-          ? "Drag to look around. Choose a room or play the guided walk to the rooftop. Layout and finishes are illustrative."
+          ? "Drag to look around or choose a room. The camera rises from the balcony for a rooftop view. Layout and finishes are illustrative."
           : "Tap the front door to walk inside. Drag to orbit or pinch to zoom. Both villa types share this illustrative model."}
       </small>
     </>
