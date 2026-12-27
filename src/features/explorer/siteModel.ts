@@ -55,4 +55,56 @@ export function siteModel(
     parent.add(mesh);
     return mesh;
   }
+  // One sheet of wall with real openings and deep reveals. The local x axis
+  // runs left to right when seen from outside.
+  function wall(
+    x: number,
+    z: number,
+    turn: number,
+    width: number,
+    low: number,
+    high: number,
+    openings: Opening[] = [],
+  ) {
+    const shape = new T.Shape([
+      new T.Vector2(0, low),
+      new T.Vector2(width, low),
+      new T.Vector2(width, high),
+      new T.Vector2(0, high),
+    ]);
+    const group = new T.Group();
+    group.position.set(x, 0, z);
+    group.rotation.y = turn;
+    for (const [left, right, sill, top] of openings) {
+      shape.holes.push(
+        new T.Path([
+          new T.Vector2(left, sill),
+          new T.Vector2(left, top),
+          new T.Vector2(right, top),
+          new T.Vector2(right, sill),
+        ]),
+      );
+      if (sill > low + 0.2)
+        box(
+          white,
+          (left + right) / 2,
+          sill - 0.04,
+          0.03,
+          right - left + 0.26,
+          0.09,
+          0.2,
+          group,
+        );
+    }
+    const mesh = new T.Mesh(
+      new T.ExtrudeGeometry(shape, {
+        depth: 0.22,
+        bevelEnabled: false,
+      }).translate(0, 0, -0.22),
+      white,
+    );
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+    scene.add(group);
+  }
 }
