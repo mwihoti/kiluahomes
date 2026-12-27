@@ -34,6 +34,8 @@ export function architecture(scene: T.Scene) {
     trim = "#f0e6d5",
     black = "#282523";
   box(trim, 0, 0.27, -2.1, 11, 0.55, 12.6);
+  // The exposed cement plinth in photos 7 and 9.
+  box("#a8a499", 0, 0.17, -2.1, 11.05, 0.4, 12.65);
   // Cut openings into the shell so the interior shares the exterior's footprint.
   function wall(
     x: number,
