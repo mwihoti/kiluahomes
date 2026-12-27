@@ -1,9 +1,25 @@
+import type { WebGLRenderer } from "three";
+
 // Choose how many pixels to draw while the camera moves. Step down only while
 // that makes frames arrive sooner. When geometry or a busy processor is the
 // limit, a blurrier picture would not be any smoother.
 const least = 320000;
 const step = 0.6;
 const sampleSize = 12;
+
+// Browsers without a graphics processor draw in software. They get the same
+// scene with smaller shadows and no extra detail for still views.
+export function limited(renderer: WebGLRenderer) {
+  const gl = renderer.getContext();
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const name = String(
+    gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+  );
+  return (
+    /swiftshader|llvmpipe|software|basic render/i.test(name) ||
+    renderer.capabilities.maxTextureSize < 8192
+  );
+}
 
 export function pace(start = 1) {
   // Shares of the full size, from 1 down. Zero marks an unknown bound.
