@@ -2,42 +2,107 @@ import * as T from "three";
 
 const rotation = 1.18;
 
-// Use the same panorama for the horizon, window panes and pool. Sampling it
-// directly avoids a second, high-resolution cube map and extra render passes.
-function reflection(sky: T.Texture, water: boolean) {
+const panoramaLookup = `
+  uniform sampler2D panorama;
+  uniform float offset;
+  vec3 sample360(vec3 r){
+    vec2 coords=vec2((atan(r.z,r.x)+offset)/6.2831853,asin(clamp(r.y,-1.,1.))/3.14159265+.5);
+    // Avoid a seam of low-detail pixels where the angle wraps.
+    vec3 light=textureLod(panorama,coords,1.5).rgb;
+    // The garden, not the distant field, fills reflections below the skyline.
+    float leaves=.5+.5*sin(r.x*41.+3.*sin(r.z*23.))*sin(r.y*57.+r.z*31.);
+    vec3 garden=mix(vec3(.018,.028,.012),vec3(.07,.095,.036),leaves);
+    float skyline=.13+.05*sin(r.x*9.+r.z*7.)+.025*sin(r.x*31.-r.z*23.);
+    return mix(garden,light,smoothstep(skyline-.035,skyline+.035,r.y));
+  }`;
+const worldVertex = `
+  varying vec3 pos, face, pane;
+  void main(){
+    pane=position;
+    pos=(modelMatrix*vec4(position,1.)).xyz;
+    face=normalize(mat3(modelMatrix)*normal);
+    gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
+  }`;
+
+function water(sky: T.Texture, time: { value: number }) {
   return new T.ShaderMaterial({
-    uniforms: { panorama: { value: sky }, offset: { value: rotation } },
-    defines: water ? { WATER: 1 } : {},
-    vertexShader: `
-      varying vec3 pos, face;
-      void main(){
-        pos=(modelMatrix*vec4(position,1.)).xyz;
-        face=normalize(mat3(modelMatrix)*normal);
-        gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
-      }`,
+    uniforms: { panorama: { value: sky }, offset: { value: rotation }, time },
+    vertexShader: worldVertex,
     fragmentShader: `
-      varying vec3 pos, face;
-      uniform sampler2D panorama;
-      uniform float offset;
+      varying vec3 pos, face, pane;
+      uniform float time;
+      ${panoramaLookup}
+      // Slopes of a few crossing wave trains at unrelated angles.
+      vec2 slope(vec2 p){
+        vec2 s=vec2(0.);
+        float k=1.7,a=.016;
+        vec2 d=vec2(.8,.6);
+        for(int i=0;i<7;i++){
+          float phase=dot(p,d)*k+time*sqrt(k)*1.5+1.4*sin(dot(p,d.yx)*k*.37);
+          s+=d*k*a*cos(phase);
+          d=mat2(-.737,.675,-.675,-.737)*d;
+          k*=1.53; a*=.61;
+        }
+        return s;
+      }
+      void main(){
+        vec3 ray=normalize(pos-cameraPosition);
+        vec2 s=slope(pos.xz);
+        vec3 n=normalize(vec3(-s.x,1.,-s.y));
+        vec3 r=reflect(ray,n); r.y=abs(r.y);
+        float fresnel=.02+.98*pow(1.-max(0.,dot(-ray,n)),5.);
+        // Look through the surface to a tiled floor at 1.4 m.
+        vec3 bent=refract(ray,n,.75);
+        float depth=1.4;
+        vec2 floorAt=pos.xz+bent.xz/max(.3,-bent.y)*depth;
+        vec2 cell=abs(fract(floorAt*3.3)-.5);
+        float fade=1./(1.+length(fwidth(floorAt))*30.);
+        float grout=smoothstep(.44,.485,max(cell.x,cell.y))*fade;
+        vec2 c=slope(floorAt*1.7+4.)*5.;
+        float caustic=pow(clamp(1.-abs(c.x+c.y),0.,1.),5.);
+        vec3 base=mix(vec3(.10,.42,.47),vec3(.17,.52,.55),grout)*(.78+.5*caustic);
+        vec3 colour=mix(base,sample360(r),fresnel);
+        gl_FragColor=vec4(colour,1.);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
+// Trace into a plain furnished volume behind the glass. This gives every
+// window real depth from outside without building the rooms before entry.
+function glass(sky: T.Texture, side: number) {
+  return new T.ShaderMaterial({
+    uniforms: {
+      panorama: { value: sky },
+      offset: { value: rotation },
+      side: { value: side },
+    },
+    vertexShader: worldVertex,
+    fragmentShader: `
+      varying vec3 pos, face, pane;
+      uniform float side;
+      ${panoramaLookup}
       void main(){
         vec3 ray=normalize(pos-cameraPosition);
         vec3 n=normalize(face);
-        #ifdef WATER
-          vec2 p=pos.xz;
-          float wave=sin(17.*p.y+2.*sin(p.x*3.1))+cos(13.*p.x-6.*p.y);
-          float ripple=sin(31.*p.x+wave*2.)+sin(39.*p.y+wave*2.);
-          n=normalize(n+vec3(wave*.068,0.,ripple*.087));
-        #endif
+        vec3 along=normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.));
+        float upper=step(4.3,pos.y);
+        float low=mix(.55,4.46,upper), high=mix(4.,7.76,upper);
+        float s=dot(pos,along), ds=dot(ray,along), into=max(.05,-dot(ray,n));
+        float room=floor(s/5.4+.5)*5.4;
+        float back=4.3/into;
+        float wall=((ds>0.?room+2.7:room-2.7)-s)/(abs(ds)<1e-4?1e-4:ds);
+        float level=((ray.y>0.?high:low)-pos.y)/(abs(ray.y)<1e-4?1e-4:ray.y);
+        float t=min(back,min(wall,level));
+        vec3 hit=pos+ray*t;
+        float deep=t*into, hs=dot(hit,along)-room, hy=hit.y-low;
+        vec3 inside=vec3(.36,.33,.28);
+        if(t==level) inside=ray.y>0.?vec3(.42,.41,.38):vec3(.40,.36,.30);
+        else if(t==back){
+        }
         vec3 r=reflect(ray,n);
-        vec2 coords=vec2((atan(r.z,r.x)+offset)/6.2831853,asin(clamp(r.y,-1.,1.))/3.14159265+.5);
-        vec3 light=texture2D(panorama,coords).rgb;
-        float fresnel=pow(1.-max(0.,dot(-ray,n)),4.);
-        #ifdef WATER
-          vec3 colour=mix(vec3(.018,.36,.39)*(1.+.067*wave+.05*ripple),light,.22+.7*fresnel);
-          colour+=.23*smoothstep(1.73,2.,ripple);
-        #else
-          vec3 colour=vec3(.012,.025,.034)+light*vec3(.25,.35,.44)*(.63+.8*fresnel);
-        #endif
+        float fresnel=.09+.91*pow(1.-max(0.,dot(-ray,n)),5.);
+        vec3 colour=inside*vec3(.72,.80,.78)*(1.-fresnel)+sample360(r)*fresnel*1.25;
         gl_FragColor=vec4(colour,1.);
         #include <colorspace_fragment>
       }`,
@@ -48,13 +113,11 @@ export function horizon(
   scene: T.Scene,
   pool: T.Mesh<T.BufferGeometry, T.Material>,
   manager?: T.LoadingManager,
+  onSky?: (sky: T.Texture) => void,
 ) {
   if (typeof document === "undefined") return;
-  const sky = new T.Mesh(
-    new T.SphereGeometry(150, 64, 32).scale(-1, 1, 1),
-    new T.MeshBasicMaterial({ fog: false, depthWrite: false }),
-  );
-  sky.rotation.y = rotation;
+  const clock = { value: 0 };
+  const sky = skyDome(150);
   sky.renderOrder = 10;
   sky.raycast = () => {};
   sky.visible = false;
@@ -65,19 +128,38 @@ export function horizon(
       texture.colorSpace = T.SRGBColorSpace;
       texture.wrapS = T.RepeatWrapping;
       sky.visible = true;
-      const glass = reflection(texture, false);
+      const panes = [-1, 0, 1].map((side) => glass(texture, side));
       for (const group of scene.children) {
         if (group.name !== "exterior glazing") continue;
         for (const pane of group.children) {
           if (pane instanceof T.Mesh && pane.name === "pane") {
             pane.material.dispose();
-            pane.material = glass;
+            pane.material = panes[Math.sign(pane.position.x) + 1];
           }
         }
       }
       pool.material.dispose();
-      pool.material = reflection(texture, true);
+      pool.material = water(texture, clock);
+      onSky?.(texture);
     },
   );
+  return {
+    follow(camera: T.Camera, time: number) {
+      sky.position.copy(camera.position);
+      clock.value = time;
+    },
+  };
+}
+
+function skyDome(radius: number, map: T.Texture | null = null) {
+  const sky = new T.Mesh(
+    new T.SphereGeometry(radius, 64, 32).scale(-1, 1, 1),
+    new T.MeshBasicMaterial({
+      map,
+      fog: false,
+      depthWrite: false,
+    }),
+  );
+  sky.rotation.y = rotation;
   return sky;
 }

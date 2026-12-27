@@ -12,6 +12,8 @@ export function grounds(
   box: ReturnType<typeof architecture>,
   manager?: T.LoadingManager,
   finish = surfaces(manager),
+  onSky?: (sky: T.Texture) => void,
+  density = 1,
 ) {
   let seed = 324928;
   function random() {
@@ -38,13 +40,14 @@ export function grounds(
   }
   for (let i = 0; i < 14; i++)
     box("#dfd6bd", 6.8, 0, -12 + i * 1.4, 1.25, 0.12, 1.24);
-  const sky = horizon(scene, pool, manager);
-  const bark = new T.MeshStandardMaterial({ color: "#a38c75" });
-  finish(bark, "palm", 1, 5, 2.5);
-  const clear = palms(scene, bark, random);
-  planting(scene, finish, random);
-  return (camera: T.Camera, inside = false) => {
-    if (sky) sky.position.copy(camera.position);
+  const sky = horizon(scene, pool, manager, onSky);
+  const bark = new T.MeshStandardMaterial({ color: "#a39a8a", roughness: 1 });
+  finish(bark, "palm", 1, 5, 2.1);
+  const shade = trees(scene, finish, bark, random);
+  const clear = palms(scene, bark, random, shade);
+  planting(scene, finish, random, density);
+  return (camera: T.Camera, inside = false, time = 0) => {
+    sky?.follow(camera, time);
     clear(camera, inside);
   };
 }
