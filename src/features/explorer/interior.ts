@@ -16,8 +16,11 @@ function tileMaterial(clay: boolean) {
       );
       const shade =
         (clay ? 10 : 3) * sample +
-        Math.sin(x * 7 + y * 391) * 2 +
-        Math.sin(x * 0.4 + y * 0.25) * 1.2;
+        Math.sin(x * 7 + y * 391) * (clay ? 5 : 2.1) +
+        Math.sin(x * 0.082 + Math.sin(y * 0.053) * 1.3) *
+          Math.cos(y * 0.097 + x * 0.023) *
+          (clay ? 7 : 2.3) +
+        (u === 1 || v === 1 ? 6 : 0);
       const grout = u < 1 || v < 1;
       const color = clay
         ? grout
