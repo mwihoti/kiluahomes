@@ -255,4 +255,49 @@ export function siteModel(
     scene.add(tank);
   }
 
+  // Coral block walls with thick pale mortar.
+  const mortar = material("#cfc8b8", "lime", 1, 1.3);
+  const stones = new T.MeshStandardMaterial({ color: "#ffffff", roughness: 1 });
+  finish(stones, "lime", 1, 0.5, 1.35);
+  function blockwork(
+    x: number,
+    z: number,
+    turn: number,
+    length: number,
+    height: number,
+  ) {
+    const group = new T.Group();
+    group.position.set(x, 0, z);
+    group.rotation.y = turn;
+    box(mortar, length / 2, height / 2, 0, length, height, 0.2, group);
+    const rows = Math.floor(height / 0.22),
+      columns = Math.floor(length / 0.42);
+    const mesh = new T.InstancedMesh(unit, stones, rows * columns);
+    const place = new T.Object3D();
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < columns; c++) {
+        place.position.set(
+          0.22 + c * 0.42 + (r % 2) * 0.17,
+          0.12 + r * 0.22,
+          0,
+        );
+        place.scale.set(
+          0.36 + random() * 0.03,
+          0.165 + random() * 0.02,
+          0.23 + random() * 0.03,
+        );
+        place.updateMatrix();
+        mesh.setMatrixAt(r * columns + c, place.matrix);
+        mesh.setColorAt(
+          r * columns + c,
+          new T.Color("#a79c86").lerp(new T.Color("#d8cfba"), random()),
+        );
+      }
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+    scene.add(group);
+  }
+  blockwork(-8, -14.6, 0, 20.5, 1.9);
+  blockwork(20.5, 9, Math.PI / 2, 8, 1);
+  box(cement, -8, 1.15, -2.4, 0.2, 2.3, 13);
 }
