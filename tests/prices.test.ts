@@ -65,3 +65,14 @@ test("plots without a current price stay out of the ladder", () => {
   assert.deepEqual(ladder([plot("S01", null, "unverified")], "S"), []);
 });
 
+test("a fully reserved step is neither sold out nor current", () => {
+  const steps = ladder(
+    [plot("S01", 1, "reserved"), plot("S02", 2, "available")],
+    "S",
+  );
+  assert.deepEqual(
+    steps.map((t) => t.state),
+    ["reserved", "current"],
+  );
+});
+
