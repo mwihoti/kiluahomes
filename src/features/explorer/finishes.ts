@@ -94,6 +94,72 @@ export function villaFinishes(finish: Finish) {
       }
     }
   }
+  function decorate(mat: T.MeshStandardMaterial) {
+    if (materials.has(mat)) return;
+    materials.add(mat);
+    const kind = mat.name || finishFor("#" + mat.color.getHexString());
+    const wood = kind === "oak" || kind === "timber";
+    const masonry = kind === "plaster" || kind === "stone";
+    const woven = kind === "linen" || kind === "sisal";
+    if (wood) finish(mat, "teak");
+    if (masonry) finish(mat, "lime");
+    if (woven) mat.map = fabric;
+    if (kind === "plaster") mat.color.set("#f7f7f5");
+    if (kind === "lamp") {
+      mat.emissive.copy(mat.color);
+      mat.emissiveIntensity = 0.62;
+    }
+    if (kind === "metal") mat.metalness = 0.27;
+    if (wood || woven || masonry || kind === "metal" || kind === "ceramic")
+      mat.roughness = woven
+        ? 0.96
+        : wood
+          ? 0.48
+          : kind === "plaster"
+            ? 0.91
+            : kind === "stone"
+              ? 0.35
+              : 0.26;
+    const project = wood || masonry || woven;
+    mat.customProgramCacheKey = () => (project ? "villa-projected" : "villa");
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.solids = { value: volume };
+      shader.uniforms.villaOrigin = { value: origin };
+      shader.uniforms.villaSpan = { value: span };
+      const varying = "varying vec3 housePosition, houseNormal;\n";
+      shader.vertexShader =
+        varying +
+        shader.vertexShader.replace(
+          "#include <project_vertex>",
+          `
+        #include <project_vertex>
+        housePosition = (mvPosition.xyz * mat3(viewMatrix)) + cameraPosition;
+        houseNormal = normalize(transformedNormal * mat3(viewMatrix));
+      `,
+        );
+      shader.fragmentShader =
+        varying +
+        `
+        uniform highp sampler3D solids;
+        uniform vec3 villaOrigin, villaSpan;
+      ` +
+        shader.fragmentShader.replace(
+          "#include <aomap_fragment>",
+          `
+        #include <aomap_fragment>
+        vec3 p = (housePosition - villaOrigin)/villaSpan;
+        vec3 stepUV = normalize(houseNormal) * 0.072/villaSpan;
+        float enclosure = textureLod(solids,p+stepUV,0.).r * .91
+          + textureLod(solids,p+2.*stepUV,1.).r * .77
+          + textureLod(solids,p+4.*stepUV,2.).r * .73
+          + textureLod(solids,p+8.*stepUV,3.).r * .91;
+        float visibility = .09 + .91 * exp(-enclosure);
+        reflectedLight.indirectDiffuse *= visibility;
+        reflectedLight.directDiffuse *= mix(0.21,1.,visibility);
+      `,
+        );
+    };
+  }
   function apply(group: T.Object3D) {
     group.updateMatrixWorld();
     group.traverse((mesh) => {
@@ -108,6 +174,7 @@ export function villaFinishes(finish: Finish) {
       const moving =
         parent === "front door" || parent?.endsWith("sliding door");
       if (moving) mesh.material.userData.moving = true;
+      decorate(mesh.material);
       if (moving || mesh.geometry instanceof T.PlaneGeometry) return;
       const geo = mesh.geometry;
       if (!geo.boundingBox) geo.computeBoundingBox();
