@@ -28,8 +28,8 @@ export function createVillaViewer(
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
-  const sun = new T.DirectionalLight("#fff2dd", 2.44);
-  sun.position.set(-15, 22, 12);
+  const sun = new T.DirectionalLight("#fff0dc", 2.44);
+  sun.position.set(-19, 20, 15.2);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, {
     left: -19,
