@@ -33,4 +33,10 @@ export function outdoor(
   // Two cars side by side, leaving a clear path to the front door.
   park("#e9ebea", 2.28, 7.75, Math.PI / 2);
   park("#59646b", -2.28, 7.75, Math.PI / 2);
+  if (type === "standard") {
+    const patio = box("#d8cdb6", -3.1, 0.02, -10.9, 4.2, 0.1, 3.2);
+    finish(patio.material, "lime", 2, 2, 1.35);
+    table(-3.1, -10.9, 1.6);
+    return;
+  }
 }
