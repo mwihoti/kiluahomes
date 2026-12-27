@@ -17,4 +17,7 @@ export function outdoor(
     item.rotation.y = turn;
     scene.add(item);
   }
+  // Two cars side by side, leaving a clear path to the front door.
+  park("#e9ebea", 2.28, 7.75, Math.PI / 2);
+  park("#59646b", -2.28, 7.75, Math.PI / 2);
 }
