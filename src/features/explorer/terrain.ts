@@ -37,6 +37,7 @@ export function terrain(scene: T.Scene, manager?: T.LoadingManager) {
     const map = loader.load("/coast/" + name + ".webp");
     map.colorSpace = T.SRGBColorSpace;
     map.wrapS = map.wrapT = T.RepeatWrapping;
+    map.anisotropy = 8;
     return map;
   });
   material.onBeforeCompile = (shader) => {
