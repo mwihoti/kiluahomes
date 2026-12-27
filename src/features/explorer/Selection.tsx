@@ -1,4 +1,5 @@
 import { type Plot, villa } from "@/lib/types";
+import { millions } from "@/lib/prices";
 export type Selection = {
   plots: Plot[];
   plot?: Plot;
@@ -8,6 +9,12 @@ export function availability(p: Plot) {
   return p.status === "unverified"
     ? "Check availability"
     : p.status[0].toUpperCase() + p.status.slice(1);
+}
+// Only plots that can still be reserved show their price.
+export function offer(p: Plot) {
+  return p.status === "available" && p.price
+    ? millions(p.price)
+    : availability(p);
 }
 export default function SelectionField({
   plots,
