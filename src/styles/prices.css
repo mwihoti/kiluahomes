@@ -5,3 +5,11 @@
   font-size: 14px;
   color: var(--muted);
 }
+.prices {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+}
+.prices p {
+  margin: 0;
+}
