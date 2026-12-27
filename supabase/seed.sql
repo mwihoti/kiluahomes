@@ -8,11 +8,6 @@ insert into kh.members(id,org,development,name,role,referral) values
  ('outsider','other','other','Other coordinator','coordinator',null),
  ('admin','kilua','vipingo','Test administrator','admin',null)
  on conflict do nothing;
-update kh.plots set published=true,reviewer='sandbox',verified=now(),expires=now()+interval '30 days',
-price=case when left(code,1)='S' then 7900000 else 13500000 end,minimum=10,months=18,
-status=case when status='sold' then status else 'available' end
-where development='vipingo' and reviewer is null and version=1;
-
 -- Prices, sold plots and terms published on kiluahomes.co.ke on 27 December 2026.
 -- Rows edited by staff keep their own reviewer and are left alone.
 update kh.plots p set published=true,reviewer='sandbox',verified=now(),expires=now()+interval '30 days',
