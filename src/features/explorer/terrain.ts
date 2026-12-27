@@ -57,6 +57,7 @@ export function terrain(
   material.addEventListener("dispose", () => {
     for (const map of textures) map.dispose();
   });
+  if (building) material.defines = { ...material.defines, BUILDING: 1 };
   material.onBeforeCompile = (shader) => {
     shader.uniforms.grassMap = { value: textures[0] };
     shader.uniforms.sandMap = { value: textures[1] };
@@ -89,6 +90,13 @@ export function terrain(
         float grain=dot(dirt,vec3(.333));
         // Let stones and tufts break up the edge of each patch.
         float sand=bare(field,ragged);
+        #ifdef BUILDING
+          float patchy=sin(field.x*.55+1.4*sin(field.y*.43))
+            +.7*sin(field.y*.81+1.9*sin(field.x*.37))+.3*sin(field.x*2.7-field.y*3.1);
+          float away=smoothstep(22.,34.,length(field-vec2(4.,-2.)));
+          sand=1.-smoothstep(.5,1.3,patchy+away*2.4);
+          sand=max(sand,1.-smoothstep(3.9,5.4,abs(field.y-22.)+ragged*.75));
+        #endif
         sand=smoothstep(.28,.72,sand+(grain-.2)*1.1-(turf.g-.1)*1.3);
         turf*=vec3(1.75,2.75,1.35)*(1.+.16*ragged);
         dirt=mix(dirt,vec3(grain),.12)*vec3(2.45,2.2,1.95);
