@@ -170,6 +170,17 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
     part(brass, 0.997, 1.37, 0.079, 0.73, 0.034, 0.04);
     rounded(accent, 1.03, 1.057, 0.107, 0.51, 0.663, 0.048);
     part("#eee1cd", 1.03, 0.795, 0.14, 0.494, 0.026, 0.009);
+    fitting(
+      "ceiling light",
+      0.97,
+      3.24,
+      1.6,
+      new T.CylinderGeometry(0.14, 0.14, 0.04, 24),
+      trim,
+    );
+    const light = new T.PointLight("#fff3dd", 4.7, 3.65);
+    light.position.set(x(0.88), y(2.55), z(1.37));
+    rooms.add(light);
   }
   return (camera: T.Vector3) => {
     for (const place of doors) place(camera);
