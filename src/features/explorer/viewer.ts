@@ -373,6 +373,7 @@ export function createVillaViewer(
         }
       });
       finishes.dispose();
+      sky?.dispose();
       sun.shadow.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
