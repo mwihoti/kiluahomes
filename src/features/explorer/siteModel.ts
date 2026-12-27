@@ -349,4 +349,31 @@ export function siteModel(
   heap(6.7, -11.8, 1.6, 0.5, "#6a5442");
   heap(19.4, -4.5, 1.8, 0.7, "#b98962");
 
+  // Stone chips along the walls and across the yard.
+  const chips = new T.InstancedMesh(
+    new T.DodecahedronGeometry(1),
+    new T.MeshStandardMaterial({ color: "#ffffff", roughness: 1 }),
+    420,
+  );
+  const spot = new T.Object3D();
+  for (let i = 0; i < chips.count; i++) {
+    const wallSide = i < 230;
+    const s = wallSide ? 0.02 + random() * 0.05 : 0.02 + random() ** 4 * 0.06;
+    spot.position.set(
+      wallSide ? 5.7 + random() ** 2 * 1.5 : -7 + random() * 23,
+      s * 0.2 - 0.02,
+      wallSide ? 4.6 - random() * 13.5 : 4.4 + random() * 9,
+    );
+    spot.rotation.set(random() * 6, random() * 6, 0);
+    spot.scale.set(s, s * 0.65, s * 1.2);
+    spot.updateMatrix();
+    chips.setMatrixAt(i, spot.matrix);
+    chips.setColorAt(
+      i,
+      new T.Color("#8e8778").lerp(new T.Color("#dcd6c8"), random()),
+    );
+  }
+  chips.castShadow = chips.receiveShadow = true;
+  scene.add(chips);
+
 }
