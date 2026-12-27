@@ -24,3 +24,11 @@ test("every plot has a listed price", () => {
   assert.equal(new Set(listed.map((p) => p.code)).size, 34);
 });
 
+test("standard homes follow the published price steps", () => {
+  assert.deepEqual(shape("S"), [
+    [7900000, 4, 0, "sold out"],
+    [9500000, 0, 2, "current"],
+    [12500000, 0, 14, "later"],
+  ]);
+});
+
