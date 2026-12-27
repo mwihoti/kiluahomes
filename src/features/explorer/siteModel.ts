@@ -38,4 +38,21 @@ export function siteModel(
     ladderWood = material("#b08a55"),
     black = material("#1b1d1f");
   const unit = new T.BoxGeometry();
+  function box(
+    mat: T.Material,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    parent: T.Object3D = scene,
+  ) {
+    const mesh = new T.Mesh(unit, mat);
+    mesh.position.set(x, y, z);
+    mesh.scale.set(w, h, d);
+    mesh.castShadow = mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
 }
