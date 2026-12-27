@@ -72,4 +72,7 @@ export function outdoor(
     box("#f4f1ea", cx + x * (w / 2 - 0.2), 2.76, cz, 0.2, 0.2, d + 0.3);
   for (let i = 0; i < 17; i++)
     box("#7a5236", cx, 2.93, cz - d / 2 + i * (d / 16), w + 0.5, 0.15, 0.07);
+  table(cx + 1, cz + 0.9, 2.4);
+  box("#e6dfd0", cx - 1.7, 0.4, cz - 2.3, 1.9, 0.36, 0.8);
+  box("#e6dfd0", cx - 1.7, 0.72, cz - 2.66, 1.9, 0.42, 0.16);
 }
