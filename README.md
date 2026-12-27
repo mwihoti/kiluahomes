@@ -45,7 +45,7 @@ The public Git repository excludes the original review photos and brochure. The 
 - Choose a plot on the master plan or from the list. The calculator, enquiry, sharing and reload use the same code. Sold or stale offers require an explicit alternatives request. All sandbox prices are examples.
 - Use fictional details to request a visit or callback. The server records attribution, consent and jobs in one transaction before returning a receipt. A visit remains pending until staff confirm.
 
-[Living room view](docs/living-room.png) · [Rooftop view](docs/rooftop.png)
+[Living room view](docs/living-room.png) · [Rooftop view](docs/rooftop.png) · [Garden and panorama credits](docs/coast.md)
 
 ## Marketing CRM
 
