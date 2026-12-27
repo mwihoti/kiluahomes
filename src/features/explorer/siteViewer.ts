@@ -238,7 +238,26 @@ export function createSiteViewer(
     },
     { ...options, passive: false },
   );
+  function orbit(value: boolean) {
+    orbiting = controls.enabled = value;
+    playing = false;
+    heading = pitch = zoom = 0;
+    if (value) {
+      camera.fov = 45;
+      camera.updateProjectionMatrix();
+      controls.target.set(4.5, 2, -2.5);
+      const wide = Math.min(1.7, Math.max(1, 1.4 / camera.aspect));
+      camera.position
+        .set(14.5, 6.6, 15)
+        .multiplyScalar(wide)
+        .add(controls.target);
+      controls.update();
+    }
+    update();
+    schedule();
+  }
   return {
+    orbit,
     look,
   };
 }
