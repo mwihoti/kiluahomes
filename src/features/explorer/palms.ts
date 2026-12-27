@@ -87,6 +87,8 @@ export function palms(
   bark: T.MeshStandardMaterial,
   random: () => number,
   shade: T.Group[] = [],
+  spread: (x: number, z: number) => number = (x) => x,
+  near: number[][] = garden,
 ) {
   const leaf = frond(random, 42),
     distant = frond(random, 22);
@@ -94,22 +96,7 @@ export function palms(
   const nut = new T.SphereGeometry(1, 8, 6);
   const husk = new T.MeshStandardMaterial({ color: "#887e35" });
   const trees: T.Group[] = [];
-  const positions = [
-    [-8.5, 6.1, 7.72],
-    [8.9, 6.9, 8.35],
-    [-11.4, -3.6, 11.2],
-    [11.6, -8.9, 9.4],
-    [-6.95, -19.7, 11.2],
-    [-8.7, -13.7, 7.54],
-    [15, 3.8, 10.4],
-    [8.6, 14.4, 12.5],
-    [-8.2, 15.4, 11.35],
-    [-14, -14, 12.9],
-    [19, -5.8, 13.5],
-    [16, 13, 9.3],
-    [11.6, -15.3, 13.7],
-    [-15.5, 6.8, 9.1],
-  ];
+  const positions = near.map((spot) => [...spot]);
   for (let i = 0; i < 27; i++) {
     const angle = i * 2.4,
       dist = 30 + random() * 20;
@@ -119,7 +106,8 @@ export function palms(
       8 + random() * 11,
     ]);
   }
-  for (const [x, z, h] of positions) {
+  for (const [x0, z, h] of positions) {
+    const x = spread(x0, z);
     const tree = new T.Group();
     tree.position.set(x, 0, z);
     tree.name = "Coconut palm";
