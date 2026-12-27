@@ -117,6 +117,11 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
     }
     for (let i = 1; i < 7; i++)
       part("#c6cbc3", 1.1, i * 0.4, 3.09, 1.82, 0.004, 0.012);
+    part("#fff4e1", 1.48, 1.07, 3, 0.62, 0.052, 0.19);
+    for (const [i, color] of ["#e2c996", "#594b40"].entries()) {
+      part(color, 1.4 + i * 0.17, 1.205, 3, 0.09, 0.21, 0.073);
+      part(dark, 1.4 + i * 0.17, 1.325, 3, 0.052, 0.04, 0.057);
+    }
   }
   return (camera: T.Vector3) => {
     for (const place of doors) place(camera);
