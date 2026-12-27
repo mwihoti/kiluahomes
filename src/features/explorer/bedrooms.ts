@@ -1,6 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
+import { upholstery } from "./upholstery";
 import { ensuites } from "./ensuites";
 export type Box = (
   c: string,
@@ -113,6 +114,7 @@ export function bedrooms(rooms: T.Group, box: Box, disc: Disc) {
     obj.castShadow = obj.receiveShadow = true;
     rooms.add(obj);
   }
+  const cushion = upholstery(rooms);
   const updateDoors = ensuites(rooms, box, soft);
   // Rotate the beds towards the wardrobes to leave a clear cross passage.
   function bed(
@@ -128,9 +130,27 @@ export function bedrooms(rooms: T.Group, box: Box, disc: Disc) {
     for (let j = -5; j <= 5; j++)
       box("#bc8859", cx + (j * width) / 11, 5.21, z(0.176), 0.053, 1.11, 0.043);
     box(trim, cx, 4.65, z(1.16), width + 0.06, 0.26, 2.14);
-    soft(cream, cx, 4.91, z(1.16), width, 0.31, 2.07);
-    soft("#fff9ec", cx, 5.08, z(1.38), width + 0.08, 0.17, 1.68);
-    soft(accent, cx, 5.17, z(1.86), width + 0.13, 0.075, 0.55);
+    cushion(cream, cx, 4.91, z(1.16), width, 0.31, 2.07);
+    cushion("#fff9ec", cx, 5.08, z(1.38), width + 0.08, 0.17, 1.68);
+    // Turned-back top sheet, piped edge and a runner falling over each side.
+    cushion("#f6f1e6", cx, 5.171, z(0.98), width + 0.094, 0.071, 0.266);
+    cushion("#e6dcc7", cx, 5.147, z(1.11), width + 0.084, 0.025, 0.033);
+    for (const side of [-1, 1]) {
+      const edge = cx + side * (width / 2 + 0.04);
+      cushion("#fff9ec", edge, 4.967, z(1.4), 0.046, 0.32, 1.58);
+      cushion(accent, edge + side * 0.024, 5.018, z(1.86), 0.04, 0.316, 0.54);
+      for (const trim of [-0.182, -0.14, 0.14, 0.182])
+        box(
+          "#e4d7bb",
+          edge + side * 0.045,
+          5.018,
+          z(1.86 + trim),
+          0.003,
+          0.308,
+          0.014,
+        );
+    }
+    cushion(accent, cx, 5.17, z(1.86), width + 0.13, 0.075, 0.55);
     for (const offset of [-0.182, -0.14, 0.14, 0.182])
       box("#e4d7bb", cx, 5.21, z(1.86 + offset), width + 0.05, 0.006, 0.014);
     for (const j of twin ? [0] : [-1, 1]) {
