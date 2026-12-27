@@ -191,9 +191,9 @@ export function planting(
       );
     for (let i = 0; i < 22; i++) {
       shrub(
-        side * (8.48 + random() * 0.75),
+        side * (8.5 + random() * 0.75),
         -11.6 + i * 0.98,
-        0.86 + random() * 1.46,
+        0.86 + random() * 1.4,
         i % 6 === 0,
       );
       if (i % 2)
