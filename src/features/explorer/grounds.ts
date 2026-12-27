@@ -25,26 +25,29 @@ export function grounds(
     return seed / 4294967296;
   }
   terrain(scene, manager);
-  const deck = box("#e8dfc7", 0, 0, -15.15, 12, 0.09, 6.5);
-  finish(deck.material, "lime", 4, 2, 1.4);
-  const pool = box("#3fbcc7", 0, 0.05, -15.15, 10.8, 0.08, 5.42);
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 18; i++)
-      box(
-        "#f3ebd9",
-        -5.1 + 0.6 * i,
-        0.083,
-        -15.15 + side * 2.86,
-        0.592,
-        0.06,
-        0.3,
-      );
-    for (let i = 0; i < 10; i++)
-      box("#f3ebd9", side * 5.55, 0.083, -17.85 + i * 0.6, 0.3, 0.06, 0.592);
+  let water: ReturnType<typeof box> | undefined;
+  if (plot.pool) {
+    const deck = box("#e8dfc7", 0, 0, -15.15, 12, 0.09, 6.5);
+    finish(deck.material, "lime", 4, 2, 1.4);
+    water = box("#3fbcc7", 0, 0.05, -15.15, 10.8, 0.08, 5.42);
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 18; i++)
+        box(
+          "#f3ebd9",
+          -5.1 + 0.6 * i,
+          0.083,
+          -15.15 + side * 2.86,
+          0.592,
+          0.06,
+          0.3,
+        );
+      for (let i = 0; i < 10; i++)
+        box("#f3ebd9", side * 5.55, 0.083, -17.85 + i * 0.6, 0.3, 0.06, 0.592);
+    }
   }
   for (let i = 0; i < 14; i++)
     box("#dfd6bd", 6.8, 0, -12 + i * 1.4, 1.25, 0.12, 1.24);
-  const sky = horizon(scene, pool, manager, onSky);
+  const sky = horizon(scene, water, manager, onSky);
   const bark = new T.MeshStandardMaterial({ color: "#a39a8a", roughness: 1 });
   finish(bark, "palm", 1, 5, 2.1);
   const shade = trees(scene, finish, bark, random);
