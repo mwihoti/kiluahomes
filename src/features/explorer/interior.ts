@@ -338,6 +338,15 @@ export function interior(scene: T.Scene) {
   disc(dark, -2.97, 0.94, -0.58, 0.685, 0.039);
   disc("#b17b52", -2.97, 0.977, -0.58, 0.72, 0.061);
   disc("#b17b52", -2.97, 1.01, -0.58, 0.72, 0.009, 0.707);
+  disc("#996641", -3.25, 1.02, -0.41, 0.157, 0.013);
+  disc("#fffdf8", -3.25, 1.077, -0.41, 0.066, 0.107, 0.079);
+  disc("#493a2e", -3.25, 1.131, -0.41, 0.071, 0.002);
+  const handle = new T.Mesh(
+    new T.TorusGeometry(0.037, 0.008, 8, 20),
+    new T.MeshStandardMaterial({ color: "#fffdf8" }),
+  );
+  handle.position.set(-3.172, 1.082, -0.41);
+  rooms.add(handle);
   box("#e1d4b9", -2.72, 1.04, -0.73, 0.39, 0.063, 0.27, 0, 0.3);
   box("#526859", -2.7, 1.087, -0.72, 0.36, 0.04, 0.26, 0, 0.19);
   // A slatted timber screen beside the lounge.
