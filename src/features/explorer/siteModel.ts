@@ -401,4 +401,29 @@ export function siteModel(
   }
   scene.add(mango);
 
+  // Low grass in the same patches as the ground.
+  const grass = cluster(blade(1));
+  const tuft = new T.Object3D();
+  for (let i = 0; i < 9000; i++) {
+    const x = -9 + random() * 36,
+      z = -19 + random() * 34;
+    if (rough(x, z) > 0.45 * random()) continue;
+    if (x > -5.8 && x < 16.5 && z > -9.8 && z < 4.3) continue;
+    const h = 0.06 + random() * 0.12;
+    for (let j = 0; j < 4; j++) {
+      tuft.position.set(x + random() * 0.14, -0.03, z + random() * 0.14);
+      tuft.rotation.set(random() * 0.8, random() * 6.3, 0, "YXZ");
+      tuft.scale.set(0.014, h, h);
+      tuft.updateMatrix();
+      grass.add(
+        tuft.matrix,
+        new T.Color("#5f7a38").multiplyScalar(0.6 + random() * 0.6),
+        new T.Vector3(x, -1, z),
+      );
+    }
+  }
+  const turf = new T.Mesh(grass.geometry(), leafMaterial(0.55, false));
+  turf.receiveShadow = true;
+  scene.add(turf);
+
 }
