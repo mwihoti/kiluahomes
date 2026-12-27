@@ -4,7 +4,13 @@ import { architecture } from "./architecture";
 import { entrance } from "./entrance";
 import { grounds } from "./grounds";
 import { presets, type View } from "./angles";
-export function createVillaViewer(canvas: HTMLCanvasElement, fail: () => void) {
+import { walkthrough } from "./walk";
+import type { WalkState } from "./route";
+export function createVillaViewer(
+  canvas: HTMLCanvasElement,
+  fail: () => void,
+  onWalk: (state: WalkState | null) => void,
+) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(43, 1, 0.1, 180);
   scene.background = new T.Color("#b4dcf4");
@@ -48,29 +54,48 @@ export function createVillaViewer(canvas: HTMLCanvasElement, fail: () => void) {
     if (!dead && visible && !document.hidden && !raf)
       raf = requestAnimationFrame(render);
   }
+  const walk = walkthrough(
+    scene,
+    camera,
+    canvas,
+    schedule,
+    onWalk,
+    () => {
+      renderer.shadowMap.needsUpdate = true;
+    },
+    reduced,
+  );
   function render(time: number) {
     raf = 0;
     if (dead || !visible || document.hidden) return;
     try {
       const dt = Math.min(0.08, (time - last) / 1000);
-      controls.update(dt);
+      if (walk.active()) walk.frame(time);
+      else controls.update(dt);
       if (gate !== destination) {
         const amount = reduced.matches
           ? 1
-          : Math.min(dt * 1.05, Math.abs(destination - gate));
+          : Math.min(
+              (walk.active() ? Math.min(0.38, (time - last) / 1000) : dt) *
+                1.15,
+              Math.abs(destination - gate),
+            );
         gate =
           amount >= Math.abs(destination - gate)
             ? destination
             : gate + Math.sign(destination - gate) * amount;
         setGate(gate * gate * (3 - 2 * gate));
-        renderer.shadowMap.needsUpdate = true;
+        if (gate === destination) renderer.shadowMap.needsUpdate = true;
         if (gate !== destination) schedule();
       }
       last = time;
-      const ratio =
-        moving || controls.autoRotate ? 1 : Math.min(2, devicePixelRatio);
+      const ratio = walk.moving()
+        ? Math.min(1, 720 / canvas.clientWidth)
+        : moving || controls.autoRotate
+          ? 1
+          : Math.min(2, devicePixelRatio);
       if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
-      clearSight(camera);
+      clearSight(camera, walk.active() && camera.position.z < 3.9);
       renderer.render(scene, camera);
       if (controls.autoRotate) schedule();
     } catch {
@@ -84,7 +109,7 @@ export function createVillaViewer(canvas: HTMLCanvasElement, fail: () => void) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
-    if (active) view(active);
+    if (active && !walk.active()) view(active);
     schedule();
   };
   const observer = new ResizeObserver(resize);
@@ -106,6 +131,9 @@ export function createVillaViewer(canvas: HTMLCanvasElement, fail: () => void) {
     schedule();
   });
   function view(name: View) {
+    walk.leave();
+    controls.enabled = true;
+    canvas.style.cursor = "";
     active = name;
     controls.target.y = name === "Front" ? 2.35 : 3.4;
     const [x, y, z] = presets[name];
@@ -117,10 +145,97 @@ export function createVillaViewer(canvas: HTMLCanvasElement, fail: () => void) {
     controls.update();
     schedule();
   }
+  function enter(fromDoor = false) {
+    if (walk.active()) return;
+    if (!fromDoor && (!active || !["Front", "Entrance"].includes(active)))
+      view("Front");
+    controls.autoRotate = false;
+    controls.enabled = false;
+    active = undefined;
+    destination = 1;
+    canvas.style.cursor = "grab";
+    walk.enter();
+  }
+  const pointers = new Map<number, T.Vector2>();
+  let press: T.Vector2 | undefined;
+  function down(event: PointerEvent) {
+    if (event.button !== 0) return;
+    const p = new T.Vector2(event.clientX, event.clientY);
+    pointers.set(event.pointerId, p);
+    press = pointers.size === 1 ? p.clone() : undefined;
+    if (walk.active()) {
+      canvas.setPointerCapture(event.pointerId);
+      canvas.style.cursor = "grabbing";
+      moving = true;
+    }
+  }
+  function move(event: PointerEvent) {
+    const { clientX: x, clientY: y, pointerId: id } = event;
+    const prev = pointers.get(id);
+    if (!prev) {
+      if (!walk.active() && event.pointerType === "mouse" && !moving)
+        canvas.style.cursor = walk.pointsAtDoor(x, y) ? "pointer" : "";
+      return;
+    }
+    const current = new T.Vector2(x, y);
+    if (press && press.distanceTo(current) > 7) press = undefined;
+    if (walk.active() && !press) {
+      const other = Array.from(pointers.values()).find((p) => p !== prev);
+      if (other)
+        walk.look(
+          0,
+          0,
+          (other.distanceTo(prev) - other.distanceTo(current)) * 0.16,
+        );
+      else {
+        const scale = camera.fov / canvas.clientHeight;
+        walk.look((prev.x - x) * scale, (y - prev.y) * scale);
+      }
+    }
+    pointers.set(id, current);
+  }
+  function up(event: PointerEvent) {
+    if (!pointers.delete(event.pointerId)) return;
+    const tap =
+      press &&
+      event.type === "pointerup" &&
+      press.distanceTo(new T.Vector2(event.clientX, event.clientY)) <= 7;
+    press = undefined;
+    if (walk.active()) {
+      moving = pointers.size > 0;
+      canvas.style.cursor = moving ? "grabbing" : "grab";
+      schedule();
+    } else if (
+      tap &&
+      walk.pointsAtDoor(
+        event.clientX,
+        event.clientY,
+        event.pointerType !== "mouse",
+      )
+    )
+      enter(true);
+  }
+  function wheel(event: WheelEvent) {
+    if (walk.active()) {
+      event.preventDefault();
+      walk.look(0, 0, event.deltaY * 0.036);
+    }
+  }
+  const events = new AbortController();
+  const options = { signal: events.signal };
+  canvas.addEventListener("pointerdown", down, options);
+  canvas.addEventListener("pointermove", move, options);
+  canvas.addEventListener("pointerup", up, options);
+  canvas.addEventListener("pointercancel", up, options);
+  canvas.addEventListener("lostpointercapture", up, options);
+  canvas.addEventListener("wheel", wheel, { ...options, passive: false });
   resize();
   view("Front");
   return {
     view,
+    enter: () => enter(),
+    jump: walk.jump,
+    toggle: walk.toggle,
     gate: (open: boolean) => {
       destination = Number(open);
       schedule();
@@ -131,6 +246,10 @@ export function createVillaViewer(canvas: HTMLCanvasElement, fail: () => void) {
       schedule();
     },
     adjust: (theta: number, phi: number, zoom = 1) => {
+      if (walk.active()) {
+        walk.look(theta * 60, -phi * 60, Math.log(zoom) * 55);
+        return;
+      }
       active = undefined;
       const s = new T.Spherical().setFromVector3(
         camera.position.clone().sub(controls.target),
@@ -147,6 +266,8 @@ export function createVillaViewer(canvas: HTMLCanvasElement, fail: () => void) {
       cancelAnimationFrame(raf);
       observer.disconnect();
       watch.disconnect();
+      events.abort();
+      walk.destroy();
       controls.dispose();
       document.removeEventListener("visibilitychange", schedule);
       canvas.removeEventListener("webglcontextlost", fail);
@@ -154,6 +275,7 @@ export function createVillaViewer(canvas: HTMLCanvasElement, fail: () => void) {
         if (item instanceof T.InstancedMesh) item.dispose();
         if (item instanceof T.Mesh) {
           item.geometry.dispose();
+          item.material.map?.dispose();
           item.material.dispose();
         }
       });

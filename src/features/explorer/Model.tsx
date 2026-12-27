@@ -1,13 +1,38 @@
 import { useEffect, useRef, useState } from "react";
 import { asset, hasMedia } from "@/lib/client";
-import { Camera, Plus, Minus, RotateCcw, Orbit } from "lucide-react";
+import { rooms, type WalkState } from "./route";
+import {
+  ArrowLeft,
+  DoorOpen,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  Camera,
+  Plus,
+  Minus,
+  RotateCcw,
+  Orbit,
+} from "lucide-react";
 import { presets, type View } from "./angles";
 import type { createVillaViewer } from "./viewer";
 export default function Model({ photos }: { photos: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null),
     viewer = useRef<ReturnType<typeof createVillaViewer> | null>(null);
   const [open, setOpen] = useState(false);
-  const [reference, compare] = useState<14 | 9>();
+  const [reference, compare] = useState<number>();
+  const [walk, travel] = useState<WalkState | null>(null);
+  const stop = walk ? rooms[walk.index] : undefined;
+  const last = walk && !walk.travelling && walk.index === rooms.length - 1;
+  function enter() {
+    viewer.current?.enter();
+  }
+  function jump(index: number) {
+    viewer.current?.jump(index);
+  }
+  function toggle() {
+    viewer.current?.toggle();
+  }
   function gate(value: boolean) {
     setOpen(value);
     viewer.current?.gate(value);
@@ -24,7 +49,14 @@ export default function Model({ photos }: { photos: () => void }) {
     import("./viewer")
       .then(({ createVillaViewer }) => {
         if (!alive || !canvas.current) return;
-        viewer.current = createVillaViewer(canvas.current, fail);
+        viewer.current = createVillaViewer(canvas.current, fail, (next) => {
+          if (!alive) return;
+          travel(next);
+          if (next) {
+            set(false);
+            setOpen(true);
+          }
+        });
         clearTimeout(timer);
         load("ready");
       })
@@ -52,7 +84,13 @@ export default function Model({ photos }: { photos: () => void }) {
       <div className="model">
         <canvas
           tabIndex={reference ? -1 : 0}
-          aria-label="Rotate with arrow keys. Use plus and minus to zoom."
+          aria-label={
+            walk
+              ? "Drag or use arrow keys to look around. Space pauses the walk."
+              : "Tap the front door or press Enter to walk inside. Drag to orbit."
+          }
+          data-room={stop?.label}
+          data-travelling={walk?.travelling}
           ref={canvas}
           onKeyDown={(e) => {
             const keys: Record<string, [number, number, number?]> = {
@@ -68,6 +106,13 @@ export default function Model({ photos }: { photos: () => void }) {
               viewer.current?.adjust(...keys[e.key]);
             }
             if (e.key === "Home") reset();
+            if (!reference && (e.key === "Enter" || e.key === " ")) {
+              e.preventDefault();
+              if (!e.repeat) {
+                if (walk) toggle();
+                else enter();
+              }
+            }
           }}
         />
         {state !== "ready" && (
@@ -88,13 +133,21 @@ export default function Model({ photos }: { photos: () => void }) {
             alt={
               reference === 14
                 ? "Timber entrance gate"
-                : "Villa front during construction"
+                : stop
+                  ? stop.label + " during construction"
+                  : "Villa front during construction"
             }
           />
         )}
         {state === "ready" && (
           <div className="arrival-options">
-            {!reference && (
+            {walk && !reference && (
+              <button onClick={reset}>
+                <ArrowLeft size={16} />
+                Outside
+              </button>
+            )}
+            {!reference && !walk && (
               <button
                 aria-pressed={open}
                 onClick={() => {
@@ -113,13 +166,18 @@ export default function Model({ photos }: { photos: () => void }) {
                 <button
                   onClick={() => {
                     spin(false);
-                    compare(reference ? undefined : 14);
+                    if (walk?.playing) toggle();
+                    compare(reference ? undefined : (stop?.photo ?? 14));
                   }}
                 >
                   <Camera size={16} />
-                  {reference ? "Back to 3D" : "Site photos"}
+                  {reference
+                    ? "Back to 3D"
+                    : walk
+                      ? "Site photo"
+                      : "Site photos"}
                 </button>
-                {reference && (
+                {reference && !walk && (
                   <button onClick={() => compare(reference === 14 ? 9 : 14)}>
                     {reference === 14 ? "House front" : "Front gate"}
                   </button>
@@ -128,32 +186,91 @@ export default function Model({ photos }: { photos: () => void }) {
             )}
           </div>
         )}
-        <span className="caption">
-          {reference === 14
-            ? "Entrance gate · Site photo"
-            : reference === 9
-              ? "Villa front · Under construction"
-              : "Illustrative model"}
+        <span className="caption" aria-live="polite">
+          {stop && walk
+            ? reference
+              ? stop.label + " · Site photo"
+              : walk.index +
+                1 +
+                " / " +
+                rooms.length +
+                " · " +
+                (walk.travelling ? "To " : "") +
+                stop.label
+            : reference === 14
+              ? "Entrance gate · Site photo"
+              : reference === 9
+                ? "Villa front · Under construction"
+                : "Illustrative model"}
         </span>
       </div>
       <div className="row controls" inert={!!reference || state !== "ready"}>
-        <select
-          aria-label="Camera view"
-          value={preset}
-          onChange={(e) => {
-            spin(false);
-            choose(e.target.value as View);
-            gate(e.target.value === "Entrance");
-            viewer.current?.view(e.target.value as View);
-          }}
-        >
-          {Object.keys(presets).map((p) => (
-            <option key={p}>{p}</option>
-          ))}
-        </select>
-        <button aria-pressed={spinning} onClick={() => spin(!spinning)}>
-          <Orbit /> Spin
-        </button>
+        {walk ? (
+          <>
+            <select
+              aria-label="Room view"
+              value={walk.index}
+              onChange={(e) => jump(+e.target.value)}
+            >
+              {rooms.map((room, i) => (
+                <option key={room.label} value={i}>
+                  {room.label}
+                </option>
+              ))}
+            </select>
+            <button
+              aria-label="Previous room"
+              disabled={walk.index === 0 && !walk.travelling}
+              onClick={() => jump(Math.max(0, walk.index - 1))}
+            >
+              <ChevronLeft />
+            </button>
+            <button
+              className="walk-primary"
+              onClick={toggle}
+              aria-label={
+                walk.playing
+                  ? "Pause walk"
+                  : last
+                    ? "Replay walk"
+                    : "Continue walk"
+              }
+            >
+              {walk.playing ? <Pause /> : <Play />}
+              {walk.playing ? "Pause" : last ? "Replay" : "Walk"}
+            </button>
+            <button
+              aria-label="Next room"
+              disabled={!!last}
+              onClick={() => jump(walk.index + 1)}
+            >
+              <ChevronRight />
+            </button>
+          </>
+        ) : (
+          <>
+            <select
+              aria-label="Camera view"
+              value={preset}
+              onChange={(e) => {
+                spin(false);
+                choose(e.target.value as View);
+                gate(e.target.value === "Entrance");
+                viewer.current?.view(e.target.value as View);
+              }}
+            >
+              {Object.keys(presets).map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>
+            <button className="walk-primary" onClick={enter}>
+              <DoorOpen /> Enter villa
+            </button>
+            <button aria-pressed={spinning} onClick={() => spin(!spinning)}>
+              <Orbit /> Spin
+            </button>
+          </>
+        )}
         <button
           aria-label="Zoom in"
           onClick={() => viewer.current?.adjust(0, 0, 0.87)}
@@ -166,13 +283,16 @@ export default function Model({ photos }: { photos: () => void }) {
         >
           <Minus />
         </button>
-        <button aria-label="Reset" onClick={reset}>
-          <RotateCcw />
-        </button>
+        {!walk && (
+          <button aria-label="Reset" onClick={reset}>
+            <RotateCcw />
+          </button>
+        )}
       </div>
       <small>
-        Drag to orbit, pinch to zoom. Both villa types share this concept.
-        Elevations, pool and landscaping are approximate.
+        {walk
+          ? "Drag to look around. Choose a room or play the guided walk to the rooftop. Layout and finishes are illustrative."
+          : "Tap the front door to walk inside. Drag to orbit or pinch to zoom. Both villa types share this illustrative model."}
       </small>
     </>
   );

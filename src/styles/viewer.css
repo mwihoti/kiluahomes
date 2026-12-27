@@ -195,3 +195,21 @@
     transform: none;
   }
 }
+.controls .walk-primary {
+  color: white;
+  background: #103c32;
+  padding-inline: 16px;
+  border-color: #103c32;
+}
+.controls .walk-primary:hover {
+  background: #215444;
+}
+.controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@container (max-width: 400px) {
+  .controls .walk-primary {
+    padding-inline: 10px;
+  }
+}
