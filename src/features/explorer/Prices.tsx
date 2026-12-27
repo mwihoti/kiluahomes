@@ -111,6 +111,9 @@ export default function Prices(
             ) : (
               <p>Ask the team for current prices.</p>
             )}
+            {prefix === "L" && (
+              <small>A 4-bedroom upgrade is available at extra cost.</small>
+            )}
           </section>
         ))}
       </div>
