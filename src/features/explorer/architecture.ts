@@ -123,8 +123,13 @@ export function architecture(scene: T.Scene, finish?: Finish) {
       start - direction * 0.079,
       start + direction * (suiteDepth + 0.079),
     ]) {
+      box(white, 6.5 * side, 6.11, z, 2.02, 3.3, 0.16);
       box(white, 7.38 * side, 2, z, 0.23, 4, 0.234);
     }
+    wall(7.43 * side, mid, suiteDepth, 4.46, 7.76, -Math.PI / 2, [
+      [0, 1.67, 6.79, 7.36],
+    ]);
+    windowAt(7.52 * side, 7.075, mid, 1.67, 0.57, (side * Math.PI) / 2, 2);
   }
   // The rear steps down over the utility door, with paired openings in the tall wing (photo 16).
   const rearWindows = [
