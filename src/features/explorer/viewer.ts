@@ -8,6 +8,7 @@ import { surfaces } from "./surfaces";
 import { skyLight } from "./reflections";
 import { limited, pace } from "./pace";
 import { batch } from "./batch";
+import { plotShots, plotTypes, type PlotType } from "./plots";
 import { grounds } from "./grounds";
 import { frontTargetHeight, presets, type View } from "./angles";
 import { walkthrough } from "./walk";
@@ -16,6 +17,7 @@ export function createVillaViewer(
   canvas: HTMLCanvasElement,
   fail: () => void,
   onWalk: (state: WalkState | null) => void,
+  type: PlotType = "standard",
 ) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(43, 1, 0.1, 180);
@@ -91,6 +93,7 @@ export function createVillaViewer(
       scene.environment = sky.texture;
     },
     modest ? 0.45 : 1,
+    type,
   );
   batch(scene);
   if (modest)
