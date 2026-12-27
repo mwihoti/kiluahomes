@@ -43,3 +43,6 @@ export function stock(tiers: Tier[]) {
   };
 }
 
+// The prices a buyer can still reserve, lowest first.
+export const available = (tiers: Tier[]) => tiers.filter((tier) => tier.left);
+
