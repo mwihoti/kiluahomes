@@ -14,9 +14,9 @@ function frond(random: () => number, count: number) {
   const ribs = near ? 16 : 7;
   for (let j = 0; j <= ribs; j++) {
     const t = j / ribs,
-      w = 0.047 * (1 - t) + 0.006;
-    vertex(-w, y(t), t * 3.7, 1.35);
-    vertex(w, y(t), t * 3.7, 1.28);
+      w = 0.042 * (1 - t) + 0.005;
+    vertex(-w, y(t), t * 3.7, 1.5);
+    vertex(w, y(t), t * 3.7, 1.4);
     if (j) {
       const a = j * 2;
       indices.push(a - 2, a - 1, a, a, a - 1, a + 1);
