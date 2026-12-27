@@ -64,6 +64,13 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
     for (const v of [doorway - 0.54, doorway + 0.54])
       part("#8c603c", 0.095, 1.26, v, 0.235, 2.52, 0.065);
     part("#8c603c", 0.095, 2.53, doorway, 0.235, 0.07, 1.14);
+    // The timber leaf slides along the bathroom side of the wall. Drive its
+    // position from the camera so jumping and replaying also preserve privacy.
+    const door = new T.Group();
+    door.name = name + " sliding door";
+    door.position.set(x(0.246), y(1.25), z(doorway + 1.11));
+    rooms.add(door);
+    door.add(new T.Mesh(new T.BoxGeometry(0.048, 2.5, 1.07), timber));
   }
   return (camera: T.Vector3) => {
     for (const place of doors) place(camera);
