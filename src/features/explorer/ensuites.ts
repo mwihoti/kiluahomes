@@ -178,7 +178,7 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
       new T.CylinderGeometry(0.14, 0.14, 0.04, 24),
       trim,
     );
-    const light = new T.PointLight("#fff3dd", 4.7, 3.65);
+    const light = new T.PointLight("#fff4e2", 3.45, 3.65);
     light.position.set(x(0.88), y(2.55), z(1.37));
     rooms.add(light);
   }

@@ -415,7 +415,7 @@ export function interior(scene: T.Scene) {
     [3.66, 7.19, -2.06, 9],
     [2.8, 3.03, -9.13, 2.1],
   ]) {
-    const luminaire = new T.PointLight("#fff1da", power, 6);
+    const luminaire = new T.PointLight("#fffaf1", power * 0.76, 6);
     luminaire.position.set(x, y, z);
     rooms.add(luminaire);
   }
