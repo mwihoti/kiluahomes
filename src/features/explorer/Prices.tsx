@@ -14,6 +14,20 @@ function Step({ tier, plot, choose }: StepProps) {
       <small>
         {tier.left} of {tier.plots.length} left
       </small>
+      <div className="codes">
+        {tier.plots.map((p) => (
+          <button
+            key={p.code}
+            className={p.status}
+            aria-pressed={plot?.code === p.code}
+            aria-label={p.code + " " + availability(p)}
+            disabled={p.status !== "available"}
+            onClick={() => choose(p.code)}
+          >
+            {p.code}
+          </button>
+        ))}
+      </div>
     </li>
   );
 }
