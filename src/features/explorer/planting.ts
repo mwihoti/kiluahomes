@@ -5,7 +5,7 @@ import { bare } from "./terrain";
 import { plotTypes } from "./plots";
 
 // An arching blade with a folded midrib and shaded root.
-function blade(steps: number) {
+export function blade(steps: number) {
   const points: number[] = [],
     tones: number[] = [],
     indices: number[] = [];
