@@ -73,3 +73,60 @@ function crown(random: () => number, cards = 34) {
   }
   return { leaves: leaves.geometry(), wood: wood.geometry() };
 }
+
+export function trees(
+  scene: T.Scene,
+  finish: Finish,
+  bark: T.Material,
+  random: () => number,
+) {
+  const foliage = leafMaterial(0.5);
+  finish(foliage, "shrub");
+  const kinds = [crown(random), crown(random), crown(random)];
+  // Fewer, larger boughs give the same outline beyond the garden.
+  const distant = [crown(random, 15), crown(random, 15)];
+  const planted: T.Group[] = [];
+  // x, z, scale and height below ground. Low crowns make an understorey.
+  const spots: number[][] = [
+    [-16, -9, 1.15, 0],
+    [15.5, -11, 1.25, 0],
+    [-13, -23, 1.2, 0],
+    [12.5, -25, 1.3, 0],
+    [-2, -27, 1.2, 0],
+    [20, 3, 1.15, 0],
+    [-21, 1.5, 1.1, 0],
+    [5.4, -28.5, 1.1, 0],
+    [-7.5, -28, 1.35, 0],
+  ];
+  for (let i = 0; i < 64; i++) {
+    const angle = i * 2.4,
+      far = i > 22;
+    const distance = far ? 43 + random() * 15 : 26 + random() * 14;
+    const x = Math.sin(angle) * distance,
+      z = Math.cos(angle) * distance;
+    const scale = far ? 1.15 + random() * 0.75 : 0.95 + random() * 0.6;
+    spots.push([x, z, scale, i % 3 ? 0 : scale * 1.7]);
+  }
+  for (const [i, [x, z, scale, sunk]] of spots.entries()) {
+    const tree = new T.Group();
+    tree.name = "Shade tree";
+    tree.position.set(x, -sunk, z);
+    tree.rotation.y = random() * 6.28;
+    tree.scale.set(scale, scale * (0.9 + 0.25 * random()), scale);
+    const near = Math.hypot(x, z) < 34;
+    const variants = near ? kinds : distant;
+    const kind = variants[i % variants.length];
+    for (const mesh of [
+      new T.Mesh(kind.leaves, foliage),
+      new T.Mesh(kind.wood, bark),
+    ]) {
+      mesh.castShadow = near;
+      mesh.receiveShadow = near;
+      mesh.raycast = () => {};
+      tree.add(mesh);
+    }
+    scene.add(tree);
+    planted.push(tree);
+  }
+  return planted;
+}
