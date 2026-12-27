@@ -314,4 +314,39 @@ export function siteModel(
   ])
     box(black, x, y, z, 1.3, 1.25, 0.08);
 
+  // Heaps of excavated sand, with a slope that slumps unevenly.
+  function heap(x: number, z: number, r: number, h: number, colour: string) {
+    const mound = new T.PlaneGeometry(2 * r, 2 * r, 30, 30).rotateX(
+      -Math.PI / 2,
+    );
+    const { position } = mound.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const px = position.getX(i),
+        pz = position.getZ(i),
+        a = Math.atan2(pz, px);
+      const edge =
+        r * (0.84 + 0.1 * Math.sin(3 * a + x) + 0.05 * Math.sin(7 * a));
+      const q = Math.hypot(px, pz) / edge;
+      position.setY(
+        i,
+        h *
+          Math.max(0, 1 - q) ** 0.9 *
+          (1 + 0.1 * Math.sin(px * 7) * Math.sin(pz * 6)) -
+          0.06 -
+          0.1 * T.MathUtils.smoothstep(q, 0.95, 1.1),
+      );
+    }
+    mound.computeVertexNormals();
+    const mat = new T.MeshStandardMaterial({ color: colour, roughness: 1 });
+    finish(mat, "sand", 2, 2, 2.7);
+    const mesh = new T.Mesh(mound, mat);
+    mesh.position.set(x, 0, z);
+    mesh.castShadow = mesh.receiveShadow = true;
+    scene.add(mesh);
+  }
+  heap(9.2, -12.7, 2, 0.95, "#e2a35c");
+  heap(12.1, -12.5, 1.5, 0.6, "#d99a55");
+  heap(6.7, -11.8, 1.6, 0.5, "#6a5442");
+  heap(19.4, -4.5, 1.8, 0.7, "#b98962");
+
 }
