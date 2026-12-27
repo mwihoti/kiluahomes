@@ -419,7 +419,7 @@ export function interior(scene: T.Scene) {
   for (let i = 0; i < 6; i++)
     box("#a76c45", 4.69 + i * 0.127, 8.68, -1.43, 0.115, 0.069, 4.04);
   for (let i = -1; i < 2; i++)
-    box("#efdebb", 4.98, 8.786, -1.43 + i * 1.27, 0.73, 0.149, 1.224);
+    cushion("#efdebb", 4.98, 8.786, -1.43 + i * 1.27, 0.73, 0.149, 1.224);
   for (const [name, batch] of batches) {
     const material = new T.MeshStandardMaterial();
     material.name = name;
