@@ -169,6 +169,8 @@ export function horizon(
   return {
     follow(camera: T.Camera, time: number) {
       sky.position.copy(camera.position);
+      // Set the distant field and its trees behind our own planting.
+      sky.position.y -= 20;
       clock.value = time;
     },
   };
