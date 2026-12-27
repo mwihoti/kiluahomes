@@ -88,5 +88,6 @@ export function car(colour: string) {
       add(tyre, dark).position.set(x, 0.33, z);
       add(hub, metal).position.set(x, 0.33, z);
     }
+  add(new T.BoxGeometry(3.6, 0.2, 1.4), dark).position.y = 0.4;
   return group;
 }
