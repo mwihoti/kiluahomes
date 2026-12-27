@@ -115,6 +115,11 @@ function glass(sky: T.Texture, side: number) {
         }
         // Daylight falls away from the opening.
         inside*=.055+.42*exp(-deep*.72);
+        // Sheer curtains gathered at the outer edge of the window.
+        float gather=side*pane.x+.5;
+        float drape=side==0.?0.:smoothstep(.70,.73,gather+.012*sin(pos.y*5.));
+        float folds=.5+.5*sin(s*62.+1.3*sin(s*17.)+.3*sin(pos.y*2.));
+        inside=mix(inside,vec3(.33,.31,.27)*(.38+.55*folds),drape*.9);
         vec3 r=reflect(ray,n);
         float fresnel=.09+.91*pow(1.-max(0.,dot(-ray,n)),5.);
         vec3 colour=inside*vec3(.72,.80,.78)*(1.-fresnel)+sample360(r)*fresnel*1.25;
