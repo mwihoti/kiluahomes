@@ -26,3 +26,36 @@ for (let i = 1; i < facing.length; i++)
   while (facing[i][0] < facing[i - 1][0] - Math.PI) facing[i][0] += Math.PI * 2;
 const values = siteKeys.map(([, from], i) => [...from, ...facing[i]]);
 
+export type SitePose = [
+  x: number,
+  y: number,
+  z: number,
+  heading: number,
+  pitch: number,
+];
+export function siteSample(time: number): SitePose {
+  const t = T.MathUtils.clamp(time, 0, videoLength);
+  let i = 0;
+  while (i < siteKeys.length - 2 && siteKeys[i + 1][0] <= t) i++;
+  const at = (n: number) => siteKeys[n][0];
+  const span = at(i + 1) - at(i),
+    u = (t - at(i)) / span;
+  function slope(n: number, k: number) {
+    if (n === 0 || n === values.length - 1) return 0;
+    const before = (values[n][k] - values[n - 1][k]) / (at(n) - at(n - 1)),
+      after = (values[n + 1][k] - values[n][k]) / (at(n + 1) - at(n));
+    // Never overshoot a key where the camera changes direction.
+    return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
+  }
+  return values[i].map((a, k) => {
+    const b = values[i + 1][k];
+    const u2 = u * u,
+      u3 = u2 * u;
+    return (
+      (2 * u3 - 3 * u2 + 1) * a +
+      (u3 - 2 * u2 + u) * span * slope(i, k) +
+      (3 * u2 - 2 * u3) * b +
+      (u3 - u2) * span * slope(i + 1, k)
+    );
+  }) as SitePose;
+}
