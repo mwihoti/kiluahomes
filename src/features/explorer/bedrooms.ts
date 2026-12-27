@@ -1,7 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-type Box = (
+export type Box = (
   c: string,
   x: number,
   y: number,
@@ -12,6 +12,16 @@ type Box = (
   rx?: number,
   ry?: number,
   rz?: number,
+) => void;
+export type Soft = (
+  colour: string,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  angle?: number,
 ) => void;
 type Disc = (
   c: string,
