@@ -81,7 +81,7 @@ export function createVillaViewer(
   const box = architecture(scene);
   const finishes = villaFinishes(finish);
   finishes.apply(scene);
-  const setGate = entrance(scene, box, finish);
+  const setGate = entrance(scene, box, finish, plotTypes[type].extra);
   const clearSight = grounds(
     scene,
     box,
