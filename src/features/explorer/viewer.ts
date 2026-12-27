@@ -52,7 +52,13 @@ export function createVillaViewer(
   const setGate = entrance(scene, box, finish);
   const clearSight = grounds(scene, box, manager, finish);
   let gate = 0,
-    destination = 0;
+    destination = 0,
+    gateTime = 0;
+  function moveGate(open: boolean) {
+    destination = Number(open);
+    gateTime = performance.now();
+    schedule();
+  }
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const controls = new OrbitControls(camera, canvas);
   controls.target.set(0, 3.4, 0);
@@ -89,13 +95,11 @@ export function createVillaViewer(
       if (walk.active()) walk.frame(time);
       else controls.update(dt);
       if (gate !== destination) {
-        const amount = reduced.matches
-          ? 1
-          : Math.min(
-              (walk.active() ? Math.min(0.38, (time - last) / 1000) : dt) *
-                1.15,
-              Math.abs(destination - gate),
-            );
+        // Time the gate independently of the orbit frame cap, including
+        // the first frame after an idle period.
+        const elapsed = Math.max(0, time - gateTime) / 1000;
+        gateTime = time;
+        const amount = reduced.matches ? 1 : Math.min(0.38, elapsed) * 1.15;
         gate =
           amount >= Math.abs(destination - gate)
             ? destination
@@ -105,11 +109,14 @@ export function createVillaViewer(
         if (gate !== destination) schedule();
       }
       last = time;
-      const ratio = walk.moving()
-        ? Math.min(1, 720 / canvas.clientWidth)
-        : moving || controls.autoRotate
-          ? 1
-          : Math.min(2, devicePixelRatio);
+      // Bound fragment work during movement. The last frame restores the
+      // full detail of the still view on both high-DPI and desktop displays.
+      const animating =
+        walk.moving() || moving || controls.autoRotate || gate !== destination;
+      const pixels = Math.max(1, canvas.clientWidth * canvas.clientHeight);
+      const ratio = animating
+        ? Math.min(1, Math.sqrt(320000 / pixels))
+        : Math.min(2, devicePixelRatio, Math.sqrt(2400000 / pixels));
       if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
       clearSight(camera, walk.active() && camera.position.z < 3.9);
       renderer.render(scene, camera);
@@ -168,7 +175,7 @@ export function createVillaViewer(
     controls.autoRotate = false;
     controls.enabled = false;
     active = undefined;
-    destination = 1;
+    moveGate(true);
     canvas.style.cursor = "grab";
     walk.enter();
   }
@@ -252,10 +259,7 @@ export function createVillaViewer(
     enter: () => enter(),
     jump: walk.jump,
     toggle: walk.toggle,
-    gate: (open: boolean) => {
-      destination = Number(open);
-      schedule();
-    },
+    gate: moveGate,
     spin: (enabled: boolean) => {
       if (enabled) active = undefined;
       controls.autoRotate = enabled;
