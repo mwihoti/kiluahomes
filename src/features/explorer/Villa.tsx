@@ -1,4 +1,5 @@
 import { money, villa } from "@/lib/types";
+import { ladder, millions, available } from "@/lib/prices";
 import { asset } from "@/lib/client";
 import type { Open } from "./Nav";
 import SelectionField, { type Selection } from "./Selection";
@@ -7,6 +8,7 @@ export default function Villa(
 ) {
   const { prefix, open, plot } = props;
   const large = prefix === "L";
+  const steps = available(ladder(props.plots, prefix));
   return (
     <div className="form">
       <img
@@ -26,6 +28,12 @@ export default function Villa(
         <div className="summary">
           {props.demo ? "Example price" : "Villa price"}
           <strong>{money(plot.price)}</strong>
+        </div>
+      )}
+      {!plot && steps.length > 0 && (
+        <div className="summary">
+          {props.demo ? "Example prices" : "Prices rise as plots sell"}
+          <strong>{steps.map((s) => millions(s.price)).join(" → ")}</strong>
         </div>
       )}
       <button className="pill" onClick={() => open("Walkthrough")}>
