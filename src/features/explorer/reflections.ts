@@ -63,6 +63,8 @@ function water(sky: T.Texture, time: { value: number }) {
         vec3 base=mix(vec3(.10,.42,.47),vec3(.17,.52,.55),grout)*(.78+.5*caustic);
         float thick=depth/max(.35,-bent.y);
         base*=exp(-vec3(.42,.075,.05)*thick);
+        vec2 inset=vec2(5.4,2.71)-abs(pos.xz-vec2(0.,-15.15));
+        base*=.62+.38*smoothstep(0.,.7,min(inset.x,inset.y));
         vec3 colour=mix(base,sample360(r),fresnel);
         gl_FragColor=vec4(colour,1.);
         #include <colorspace_fragment>
