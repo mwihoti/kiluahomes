@@ -45,3 +45,19 @@ test("stock counts match the published totals", () => {
   assert.deepEqual(stock(ladder(listed, "L")), { left: 12, sold: 2 });
 });
 
+test("deposits and instalments match the published payment plan", () => {
+  const rows = ["S", "L"].flatMap((prefix) =>
+    available(ladder(listed, prefix)).map((tier) => {
+      const terms = plan(tier)!;
+      return [tier.price, terms.deposit, Math.round(terms.monthly)];
+    }),
+  );
+  assert.deepEqual(rows, [
+    [9500000, 1425000, 538333],
+    [12500000, 1875000, 708333],
+    [13500000, 2025000, 765000],
+    [16800000, 2520000, 952000],
+    [18000000, 2700000, 1020000],
+  ]);
+});
+
