@@ -17,7 +17,21 @@ export function bare(x: number, z: number) {
   return Math.max(road, drive, patch, verge * (0.65 + 0.6 * ragged));
 }
 
-export function terrain(scene: T.Scene, manager?: T.LoadingManager) {
+// Rough tufts that have survived between the footpaths of the building site.
+export function rough(x: number, z: number) {
+  const patchy =
+    Math.sin(x * 0.55 + 1.4 * Math.sin(z * 0.43)) +
+    0.7 * Math.sin(z * 0.81 + 1.9 * Math.sin(x * 0.37)) +
+    0.3 * Math.sin(x * 2.7 - z * 3.1);
+  const away = T.MathUtils.smoothstep(Math.hypot(x - 4, z + 2), 22, 34);
+  return 1 - T.MathUtils.smoothstep(patchy + away * 2.4, 0.5, 1.3);
+}
+
+export function terrain(
+  scene: T.Scene,
+  manager?: T.LoadingManager,
+  building = false,
+) {
   const material = new T.MeshStandardMaterial({
     color: "#7d8450",
     roughness: 1,
