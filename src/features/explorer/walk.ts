@@ -11,6 +11,8 @@ export function walkthrough(
   refreshShadow: () => void,
   reduced: MediaQueryList,
 ) {
+  // Input is enabled while garden textures load, before the first render.
+  scene.updateMatrixWorld();
   const door = scene.getObjectByName("front door")!;
   const glazing = scene.children.filter((o) => o.name === "exterior glazing");
   let inside: ReturnType<typeof interior> | undefined;
@@ -176,6 +178,7 @@ export function walkthrough(
       ((clientX - bounds.left) * 2) / bounds.width - 1,
       1 - ((clientY - bounds.top) * 2) / bounds.height,
     );
+    camera.updateMatrixWorld();
     ray.setFromCamera(point, camera);
     if (!touch && !ray.intersectObject(door).length) return false;
     const hit = ray.intersectObjects(

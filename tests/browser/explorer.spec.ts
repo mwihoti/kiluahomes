@@ -165,12 +165,30 @@ for (const touch of [false, true]) {
         }
         for (const room of [
           "Kitchen",
+          "Outdoor laundry",
           "Staircase",
+          "Twin bedroom",
           "Upper walkway",
+          "Guest bedroom",
+          "Main bedroom",
+          "Balcony",
           "Rooftop",
         ]) {
           await button("Next room").click();
           await expect(canvas).toHaveAttribute("data-room", room);
+          if (
+            process.env.NEXT_PUBLIC_LOCAL_MEDIA === "true" &&
+            (room === "Outdoor laundry" || room === "Balcony")
+          ) {
+            await button("Site photo").click();
+            await expect(page.locator(".site-reference")).toHaveAttribute(
+              "src",
+              room === "Balcony" ? "/assets/11.webp" : "/assets/16.webp",
+            );
+            await button("Back to 3D").click();
+          }
+          if (room.endsWith("bedroom"))
+            await expect(button("Site photo")).toHaveCount(0);
         }
         await expect(button("Next room")).toBeDisabled();
         await button("Outside").click();

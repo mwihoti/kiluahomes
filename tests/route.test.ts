@@ -8,10 +8,10 @@ const start: Pose = [0, 5.3, 22.2, 0, -7, 43];
 test("Every stop is on the same continuous route from the gate to above the roof", () => {
   assert.deepEqual(
     rooms.map((room) => room.photo),
-    [10, 8, 13, 12, 11],
+    [10, 8, 16, 13, undefined, 12, undefined, undefined, 11, 20],
   );
   let previous = sample(0, start);
-  for (let i = 1; i <= 2660; i++) {
+  for (let i = 1; i <= rooms.at(-1)!.at * 100; i++) {
     const current = sample(i / 100, start);
     assert.ok(current.every(Number.isFinite));
     const d = current.map((value, index) => Math.abs(value - previous[index]));
@@ -24,7 +24,7 @@ test("Every stop is on the same continuous route from the gate to above the roof
   assert.ok(previous[1] > 9.7);
 });
 
-test("The walking camera clears the doorway, stair treads, landings and roof opening", () => {
+test("Camera clears the kitchen door, stair treads, bedroom furniture and balcony parapet", () => {
   const scene = new T.Scene();
   architecture(scene);
   interior(scene);
@@ -37,8 +37,12 @@ test("The walking camera clears the doorway, stair treads, landings and roof ope
     new T.Vector3(0.5, 0.5, 0.5),
   );
   scene.traverse((item) => {
-    if (!(item instanceof T.Mesh) || !(item.geometry instanceof T.BoxGeometry))
+    if (!(item instanceof T.Mesh)) return;
+    if (item.geometry.type === "RoundedBoxGeometry") {
+      solids.push(new T.Box3().setFromObject(item));
       return;
+    }
+    if (!(item.geometry instanceof T.BoxGeometry)) return;
     if (item instanceof T.InstancedMesh) {
       for (let i = 0; i < item.count; i++) {
         const m = new T.Matrix4();
@@ -48,11 +52,11 @@ test("The walking camera clears the doorway, stair treads, landings and roof ope
       }
     } else solids.push(cube.clone().applyMatrix4(item.matrixWorld));
   });
-  for (let i = 285; i <= 2660; i++) {
+  for (let i = 285; i <= rooms.at(-1)!.at * 100; i++) {
     const [x, y, z] = sample(i / 100, start);
     const body = new T.Box3(
-      new T.Vector3(x - 0.14, y - 1.18, z - 0.14),
-      new T.Vector3(x + 0.14, y + 0.16, z + 0.14),
+      new T.Vector3(x - 0.19, y - 1.18, z - 0.19),
+      new T.Vector3(x + 0.19, y + 0.16, z + 0.19),
     );
     const hit = solids.find((s) => body.intersectsBox(s));
     assert.ok(!hit, "Obstruction at " + i / 100 + " s " + JSON.stringify(hit));
@@ -66,9 +70,8 @@ test("The door clears the camera before entry and closes again on exit", async (
   const door = scene.getObjectByName("front door")!;
   const camera = new T.PerspectiveCamera(43, 2, 0.1, 180);
   camera.position.set(...(start.slice(0, 3) as [number, number, number]));
-  camera.lookAt(0, 2.35, 0);
-  camera.updateMatrixWorld();
-  scene.updateMatrixWorld();
+  camera.lookAt(0, 2.77, 0);
+  // An early pointer can arrive before the first WebGL frame has updated transforms.
   const canvas = {
     getBoundingClientRect: () => ({
       width: 1000,
@@ -86,7 +89,7 @@ test("The door clears the camera before entry and closes again on exit", async (
     () => {},
     { matches: false } as MediaQueryList,
   );
-  assert.equal(walk.pointsAtDoor(500, 273), true);
+  assert.equal(walk.pointsAtDoor(500, 267.5), true);
   assert.equal(walk.pointsAtDoor(60, 100), false);
   walk.enter();
   for (let n = 0; n < 55; n++) {
@@ -96,11 +99,95 @@ test("The door clears the camera before entry and closes again on exit", async (
   assert.ok(camera.position.z < 2.6);
   walk.look(15, 0);
   assert.equal(walk.moving(), false);
-  walk.jump(4);
+  walk.jump(rooms.length - 1);
   assert.equal(camera.position.y, 9.8);
   walk.leave();
   assert.equal(walk.active(), false);
   assert.equal(door.rotation.y, 0);
   assert.equal(camera.fov, 43);
   walk.destroy();
+});
+
+test("The first-floor route stays level through the bedrooms and exits onto the open balcony", () => {
+  const scene = new T.Scene();
+  architecture(scene);
+  interior(scene);
+  scene.updateMatrixWorld();
+  const at = (label: string) => rooms.find((room) => room.label === label)!.at;
+  const eye = (label: string) => {
+    const [x, y, z] = sample(at(label), start);
+    return new T.Vector3(x, y, z);
+  };
+  for (let tick = at("Twin bedroom") * 10; tick <= at("Balcony") * 10; tick++) {
+    const [, y] = sample(tick / 10, start);
+    assert.ok(y > 6 && y < 6.12);
+  }
+  for (const label of [
+    "Outdoor laundry",
+    "Twin bedroom",
+    "Guest bedroom",
+    "Main bedroom",
+    "Balcony",
+  ]) {
+    const origin = eye(label);
+    const floor = new T.Raycaster(
+      origin,
+      new T.Vector3(0, -1, 0),
+    ).intersectObjects(scene.children)[0];
+    assert.ok(
+      floor && floor.distance > 1.46 && floor.distance < 1.65,
+      label + " floor",
+    );
+    const above = new T.Raycaster(
+      origin,
+      new T.Vector3(0, 1, 0),
+    ).intersectObjects(scene.children);
+    if (label.endsWith("bedroom"))
+      assert.ok(above.length > 0, label + " ceiling");
+    else assert.equal(above.length, 0, label + " should open to the sky");
+  }
+  assert.ok(eye("Outdoor laundry").z < eye("Kitchen").z);
+  assert.ok(eye("Balcony").x > eye("Main bedroom").x);
+});
+
+test("The guided walk pauses at every room and finishes above the balcony", async (t) => {
+  const { walkthrough } = await import("../src/features/explorer/walk");
+  const scene = new T.Scene();
+  architecture(scene);
+  const camera = new T.PerspectiveCamera(43, 2, 0.1, 180);
+  camera.position.set(0, 5.3, 22.2);
+  camera.lookAt(0, 2.77, 0);
+  const stops: string[] = [];
+  const walk = walkthrough(
+    scene,
+    camera,
+    {} as HTMLCanvasElement,
+    () => {},
+    (state) => {
+      if (state && !state.travelling) stops.push(rooms[state.index].label);
+    },
+    () => {},
+    { matches: false } as MediaQueryList,
+  );
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  walk.enter();
+  // Emulate a visible tab for the automatic pauses between rooms.
+  Object.defineProperty(globalThis, "document", {
+    value: { hidden: false },
+    configurable: true,
+  });
+  t.after(() => {
+    walk.destroy();
+    Reflect.deleteProperty(globalThis, "document");
+  });
+  for (let ms = 100; ms <= 100000; ms += 100) {
+    t.mock.timers.tick(100);
+    if (walk.moving()) walk.frame(ms);
+  }
+  assert.deepEqual(
+    stops,
+    rooms.map((room) => room.label),
+  );
+  assert.equal(camera.position.y, 9.8);
+  assert.equal(walk.moving(), false);
 });
