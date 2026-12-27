@@ -137,7 +137,7 @@ export function palms(
     stem.castShadow = !far;
     stem.receiveShadow = true;
     tree.add(stem);
-    const n = far ? 12 : 18;
+    const n = far ? 14 : 21;
     const crown = new T.InstancedMesh(far ? distant : leaf, leafMat, n);
     const m = new T.Matrix4();
     for (let j = 0; j < n; j++) {
