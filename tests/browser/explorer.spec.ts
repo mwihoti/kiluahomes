@@ -47,8 +47,31 @@ test("walkthrough and all exterior cameras", async ({ page }) => {
   }
   await expect(page.locator("canvas")).toBeVisible();
   await expect(page.locator(".fallback")).toHaveCount(0, { timeout: 12000 });
+  await expect(page.getByLabel("Camera view")).toHaveValue("Front");
+  await page.getByRole("button", { name: "Open gate" }).click();
+  await expect(page.getByRole("button", { name: "Close gate" })).toBeVisible();
+  if (process.env.NEXT_PUBLIC_LOCAL_MEDIA === "true") {
+    await page.getByRole("button", { name: "Site photos" }).click();
+    await expect(page.locator(".site-reference")).toHaveAttribute(
+      "src",
+      "/assets/14.webp",
+    );
+    await page.getByRole("button", { name: "House front" }).click();
+    await expect(page.locator(".site-reference")).toHaveAttribute(
+      "src",
+      "/assets/9.webp",
+    );
+    await page.getByRole("button", { name: "Back to 3D" }).click();
+  }
   await page.getByLabel("Full screen").click();
-  for (const value of ["Front", "Garden", "Rear", "Above", "Poolside"])
+  for (const value of [
+    "Entrance",
+    "Front",
+    "Garden",
+    "Rear",
+    "Above",
+    "Poolside",
+  ])
     await page.getByLabel("Camera view").selectOption(value);
   await page.getByRole("button", { name: "Spin" }).click();
   await page.getByRole("button", { name: "Reset" }).click();

@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Plus, Minus, RotateCcw, Orbit } from "lucide-react";
+import { asset, hasMedia } from "@/lib/client";
+import { Camera, Plus, Minus, RotateCcw, Orbit } from "lucide-react";
 import { presets, type View } from "./angles";
 import type { createVillaViewer } from "./viewer";
 export default function Model({ photos }: { photos: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null),
     viewer = useRef<ReturnType<typeof createVillaViewer> | null>(null);
-  const [preset, choose] = useState<View>("Poolside");
+  const [open, setOpen] = useState(false);
+  const [reference, compare] = useState<14 | 9>();
+  function gate(value: boolean) {
+    setOpen(value);
+    viewer.current?.gate(value);
+  }
+  const [preset, choose] = useState<View>("Front");
   const [spinning, set] = useState(false),
     [state, load] = useState("loading");
   useEffect(() => {
@@ -35,14 +42,16 @@ export default function Model({ photos }: { photos: () => void }) {
   }
   function reset() {
     spin(false);
-    choose("Poolside");
-    viewer.current?.view("Poolside");
+    choose("Front");
+    compare(undefined);
+    gate(false);
+    viewer.current?.view("Front");
   }
   return (
     <>
       <div className="model">
         <canvas
-          tabIndex={0}
+          tabIndex={reference ? -1 : 0}
           aria-label="Rotate with arrow keys. Use plus and minus to zoom."
           ref={canvas}
           onKeyDown={(e) => {
@@ -72,15 +81,69 @@ export default function Model({ photos }: { photos: () => void }) {
             )}
           </div>
         )}
-        <span className="caption">Illustrative model</span>
+        {reference && (
+          <img
+            className="site-reference"
+            src={asset(reference)}
+            alt={
+              reference === 14
+                ? "Timber entrance gate"
+                : "Villa front during construction"
+            }
+          />
+        )}
+        {state === "ready" && (
+          <div className="arrival-options">
+            {!reference && (
+              <button
+                aria-pressed={open}
+                onClick={() => {
+                  spin(false);
+                  const arrival = preset === "Entrance" ? "Entrance" : "Front";
+                  choose(arrival);
+                  viewer.current?.view(arrival);
+                  gate(!open);
+                }}
+              >
+                {open ? "Close gate" : "Open gate"}
+              </button>
+            )}
+            {hasMedia && (
+              <>
+                <button
+                  onClick={() => {
+                    spin(false);
+                    compare(reference ? undefined : 14);
+                  }}
+                >
+                  <Camera size={16} />
+                  {reference ? "Back to 3D" : "Site photos"}
+                </button>
+                {reference && (
+                  <button onClick={() => compare(reference === 14 ? 9 : 14)}>
+                    {reference === 14 ? "House front" : "Front gate"}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        )}
+        <span className="caption">
+          {reference === 14
+            ? "Entrance gate · Site photo"
+            : reference === 9
+              ? "Villa front · Under construction"
+              : "Illustrative model"}
+        </span>
       </div>
-      <div className="row controls">
+      <div className="row controls" inert={!!reference || state !== "ready"}>
         <select
           aria-label="Camera view"
           value={preset}
           onChange={(e) => {
             spin(false);
             choose(e.target.value as View);
+            gate(e.target.value === "Entrance");
             viewer.current?.view(e.target.value as View);
           }}
         >
