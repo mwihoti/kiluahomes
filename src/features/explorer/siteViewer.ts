@@ -288,5 +288,26 @@ export function createSiteViewer(
       controls.update();
       schedule();
     },
+    destroy() {
+      dead = true;
+      clearTimeout(fallback);
+      cancelAnimationFrame(raf);
+      resize.disconnect();
+      watch.disconnect();
+      events.abort();
+      controls.dispose();
+      scene.traverse((item) => {
+        if (item instanceof T.InstancedMesh) item.dispose();
+        if (item instanceof T.Mesh) {
+          item.geometry.dispose();
+          item.material.map?.dispose();
+          item.material.dispose();
+        }
+      });
+      sky?.dispose();
+      sun.shadow.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
   };
 }
