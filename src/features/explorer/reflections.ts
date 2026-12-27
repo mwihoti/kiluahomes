@@ -188,3 +188,25 @@ function skyDome(radius: number, map: T.Texture | null = null) {
   sky.rotation.y = rotation;
   return sky;
 }
+
+// Light surfaces from the same sky that appears behind and in the windows.
+export function skyLight(renderer: T.WebGLRenderer, texture: T.Texture) {
+  const studio = new T.Scene(),
+    dome = skyDome(10, texture);
+  studio.add(dome);
+  // Sunlit sand and pale paving bounce warmer light than the source field.
+  const floor = new T.Mesh(
+    new T.CircleGeometry(9, 32).rotateX(-Math.PI / 2),
+    new T.MeshBasicMaterial({ color: "#a89a7c", toneMapped: false }),
+  );
+  floor.position.y = -0.7;
+  studio.add(floor);
+  const generator = new T.PMREMGenerator(renderer);
+  const target = generator.fromScene(studio, 0.03);
+  generator.dispose();
+  for (const item of [dome, floor]) {
+    item.geometry.dispose();
+    item.material.dispose();
+  }
+  return target;
+}
