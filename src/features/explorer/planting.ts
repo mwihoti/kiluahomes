@@ -226,6 +226,10 @@ export function planting(
     if (plot.pool && ax < 6.1 && z < -11.8 && z > -18.6) continue;
     if (x > 6.1 && x < 7.5 && z > -12.7 && z < 6.9) continue;
     if (ax < 3.45 && z > 4.6 && z < 11) continue;
+    // Keep paving and decks clear on each plot.
+    if (plot.extra && x > 3 && x < 14.2 && z > 4.9 && z < 9.4) continue;
+    if (plot.extra && x > 7.4 && x < 13.4 && z > -18 && z < -11.2) continue;
+    if (!plot.pool && x < -0.9 && x > -5.4 && z > -12.6 && z < -9.2) continue;
     const sand = bare(x, z);
     if (sand > 0.35 + 0.55 * random()) continue;
     tuft(x, z, 0.06 + 0.13 * random() * (1.3 - sand), sand * 1.2);
