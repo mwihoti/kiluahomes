@@ -183,6 +183,7 @@ function skyDome(radius: number, map: T.Texture | null = null) {
       map,
       fog: false,
       depthWrite: false,
+      toneMapped: false,
     }),
   );
   sky.rotation.y = rotation;

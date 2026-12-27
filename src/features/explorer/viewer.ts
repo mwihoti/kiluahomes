@@ -5,6 +5,9 @@ import { architecture } from "./architecture";
 import { entrance } from "./entrance";
 import { villaFinishes } from "./finishes";
 import { surfaces } from "./surfaces";
+import { skyLight } from "./reflections";
+import { limited, pace } from "./pace";
+import { batch } from "./batch";
 import { grounds } from "./grounds";
 import { frontTargetHeight, presets, type View } from "./angles";
 import { walkthrough } from "./walk";
@@ -19,6 +22,8 @@ export function createVillaViewer(
   scene.background = new T.Color("#b4dcf4");
   scene.fog = new T.Fog("#b9cbd6", 38, 190);
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+  const modest = limited(renderer);
+  renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
