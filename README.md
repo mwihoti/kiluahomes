@@ -39,9 +39,13 @@ The public Git repository excludes the original review photos and brochure. The 
 ![Illustrative model of the villa front with the timber entrance gate](docs/front-gate.png)
 
 - Drag through a 12-stop photo circle from the timber gate to the terrace. Jump to a stop, play the sequence or switch to the gallery. These separate construction views cannot reconstruct a continuous photographic panorama. Seamless room views require overlapping captures from each viewpoint.
-- Select **3D exterior** for the timber gate. Choose **Open gate** or the **Entrance** camera to see the front door. With local photos installed, **Site photos** compares the gate and front elevation. Orbit the shared Three.js exterior with pointer, touch or arrow keys. Pinch or use plus and minus to zoom. Home resets the camera. The six views, spin control and full-screen mode work independently of the gallery.
+- Select **3D exterior** and tap the timber **front door on the house** or choose **Enter villa**. The gate and front door open automatically. The guided camera visits the lounge, kitchen, staircase, upper walkway and rooftop terrace. Room positions and finishes are illustrative. The source photos document construction.
+- Drag or use the arrow keys to look around and pause the walk. Pinch or use plus and minus to zoom. Choose **Walk** to continue, select a room to jump there or use **Outside** to return to the gate. With reduced motion enabled, entering takes you straight to the living room. You can explore one stop at a time or explicitly play the walk.
+- With local media installed, **Site photos** shows the gate and front elevation. Inside, select **Site photo** at any stop to see its reference image. Choose **Back to 3D** to keep exploring.
 - Choose a plot on the master plan or from the list. The calculator, enquiry, sharing and reload use the same code. Sold or stale offers require an explicit alternatives request. All sandbox prices are examples.
 - Use fictional details to request a visit or callback. The server records attribution, consent and jobs in one transaction before returning a receipt. A visit remains pending until staff confirm.
+
+[Living room view](docs/living-room.png) · [Rooftop view](docs/rooftop.png)
 
 ## Marketing CRM
 
