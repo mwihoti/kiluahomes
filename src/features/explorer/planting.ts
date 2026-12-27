@@ -214,11 +214,11 @@ export function planting(
   // Broken clumps of broad-leaf plants under the palms, clear of the road.
   for (let i = 0; i < 96; i++) {
     const angle = i * 2.4,
-      radius = 20 + random() * 17;
+      radius = 19 + random() * 16;
     const x = radius * Math.sin(angle),
       z = radius * Math.cos(angle);
     if (
-      (z > 14 && (z < 29 || Math.abs(x) < 7)) ||
+      (z > 13 && (z < 29 || Math.abs(x) < 7)) ||
       (z < -14 && Math.abs(x) < 10)
     )
       continue;
