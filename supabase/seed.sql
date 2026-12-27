@@ -24,7 +24,8 @@ from (values
  ('S04',7900000,'sold'),
  ('S05',9500000,'available'),
  ('S06',9500000,'available'),
- ('S07',12500000,'available')
+ ('S07',12500000,'available'),
+ ('S08',12500000,'available')
 ) l(code,price,status)
 where p.development='vipingo' and p.code=l.code
 and (p.reviewer='sandbox' or (p.reviewer is null and p.version=1));
