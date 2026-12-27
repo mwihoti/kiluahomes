@@ -12,7 +12,7 @@ The villa reuses the plaster and teak maps at a consistent scale. The viewer gen
 
 ## Asset credits
 
-The source assets are available under [Poly Haven’s CC0 licence](https://polyhaven.com/license). The viewer uses resized and compressed copies, with colour adjustment for the render finish and the shrub’s transparency mask merged into the leaf texture.
+The source assets are available under [Poly Haven’s CC0 licence](https://polyhaven.com/license). The viewer uses resized and compressed copies, with colour adjustment for the render finish. The leaf texture arranges the photographed leaves into two sprigs and two dense boughs with a transparent background.
 
 | Local file | Source | Creator |
 | --- | --- | --- |
