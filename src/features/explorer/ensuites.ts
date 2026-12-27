@@ -115,6 +115,8 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
         0.028,
       );
     }
+    for (let i = 1; i < 7; i++)
+      part("#c6cbc3", 1.1, i * 0.4, 3.09, 1.82, 0.004, 0.012);
   }
   return (camera: T.Vector3) => {
     for (const place of doors) place(camera);
