@@ -114,6 +114,7 @@ export function createVillaViewer(
   controls.maxDistance = 48;
   controls.maxPolarAngle = Math.PI / 2 - 0.02;
   controls.autoRotateSpeed = 1.4;
+  const budget = pace(modest ? 0.4 : 1);
   let raf = 0,
     visible = true,
     dead = false,
@@ -157,14 +158,26 @@ export function createVillaViewer(
         if (gate !== destination) schedule();
       }
       last = time;
-      // Bound fragment work during movement. The last frame restores the
-      // full detail of the still view on both high-DPI and desktop displays.
+      // Keep movement as sharp as the device can sustain. The last frame
+      // restores the full detail of the still view.
       const animating =
         walk.moving() || moving || controls.autoRotate || gate !== destination;
       const pixels = Math.max(1, canvas.clientWidth * canvas.clientHeight);
+      const sharpest = Math.min(
+        1.5,
+        Math.max(1, devicePixelRatio),
+        Math.sqrt(1500000 / pixels),
+      );
       const ratio = animating
-        ? Math.min(1, Math.sqrt(320000 / pixels))
-        : Math.min(2, devicePixelRatio, Math.sqrt(2400000 / pixels));
+        ? Math.sqrt(budget.pixels(time, sharpest ** 2 * pixels) / pixels)
+        : modest
+          ? Math.min(1, Math.sqrt(500000 / pixels))
+          : Math.min(
+              2,
+              Math.max(1.5, devicePixelRatio),
+              Math.sqrt(2800000 / pixels),
+            );
+      if (!animating) budget.rest();
       if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
       clearSight(
         camera,
