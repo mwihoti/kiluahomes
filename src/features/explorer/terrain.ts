@@ -83,6 +83,8 @@ export function terrain(scene: T.Scene, manager?: T.LoadingManager) {
           smoothstep(17.,16.,field.y)*smoothstep(.4,.1,abs(abs(field.x)-.85));
         dirt*=1.+.13*min(1.,tracks);
         vec3 land=mix(turf,dirt,sand);
+        // The canopy keeps the outer garden in shade.
+        land*=1.-.5*smoothstep(19.,30.,length(field)+ragged*3.)*(1.-sand*.7);
         diffuseColor.rgb=land;
         `,
       );
