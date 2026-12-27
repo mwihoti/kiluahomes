@@ -39,13 +39,13 @@ The public Git repository excludes the original review photos and brochure. The 
 ![Illustrative model of the villa front with the timber entrance gate](docs/front-gate.png)
 
 - Drag through a 12-stop photo circle from the timber gate to the terrace. Jump to a stop, play the sequence or switch to the gallery. These separate construction views cannot reconstruct a continuous photographic panorama. Seamless room views require overlapping captures from each viewpoint.
-- Select **3D exterior** and tap the timber **front door on the house** or choose **Enter villa**. The gate and front door open automatically. The guided camera visits the lounge, kitchen, staircase, upper walkway and rooftop terrace. Room positions and finishes are illustrative. The source photos document construction.
+- Select **3D exterior** and tap the timber **front door on the house** or choose **Enter villa**. The gate and front door open automatically. The camera follows the kitchen door out to the laundry courtyard, then returns inside to the stairs. Upstairs, explore the twin, guest and main bedrooms and step onto the tiled balcony. The camera rises outdoors for a rooftop view. Room positions and finishes are illustrative.
 - Drag or use the arrow keys to look around and pause the walk. Pinch or use plus and minus to zoom. Choose **Walk** to continue, select a room to jump there or use **Outside** to return to the gate. With reduced motion enabled, entering takes you straight to the living room. You can explore one stop at a time or explicitly play the walk.
-- With local media installed, **Site photos** shows the gate and front elevation. Inside, select **Site photo** at any stop to see its reference image. Choose **Back to 3D** to keep exploring.
+- With local media installed, choose **Rear** and **Site photos** to see the rear elevation in image 16. The same photo is available at **Outdoor laundry**. At **Balcony**, **Site photo** shows the tiled terrace in image 11. Bedrooms have no corresponding construction photos. Choose **Back to 3D** to keep exploring.
 - Choose a plot on the master plan or from the list. The calculator, enquiry, sharing and reload use the same code. Sold or stale offers require an explicit alternatives request. All sandbox prices are examples.
 - Use fictional details to request a visit or callback. The server records attribution, consent and jobs in one transaction before returning a receipt. A visit remains pending until staff confirm.
 
-[Living room view](docs/living-room.png) · [Rooftop view](docs/rooftop.png) · [Garden and panorama credits](docs/coast.md)
+[Rear view](docs/rear-view.png) · [Living room](docs/living-room.png) · [Outdoor laundry](docs/laundry.png) · [Upstairs](docs/walkway.png) · [Main bedroom](docs/main-bedroom.png) · [Balcony](docs/balcony.png) · [Rooftop](docs/rooftop.png) · [Garden and panorama credits](docs/coast.md)
 
 ## Marketing CRM
 

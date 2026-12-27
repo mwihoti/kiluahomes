@@ -33,8 +33,8 @@ See the [marketing guide](marketing.md) for the sandbox workflow. These checks u
 
 ## Door and rooftop walkthrough
 
-On the 3D exterior, drag over the door and check that the camera orbits. Select **Reset** and tap the wooden front door. The gate opens, the camera approaches the porch and the door swings clear before the camera crosses the threshold. With motion enabled, let the tour continue through the lounge and kitchen, around the stair landing and along the upper walkway to the roof.
+On the 3D exterior, drag over the door and check that the camera orbits. Select **Reset** and tap the wooden front door. The gate opens, the camera approaches the porch and the door swings clear before the camera crosses the threshold. With motion enabled, follow the kitchen door into the open laundry courtyard. The camera returns inside, climbs one staircase, then visits the twin room, covered walkway, guest bedroom, main bedroom and balcony. Check that the camera only starts rising to the rooftop once outside.
 
-To inspect a room, drag to pause and look around. Choose **Site photo** to compare the scene with the supplied construction photograph when local media is enabled. Select **Back to 3D** to return to the same camera position. Check that **Outside** resets the gate and door and restores exterior orbit controls. With reduced motion enabled, the initial tap goes directly to the lounge and room selection is manual.
+To inspect a room, drag to pause and look around. With local media installed, choose **Site photo** at the laundry and balcony to check images 16 and 11 respectively. The bedrooms have no photo button. Select **Back to 3D** to return to the same camera position. Check that **Outside** resets the gate and door and restores exterior orbit controls. With reduced motion enabled, the initial tap goes directly to the lounge and room selection is manual.
 
 The route tests check the camera's continuity and clearance against the main structure. Browser tests exercise the door and room selector with mouse and emulated touch input. The layout, furnishings and route between photographed views are illustrative.
