@@ -27,13 +27,21 @@ export function laundry(scene: T.Scene, box: ReturnType<typeof architecture>) {
   block(white, -0.28, 2.04, -9.27, 0.18, 3, 1.74);
   block(white, 2.57, 0.99, -10.05, 5.86, 0.9, 0.19);
   block(white, 2.57, 3.44, -10.05, 5.86, 0.21, 0.19);
+  // The top and bottom of each pier join solid masonry.
+  const openEnds = new T.BoxGeometry();
+  openEnds.setIndex(
+    Array.from(openEnds.index!.array).filter(
+      (i) => openEnds.attributes.normal.getY(i) === 0,
+    ),
+  );
   for (const [x, w] of [
     [0.05, 0.84],
     [1.97, 0.27],
     [3.55, 0.25],
     [5.15, 0.55],
   ]) {
-    block(white, x, 2.39, -10.05, w, 1.91, 0.19);
+    const pier = block(white, x, 2.39, -10.05, w, 1.91, 0.19);
+    pier.geometry = openEnds;
   }
   for (const z of [-9.94, -8.41])
     block(
