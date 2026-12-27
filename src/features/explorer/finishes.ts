@@ -22,3 +22,28 @@ for (const [material, colours] of Object.entries({
 export function finishFor(colour: string) {
   return palette.get(colour) ?? "matte";
 }
+
+// Alternating warp and weft, with a little unevenness in the spun thread.
+function weave() {
+  const n = 256,
+    data = new Uint8Array(n * n);
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const warp = ((x >> 3) + (y >> 3)) % 2;
+      const u = warp ? x : y,
+        v = warp ? y : x;
+      const thread = Math.sin((((u % 8) + 0.5) * Math.PI) / 8);
+      data[x + y * n] =
+        140 +
+        thread * 77 +
+        17 * Math.sin(v * 1.5) +
+        14 * Math.sin(73 * x + 13 * y);
+    }
+  const map = new T.DataTexture(data, n, n, T.RedFormat);
+  map.wrapS = map.wrapT = T.RepeatWrapping;
+  map.generateMipmaps = true;
+  map.minFilter = T.LinearMipmapLinearFilter;
+  map.magFilter = T.LinearFilter;
+  map.needsUpdate = true;
+  return map;
+}
