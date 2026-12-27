@@ -15,6 +15,15 @@ export function leafMaterial(glow = 0.4, cards = true) {
       "uniform float glow;\n" +
       shader.fragmentShader
         .replace(
+          "#include <map_fragment>",
+          `#ifdef USE_MAP
+            vec4 leaf = texture2D(map, vMapUv);
+            // Transparent texels are black, so undo their share at the edge.
+            leaf.rgb /= max(leaf.a, 0.12);
+            diffuseColor *= leaf;
+          #endif`,
+        )
+        .replace(
           "#include <lights_fragment_end>",
           `#include <lights_fragment_end>
           // Leaves see the sky even where the walls need little ambient light.
