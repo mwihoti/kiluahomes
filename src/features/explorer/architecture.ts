@@ -1,3 +1,4 @@
+import { suites, suiteDepth, doorway } from "./suites";
 import { laundry } from "./laundry";
 import * as T from "three";
 import type { Finish } from "./surfaces";
@@ -91,15 +92,15 @@ export function architecture(scene: T.Scene, finish?: Finish) {
     );
     const edge = side === 1 ? -4.2 : -8.4;
     const middle = (edge + 2.26) / 2;
-    // Side windows clear the headboards on the bedroom walls.
-    const upstairs =
-      side === 1
-        ? [[-2.09, 0.54, 5.35]]
-        : [
-            [-7.55, 1.13, 5.35],
-            [-4.98, 1.13, 5.35],
-            [-1.93, 1.72, 5.98],
-          ];
+    const doors = suites
+      .filter((s) => s.side === side)
+      .map((s) => s.start + s.direction * doorway);
+    const windows = side === 1 ? [-3.55] : [-4.6, -3.55];
+    const cuts = doors.map((z) => [z - middle, 1.08, 4.46, 7.01]);
+    for (const z of windows) {
+      cuts.push([z - middle, 0.66, 5.45, 7.16]);
+      windowAt(side * 5.51, 6.305, z, 0.66, 1.71, (side * Math.PI) / 2, 1);
+    }
     wall(
       side * 5.41,
       middle,
@@ -107,20 +108,10 @@ export function architecture(scene: T.Scene, finish?: Finish) {
       4.46,
       7.76,
       -Math.PI / 2,
-      upstairs.map(([z, w, sill]) => [z - middle, w, sill, 7.13]),
+      cuts.sort((a, b) => a[0] - b[0]),
     );
     for (const z of lower)
       windowAt(side * 5.51, 2.46, z, 1.45, 1.88, (side * Math.PI) / 2, 2);
-    for (const [z, w, sill] of upstairs)
-      windowAt(
-        side * 5.51,
-        (7.13 + sill) / 2,
-        z,
-        w,
-        7.13 - sill,
-        (side * Math.PI) / 2,
-        1,
-      );
   }
   // The rear steps down over the utility door, with paired openings in the tall wing (photo 16).
   const rearWindows = [
