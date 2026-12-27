@@ -39,4 +39,16 @@ export function outdoor(
     table(-3.1, -10.9, 1.6);
     return;
   }
+  // A side court opens off the driveway for two more cars.
+  for (let i = 0; i < 9; i++)
+    for (let j = 0; j < 7; j++)
+      box(
+        (i + 2 * j) % 5 < 2 ? "#d5cbb6" : "#dcd2be",
+        3.85 + i * 1.2,
+        0.02,
+        5.35 + j * 0.6,
+        1.18,
+        0.07,
+        0.58,
+      );
 }
