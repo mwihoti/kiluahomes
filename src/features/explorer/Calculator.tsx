@@ -7,8 +7,8 @@ export default function Calculator(
   props: Selection & { open: Open; demo: boolean },
 ) {
   const p = props.plot;
-  const [pct, setPct] = useState(p?.minimum || 10),
-    [months, setMonths] = useState(p?.months || 18);
+  const [pct, setPct] = useState(p?.minimum || 15),
+    [months, setMonths] = useState(p?.months || 15);
   const terms =
     p?.price && p.months && p.minimum && p.status === "available"
       ? payments(p.price, pct, months)
