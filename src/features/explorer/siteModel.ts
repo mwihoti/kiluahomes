@@ -206,4 +206,22 @@ export function siteModel(
 
   // The neighbouring slab with its columns and starter bars.
   box(slab, 11.8, 0.05, -3.2, 9, 0.16, 13);
+  for (const x of [7.75, 11.9, 15.8])
+    for (const z of [2.8, -1.3, -5.4, -9.2]) {
+      const height = 2.85 + random() * 0.25;
+      const column = box(cement, x, height / 2, z, 0.25, height, 0.25);
+      column.rotation.y = (random() - 0.5) * 0.05;
+      for (const a of [-1, 1])
+        for (const b of [-1, 1])
+          rod(
+            [x + a * 0.08, height - 0.05, z + b * 0.08],
+            [
+              x + a * 0.08 + (random() - 0.5) * 0.09,
+              height + 0.65 + random() * 0.3,
+              z + b * 0.08 + (random() - 0.5) * 0.09,
+            ],
+            0.011,
+            steel,
+          );
+    }
 }
