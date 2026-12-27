@@ -121,6 +121,14 @@ export default function Prices(
         {props.demo ? "Preview prices for testing. " : ""}
         Excludes upgrades, financing, legal and survey costs.
       </small>
+      <div className="summary">
+        <button className="link" onClick={() => props.open("Calculator")}>
+          Payment calculator
+        </button>
+        <button className="pill" onClick={() => props.open("Visit")}>
+          Book a visit
+        </button>
+      </div>
     </div>
   );
 }
