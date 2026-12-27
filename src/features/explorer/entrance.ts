@@ -77,10 +77,6 @@ export function entrance(
     box(stone, side * 7.45, 1.32, z, 7.45, 0.095, 0.41);
     box("#c7b9a0", side * 3.3, 0.029, 9.3, 0.2, 0.085, 10.5);
   }
-  const drive = box("#c6b797", 0, 0, 14.1, 6.45, 0.06, 20);
-  finish?.(drive.material, "sand", 1.35, 4.2, 2.6);
-  const road = box("#baa785", 0, 0, 22, 140, 0.09, 9);
-  finish?.(road.material, "sand", 28, 1.8, 2.55);
   for (let i = 0; i < 10; i++) {
     for (let j = 0; j < 5; j++) {
       box(
