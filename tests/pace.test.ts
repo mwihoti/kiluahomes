@@ -19,3 +19,13 @@ test("Movement draws every pixel when the display keeps up", () => {
     900000,
   );
 });
+
+test("Movement drops to a sustainable size when pixels are the limit", () => {
+  for (const full of [850000, 1500000]) {
+    const pixels = run((n) => (n / full) * 60, full);
+    assert.ok(pixels < full && pixels >= 320000);
+    assert.ok((pixels / full) * 60 <= 36.1);
+  }
+  const least = run((n) => n / 1000, 900000);
+  assert.ok(least >= 320000 && least < 340000);
+});
