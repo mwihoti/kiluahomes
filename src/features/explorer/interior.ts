@@ -1,4 +1,5 @@
 import * as T from "three";
+import { finishFor } from "./finishes";
 import { bedrooms } from "./bedrooms";
 
 // Tile joints are drawn in world units, including where a slab is divided by a stair opening.
@@ -84,8 +85,7 @@ export function interior(scene: T.Scene) {
   floor(-0.49, 2.2, -3.96, -2.55, 2.505);
   floor(-5.61, 5.61, -4.36, 2.42, 8.18, true);
   floor(-5.61, -0.38, -8.52, -4.36, 8.18, true);
-  const matrices: T.Matrix4[] = [],
-    colors: T.Color[] = [];
+  const batches = new Map<string, { matrix: T.Matrix4; color: T.Color }[]>();
   function box(
     color: string,
     x: number,
@@ -100,8 +100,12 @@ export function interior(scene: T.Scene) {
   ) {
     const m = new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz));
     m.scale(new T.Vector3(w, h, d)).setPosition(x, y, z);
-    matrices.push(m);
-    colors.push(new T.Color(color));
+    const finish = finishFor(color);
+    if (!batches.has(finish)) batches.set(finish, []);
+    batches.get(finish)!.push({
+      matrix: m,
+      color: new T.Color(finish === "plaster" ? "#fbfbfb" : color),
+    });
   }
   // Stair flights rise from the centre of the living room to the covered passage.
   function flight(
@@ -386,17 +390,21 @@ export function interior(scene: T.Scene) {
     box("#a76c45", 4.69 + i * 0.127, 8.68, -1.43, 0.115, 0.069, 4.04);
   for (let i = -1; i < 2; i++)
     box("#efdebb", 4.98, 8.786, -1.43 + i * 1.27, 0.73, 0.149, 1.224);
-  const solids = new T.InstancedMesh(
-    new T.BoxGeometry(),
-    new T.MeshStandardMaterial(),
-    matrices.length,
-  );
-  matrices.forEach((matrix, i) => {
-    solids.setMatrixAt(i, matrix);
-    solids.setColorAt(i, colors[i]);
-  });
-  solids.castShadow = solids.receiveShadow = true;
-  rooms.add(solids);
+  for (const [name, batch] of batches) {
+    const material = new T.MeshStandardMaterial();
+    material.name = name;
+    const solids = new T.InstancedMesh(
+      new T.BoxGeometry(),
+      material,
+      batch.length,
+    );
+    batch.forEach(({ matrix, color }, i) => {
+      solids.setMatrixAt(i, matrix);
+      solids.setColorAt(i, color);
+    });
+    solids.castShadow = solids.receiveShadow = true;
+    rooms.add(solids);
+  }
   for (const [x, y, z, power] of [
     [-2.6, 3.48, 0.24, 15],
     [3.7, 3.43, -5.38, 19],
