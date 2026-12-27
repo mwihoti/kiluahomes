@@ -83,7 +83,11 @@ export function walkthrough(
           update();
           schedule();
         },
-        rooms[index].label === "Staircase" ? 2500 : 4000,
+        rooms[index].label.endsWith("wardrobe") ||
+          rooms[index].label === "Staircase" ||
+          rooms[index].label === "Wash station"
+          ? 2500
+          : 4000,
       );
   }
   function enter() {
