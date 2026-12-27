@@ -25,7 +25,7 @@ export function createVillaViewer(
   const modest = limited(renderer);
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFShadowMap;
+  renderer.shadowMap.type = modest ? T.BasicShadowMap : T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   const sun = new T.DirectionalLight("#fff0dc", 2.44);
@@ -37,7 +37,7 @@ export function createVillaViewer(
     top: 25,
     bottom: -25,
   });
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(modest ? 1024 : 4096);
   sun.shadow.bias = -0.00018;
   sun.shadow.normalBias = 0.024;
   scene.add(new T.HemisphereLight("#e1efff", "#f7efe4", 1.86), sun);
