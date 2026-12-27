@@ -7,6 +7,7 @@ export function entrance(
   scene: T.Scene,
   box: ReturnType<typeof architecture>,
   finish?: Finish,
+  extra = 0,
 ) {
   const hinges: T.Group[] = [];
   const z = 10.6,
@@ -55,9 +56,10 @@ export function entrance(
     box(iron, -side * (span - 0.13), 1.02, 0.14, 0.045, 0.42, 0.06, leaf);
     box(stone, side * 3.52, 1.055, z, 0.54, 2.18, 0.6);
     box("#beb9ae", side * 3.52, 2.17, z, 0.6, 0.09, 0.69);
-    box("#c9c3b5", side * 7.3, 0.63, z, 7.08, 1.32, 0.28);
+    const more = side > 0 ? extra : 0;
+    box("#c9c3b5", side * (7.3 + more / 2), 0.63, z, 7.08 + more, 1.32, 0.28);
     for (let row = 0; row < 6; row++) {
-      for (let i = 0; i < 17; i++) {
+      for (let i = 0; i < 17 + Math.ceil(more / 0.41); i++) {
         const shift = (row % 2) * 0.2;
         const x = 3.79 + i * 0.41 + shift;
         const block = box(
@@ -75,7 +77,7 @@ export function entrance(
         }
       }
     }
-    box(stone, side * 7.45, 1.32, z, 7.45, 0.095, 0.41);
+    box(stone, side * (7.45 + more / 2), 1.32, z, 7.45 + more, 0.095, 0.41);
     box("#c7b9a0", side * 3.3, 0.029, 7.4, 0.2, 0.085, 6.2);
   }
   for (let i = 0; i < 10; i++) {
