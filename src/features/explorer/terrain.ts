@@ -103,6 +103,12 @@ export function terrain(
         // Packed wheel tracks along the road and up to the gate.
         float tracks=smoothstep(.45,.1,abs(abs(field.y-22.)-.95))+
           smoothstep(17.,16.,field.y)*smoothstep(.4,.1,abs(abs(field.x)-.85));
+        #ifdef BUILDING
+          tracks=0.;
+          turf*=vec3(.72,.66,.7);
+          // Trodden grey spoil near the walls, warmer sand further out.
+          dirt=mix(dirt,vec3(grain)*vec3(2.2,2.05,1.85),.55*(1.-smoothstep(4.,13.,length(field-vec2(4.,0.)))));
+        #endif
         dirt*=1.+.13*min(1.,tracks);
         vec3 land=mix(turf,dirt,sand);
         // The canopy keeps the outer garden in shade.
