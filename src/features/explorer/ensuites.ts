@@ -136,6 +136,9 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
     part(brass, 1.48, 2.08, 2.13, 1.09, 0.027, 0.024);
     // Concealed cistern, flush plate and a rounded ceramic pan with a raised rim.
     part("#e5e0d5", 1.947, 0.62, 1.57, 0.15, 1.2, 0.88);
+    part(brass, 1.865, 0.969, 1.57, 0.022, 0.15, 0.25);
+    for (const v of [1.516, 1.624])
+      part("#e2c693", 1.846, 0.969, v, 0.02, 0.094, 0.083);
   }
   return (camera: T.Vector3) => {
     for (const place of doors) place(camera);
