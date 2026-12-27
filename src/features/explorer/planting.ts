@@ -207,10 +207,10 @@ export function planting(
           0.5 * random() + 0.38,
         );
     }
-    for (let i = 0; i < 9; i++)
+    for (let i = 0; i < 9 + Math.ceil(extra / 0.88); i++)
       shrub(
         side * (0.48 + i * 0.88),
-        -19.7 - random(),
+        plot.rear - random(),
         0.84 + 1.3 * random(),
         i % 5 === 0,
       );
