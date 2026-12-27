@@ -152,6 +152,8 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
     );
     seat.rotation.x = Math.PI / 2;
     seat.scale.x = 1.42;
+    // Timber vanity and a backlit mirror.
+    part(oak, 1.763, 0.55, 0.56, 0.505, 0.528, 0.951);
   }
   return (camera: T.Vector3) => {
     for (const place of doors) place(camera);
