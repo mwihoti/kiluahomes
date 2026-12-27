@@ -1,6 +1,7 @@
 import { mixer } from "./plumbing";
 import * as T from "three";
 import { finishFor } from "./finishes";
+import { upholstery } from "./upholstery";
 import { bedrooms } from "./bedrooms";
 
 // Tile joints are drawn in world units, including where a slab is divided by a stair opening.
@@ -296,8 +297,13 @@ export function interior(scene: T.Scene) {
   box("#bdab88", -3.18, 0.568, -0.67, 3.67, 0.022, 3.88);
   for (const x of [-4.89, -1.47])
     box("#886643", x, 0.582, -0.67, 0.04, 0.008, 3.8);
-  box(wood, -4.54, 0.72, -0.6, 1.04, 0.26, 3.15);
-  box("#e6d6bc", -4.88, 1.07, -0.6, 0.29, 0.82, 3.13);
+  const cushion = upholstery(rooms);
+  for (const z of [-2.13, 0.93]) {
+    for (const x of [-4.9, -4.16]) box(dark, x, 0.644, z, 0.075, 0.138, 0.075);
+    cushion("#e6d6bc", -4.52, 1.003, z, 1.05, 0.615, 0.165);
+  }
+  box(wood, -4.54, 0.762, -0.6, 1.04, 0.139, 3.21);
+  cushion("#e6d6bc", -4.88, 1.07, -0.6, 0.29, 0.82, 3.13);
   for (let i = -1; i <= 1; i++) {
     box("#f4e8d3", -4.434, 0.96, -0.6 + i * 0.99, 0.84, 0.25, 0.972);
     box(
