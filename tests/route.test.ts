@@ -50,7 +50,7 @@ test("Camera clears the kitchen door, stair treads, bedroom furniture and balcon
         // Test the axis-aligned structure. Sloping handrails have oversized world bounds.
         if (!m.elements[6]) solids.push(cube.clone().applyMatrix4(m));
       }
-    } else solids.push(cube.clone().applyMatrix4(item.matrixWorld));
+    } else solids.push(new T.Box3().setFromObject(item));
   });
   for (let i = 285; i <= rooms.at(-1)!.at * 100; i++) {
     const [x, y, z] = sample(i / 100, start);
