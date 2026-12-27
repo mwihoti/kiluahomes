@@ -21,3 +21,5 @@ export const plotTypes = {
     rear: -19.7,
   },
 } as const;
+export const plotFor = (prefix: string): PlotType =>
+  prefix === "L" ? "large" : "standard";
