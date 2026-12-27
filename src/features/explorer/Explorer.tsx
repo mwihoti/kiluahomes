@@ -70,9 +70,11 @@ export default function Explorer({
         ? "Request a visit"
         : panel === "Calculator"
           ? "Payment calculator"
-          : panel === "Walkthrough"
-            ? "360° walkthrough"
-            : panel;
+          : panel === "Prices"
+            ? "Prices and payment plan"
+            : panel === "Walkthrough"
+              ? "360° walkthrough"
+              : panel;
   return (
     <div id="overview">
       <Nav open={open} />
