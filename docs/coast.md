@@ -20,6 +20,6 @@ The source assets are available under [Poly Haven’s CC0 licence](https://polyh
 | grass.webp | [Grass Ground](https://polyhaven.com/a/grass_ground) | Charlotte Baglioni |
 | sand.webp | [Coast Sand 01](https://polyhaven.com/a/coast_sand_01) | Rob Tuytel |
 | palm.webp | [Palm Tree Bark](https://polyhaven.com/a/palm_tree_bark) | Dimitrios Savva and Rico Cilliers |
-| shrub.webp | [Shrub 01](https://polyhaven.com/a/shrub_01) | Rico Cilliers |
+| shrub.webp | Leaves from [Island Tree 02](https://polyhaven.com/a/island_tree_02) | See the asset page |
 | lime.webp | [White Plaster 02](https://polyhaven.com/a/white_plaster_02) | Rob Tuytel |
 | teak.webp | [Teak Veneer](https://polyhaven.com/a/teak_veneer) | Jenelle van Heerden |
