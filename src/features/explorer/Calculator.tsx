@@ -61,7 +61,13 @@ export default function Calculator(
           </small>
         </>
       ) : (
-        <p>Select an available plot to see its payment terms.</p>
+        <p>
+          Select an available plot to see its payment terms, or{" "}
+          <button className="link" onClick={() => props.open("Prices")}>
+            compare all prices
+          </button>
+          .
+        </p>
       )}
       <button className="pill" onClick={() => props.open("Visit")}>
         Request a visit
