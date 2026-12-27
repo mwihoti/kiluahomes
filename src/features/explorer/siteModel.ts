@@ -107,4 +107,14 @@ export function siteModel(
     group.add(mesh);
     scene.add(group);
   }
+  const base = 0.5,
+    parapet = 3.95,
+    roof = 7.35;
+  // Front: the living room projects beside a covered porch.
+  wall(0.4, 4, 0, 5.1, base, parapet, [[1.15, 3.6, 1.45, 3.25]]);
+  wall(-5.5, 4, 0, 3.1, base, parapet, [[0.65, 2.65, 1.45, 3.25]]);
+  wall(-2.4, 2.4, 0, 2.8, base, 3.4, [[0.4, 2.3, base, 3.05]]);
+  wall(-2.4, 4, Math.PI / 2, 1.6, base, 3.4);
+  wall(0.4, 2.4, -Math.PI / 2, 1.6, base, 3.4);
+  wall(-2.4, 4, 0, 2.8, 3.3, parapet);
 }
