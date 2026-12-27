@@ -3,7 +3,7 @@ import type { Finish } from "./surfaces";
 import { boughs, card, cluster, leafMaterial } from "./foliage";
 
 // Dense mango and neem-like crowns, as seen behind the villa in photos 6 and 16.
-function crown(random: () => number, cards = 34) {
+export function crown(random: () => number, cards = 34) {
   const leaves = cluster(card());
   const wood = cluster(
     new T.CylinderGeometry(0.55, 1, 1, 7, 1, true).translate(0, 0.5, 0),
