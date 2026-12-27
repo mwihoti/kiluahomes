@@ -1,7 +1,9 @@
+import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { architecture } from "./architecture";
 import { entrance } from "./entrance";
+import { villaFinishes } from "./finishes";
 import { surfaces } from "./surfaces";
 import { grounds } from "./grounds";
 import { frontTargetHeight, presets, type View } from "./angles";
@@ -21,7 +23,7 @@ export function createVillaViewer(
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
-  const sun = new T.DirectionalLight("#ffedcd", 2.55);
+  const sun = new T.DirectionalLight("#fff2dd", 2.44);
   sun.position.set(-15, 22, 12);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, {
@@ -33,7 +35,7 @@ export function createVillaViewer(
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.00018;
   sun.shadow.normalBias = 0.024;
-  scene.add(new T.HemisphereLight("#e1efff", "#eddab9", 1.68), sun);
+  scene.add(new T.HemisphereLight("#e1efff", "#f7efe4", 1.86), sun);
   // Batch texture arrivals into one shadow pass. Show untextured geometry
   // after a short wait if any of the requests are slow.
   let ready = false;
@@ -48,7 +50,9 @@ export function createVillaViewer(
     reveal();
   });
   const finish = surfaces(manager);
-  const box = architecture(scene, finish);
+  const box = architecture(scene);
+  const finishes = villaFinishes(finish);
+  finishes.apply(scene);
   const setGate = entrance(scene, box, finish);
   const clearSight = grounds(scene, box, manager, finish);
   let gate = 0,
@@ -86,6 +90,7 @@ export function createVillaViewer(
       renderer.shadowMap.needsUpdate = true;
     },
     reduced,
+    finishes.apply,
   );
   function render(time: number) {
     raf = 0;
@@ -298,13 +303,15 @@ export function createVillaViewer(
       document.removeEventListener("visibilitychange", schedule);
       canvas.removeEventListener("webglcontextlost", fail);
       scene.traverse((item) => {
-        if (item instanceof T.InstancedMesh) item.dispose();
+        if (item instanceof T.InstancedMesh || item instanceof Reflector)
+          item.dispose();
         if (item instanceof T.Mesh) {
           item.geometry.dispose();
           item.material.map?.dispose();
           item.material.dispose();
         }
       });
+      finishes.dispose();
       sun.shadow.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

@@ -1,3 +1,5 @@
+import { Reflector } from "three/examples/jsm/objects/Reflector.js";
+import { basin, mixer } from "./plumbing";
 import * as T from "three";
 import { doorway, suites, suiteDepth } from "./suites";
 import type { Box, Soft } from "./bedrooms";
@@ -22,7 +24,7 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
     roughness: 0.34,
   });
   const screen = new T.BoxGeometry(0.018, 2.03, 1.08);
-  const doors: Array<(camera: T.Vector3) => void> = [];
+  const updates: Array<(camera: T.Vector3) => void> = [];
   const timber = new T.MeshStandardMaterial({ color: "#aa7146" });
   const handle = new T.MeshStandardMaterial({ color: "#433223" });
   for (const { name, side, start, direction, accent } of suites) {
@@ -76,7 +78,7 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
       pull.position.set(face * 0.032, -0.12, -direction * 0.423);
       door.add(pull);
     }
-    doors.push((camera) => {
+    updates.push((camera) => {
       const distance = Math.hypot(
         camera.x - door.position.x,
         camera.y - y(1.57),
@@ -141,17 +143,35 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
       part("#e2c693", 1.846, 0.969, v, 0.02, 0.094, 0.083);
     rounded(porcelain, 1.65, 0.24, 1.57, 0.49, 0.39, 0.347);
     rounded(porcelain, 1.59, 0.389, 1.57, 0.59, 0.152, 0.398);
-    rounded("#879d9a", 1.55, 0.466, 1.57, 0.354, 0.013, 0.255);
+    const pan = fitting(
+      "pan",
+      1.55,
+      0.467,
+      1.57,
+      new T.CylinderGeometry(0.159, 0.159, 0.008, 40),
+      new T.MeshStandardMaterial({ color: "#82928d" }),
+    );
+    pan.scale.x = 1.39;
+    const rim = fitting(
+      "pan rim",
+      1.55,
+      0.474,
+      1.57,
+      new T.TorusGeometry(0.135, 0.025, 12, 40),
+      new T.MeshStandardMaterial({ color: "#d9dedb" }),
+    );
+    rim.rotation.x = Math.PI / 2;
+    rim.scale.x = 1.4;
     const seat = fitting(
       "toilet seat",
       1.55,
       0.483,
       1.57,
-      new T.TorusGeometry(0.161, 0.035, 8, 36),
+      new T.TorusGeometry(0.161, 0.035, 14, 48),
       new T.MeshStandardMaterial({ color: porcelain }),
     );
     seat.rotation.x = Math.PI / 2;
-    seat.scale.x = 1.42;
+    seat.scale.set(1.42, 1, 0.6);
     // Timber vanity and a backlit mirror.
     part(oak, 1.763, 0.55, 0.56, 0.505, 0.528, 0.951);
     for (let i = 0; i < 2; i++) {
@@ -159,14 +179,33 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
       part(brass, 1.47, 0.51 + i * 0.264, 0.56, 0.033, 0.018, 0.35);
     }
     part("#faf1de", 1.75, 0.835, 0.56, 0.576, 0.064, 1.016);
-    rounded(porcelain, 1.72, 0.927, 0.56, 0.392, 0.145, 0.649);
-    rounded("#b2bbb6", 1.719, 1.002, 0.56, 0.301, 0.012, 0.554);
-    part(brass, 1.96, 1.04, 0.56, 0.032, 0.36, 0.032);
-    part(brass, 1.877, 1.21, 0.56, 0.18, 0.03, 0.03);
-    part(brass, 1.79, 1.17, 0.56, 0.029, 0.1, 0.03);
+    basin(rooms, x(1.7), y(0.867), z(0.56));
+    mixer(rooms, x(1.965), y(0.868), z(0.56), (-side * Math.PI) / 2, true);
     part("#ffedce", 2.003, 1.76, 0.56, 0.048, 1.09, 0.91);
     part(brass, 1.969, 1.76, 0.56, 0.042, 1.032, 0.855);
     part("#a4bfc1", 1.938, 1.76, 0.56, 0.027, 0.982, 0.807);
+    // Only the occupied suite needs a reflection pass. The tinted backing
+    // remains visible through the doorway from the bedroom.
+    const mirror = new Reflector(new T.PlaneGeometry(0.807, 0.982), {
+      textureWidth: 512,
+      textureHeight: 384,
+      multisample: 0,
+      color: 0xb2bab9,
+      clipBias: 0.001,
+    });
+    mirror.getRenderTarget().texture.type = T.UnsignedByteType;
+    mirror.position.set(x(1.921), y(1.76), z(0.56));
+    mirror.rotation.y = (-side * Math.PI) / 2;
+    mirror.name = name + " vanity mirror";
+    mirror.visible = false;
+    rooms.add(mirror);
+    updates.push((camera) => {
+      mirror.visible =
+        camera.x * side > 5.14 &&
+        camera.y > 4.46 &&
+        camera.y < 7.76 &&
+        Math.abs(camera.z - z(suiteDepth / 2)) < suiteDepth / 2;
+    });
     part(brass, 0.997, 1.37, 0.079, 0.73, 0.034, 0.04);
     rounded(accent, 1.03, 1.057, 0.107, 0.51, 0.663, 0.048);
     part("#eee1cd", 1.03, 0.795, 0.14, 0.494, 0.026, 0.009);
@@ -178,11 +217,11 @@ export function ensuites(rooms: T.Group, box: Box, soft: Soft) {
       new T.CylinderGeometry(0.14, 0.14, 0.04, 24),
       trim,
     );
-    const light = new T.PointLight("#fff3dd", 4.7, 3.65);
+    const light = new T.PointLight("#fff4e2", 3.45, 3.65);
     light.position.set(x(0.88), y(2.55), z(1.37));
     rooms.add(light);
   }
   return (camera: T.Vector3) => {
-    for (const place of doors) place(camera);
+    for (const update of updates) update(camera);
   };
 }

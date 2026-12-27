@@ -1,3 +1,4 @@
+import { mixer } from "./plumbing";
 import * as T from "three";
 import type { architecture } from "./architecture";
 
@@ -27,13 +28,21 @@ export function laundry(scene: T.Scene, box: ReturnType<typeof architecture>) {
   block(white, -0.28, 2.04, -9.27, 0.18, 3, 1.74);
   block(white, 2.57, 0.99, -10.05, 5.86, 0.9, 0.19);
   block(white, 2.57, 3.44, -10.05, 5.86, 0.21, 0.19);
+  // The top and bottom of each pier join solid masonry.
+  const openEnds = new T.BoxGeometry();
+  openEnds.setIndex(
+    Array.from(openEnds.index!.array).filter(
+      (i) => openEnds.attributes.normal.getY(i) === 0,
+    ),
+  );
   for (const [x, w] of [
     [0.05, 0.84],
     [1.97, 0.27],
     [3.55, 0.25],
     [5.15, 0.55],
   ]) {
-    block(white, x, 2.39, -10.05, w, 1.91, 0.19);
+    const pier = block(white, x, 2.39, -10.05, w, 1.91, 0.19);
+    pier.geometry = openEnds;
   }
   for (const z of [-9.94, -8.41])
     block(
@@ -51,10 +60,10 @@ export function laundry(scene: T.Scene, box: ReturnType<typeof architecture>) {
   block("#f1ebe2", 0.15, 1.436, -9.17, 0.66, 0.074, 1.47);
   block(metal, 0.14, 1.478, -8.824, 0.44, 0.013, 0.55);
   block("#98a7a9", 0.14, 1.485, -8.824, 0.394, 0.012, 0.49);
-  block(metal, -0.12, 1.69, -8.824, 0.039, 0.43, 0.039);
-  block(metal, -0.005, 1.9, -8.824, 0.254, 0.039, 0.039);
-  block(metal, 0.11, 1.85, -8.824, 0.039, 0.13, 0.039);
-  block(white, 0.124, 0.972, -9.545, 0.606, 0.84, 0.668);
+  mixer(passage, -0.122, 1.475, -8.824, Math.PI / 2);
+  block("#b17b52", 0.438, 0.978, -8.805, 0.02, 0.755, 0.7);
+  block(metal, 0.456, 1.221, -8.805, 0.035, 0.024, 0.228);
+  block("#f7f8f9", 0.124, 0.972, -9.545, 0.606, 0.84, 0.668);
   block("#314346", 0.434, 1.29, -9.639, 0.02, 0.099, 0.35);
   block("#a4ded8", 0.447, 1.29, -9.641, 0.01, 0.045, 0.12);
   for (const [x, y, z, r, color] of [

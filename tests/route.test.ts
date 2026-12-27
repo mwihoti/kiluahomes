@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as T from "three";
 import { architecture } from "../src/features/explorer/architecture";
+import { villaFinishes } from "../src/features/explorer/finishes";
 import { interior } from "../src/features/explorer/interior";
 import { rooms, sample, type Pose } from "../src/features/explorer/route";
 const start: Pose = [0, 5.3, 22.2, 0, -7, 43];
@@ -222,13 +223,23 @@ test("Each en suite has a private sliding door, toilet and screened shower", () 
     const toilet = scene.getObjectByName(name + " toilet seat")!;
     const shower = scene.getObjectByName(name + " shower screen")!;
     visit(name + " bedroom");
+    const mirror = scene.getObjectByName(name + " vanity mirror")!;
+    assert.equal(mirror.visible, false);
     const closed = door.position.z;
     const point = visit(name + " en suite");
     assert.ok(Math.abs(door.position.z - closed) > 1);
+    assert.equal(mirror.visible, true);
+    assert.deepEqual(
+      villa.children
+        .filter((obj) => obj.name.endsWith("vanity mirror") && obj.visible)
+        .map((obj) => obj.name),
+      [mirror.name],
+    );
     assert.ok(point.distanceTo(toilet.position) < 2);
     assert.ok(point.distanceTo(shower.position) < 2);
     visit(name + " wardrobe");
     assert.equal(door.position.z, closed);
+    assert.equal(mirror.visible, false);
   }
 });
 
@@ -253,4 +264,33 @@ test("The covered laundry has three open garden bays above a continuous low wall
     assert.equal(blocked(x, 2), false);
   }
   for (const x of [1.97, 3.55]) assert.equal(blocked(x, 2), true);
+});
+
+test("The wall and furniture finishes reuse the villa maps and keep fabrics separate", () => {
+  const scene = new T.Scene();
+  architecture(scene);
+  const materials = new Map<T.Material, string>();
+  const finishes = villaFinishes((material, map) => {
+    assert.ok(!materials.has(material));
+    materials.set(material, map);
+  });
+  try {
+    finishes.apply(scene);
+    const villa = interior(scene);
+    finishes.apply(villa);
+    const batches = new Map(
+      villa.children
+        .filter((item) => item instanceof T.InstancedMesh)
+        .map((m) => [m.material.name, m.material]),
+    );
+    assert.equal(materials.get(batches.get("oak")), "teak");
+    assert.equal(materials.get(batches.get("plaster")), "lime");
+    assert.equal(materials.get(batches.get("stone")), "lime");
+    assert.ok(batches.get("sisal").map instanceof T.DataTexture);
+    assert.ok(
+      batches.get("metal").roughness < batches.get("plaster").roughness,
+    );
+  } finally {
+    finishes.dispose();
+  }
 });

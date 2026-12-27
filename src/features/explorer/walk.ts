@@ -10,6 +10,7 @@ export function walkthrough(
   report: (state: WalkState | null) => void,
   refreshShadow: () => void,
   reduced: MediaQueryList,
+  finishRooms?: (rooms: T.Group) => void,
 ) {
   // Input is enabled while garden textures load, before the first render.
   scene.updateMatrixWorld();
@@ -92,7 +93,10 @@ export function walkthrough(
   }
   function enter() {
     if (active) return;
-    inside ??= interior(scene);
+    if (!inside) {
+      inside = interior(scene);
+      finishRooms?.(inside);
+    }
     inside.visible = true;
     const { x, y, z } = camera.position;
     const dir = camera.getWorldDirection(new T.Vector3());

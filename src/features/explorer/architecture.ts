@@ -1,8 +1,7 @@
 import { suites, suiteDepth, doorway } from "./suites";
 import { laundry } from "./laundry";
 import * as T from "three";
-import type { Finish } from "./surfaces";
-export function architecture(scene: T.Scene, finish?: Finish) {
+export function architecture(scene: T.Scene) {
   const cube = new T.BoxGeometry(),
     materials = new Map<string, T.MeshStandardMaterial>();
   function box(
@@ -15,18 +14,15 @@ export function architecture(scene: T.Scene, finish?: Finish) {
     d: number,
     parent: T.Object3D = scene,
   ) {
-    if (!materials.has(color)) {
+    const key = parent.name === "front door" ? "door-" + color : color;
+    if (!materials.has(key)) {
       const mat = new T.MeshStandardMaterial({
         color,
         roughness: color === "#29454b" ? 0.2 : 0.85,
       });
-      materials.set(color, mat);
-      if (color === white || color === trim)
-        finish?.(mat, "lime", 1.5, 1, 1.52);
-      if (color === "#834a2d" || color === "#955636")
-        finish?.(mat, "teak", 1, 0.15, 2.65);
+      materials.set(key, mat);
     }
-    const mesh = new T.Mesh(cube, materials.get(color));
+    const mesh = new T.Mesh(cube, materials.get(key));
     mesh.position.set(x, y, z);
     mesh.scale.set(w, h, d);
     mesh.castShadow = true;
@@ -52,29 +48,51 @@ export function architecture(scene: T.Scene, finish?: Finish) {
     group.position.set(x, 0, z);
     group.rotation.y = rotation;
     scene.add(group);
-    function fill(left: number, right: number, low: number, high: number) {
-      if (right > left && high > low)
-        box(
-          white,
-          (left + right) / 2,
-          (low + high) / 2,
-          0,
-          right - left,
-          high - low,
-          0.18,
-          group,
-        );
+    // A reveal runs only between sill and lintel. Hidden end faces continuing
+    // through the plaster would leave dark hairlines at grazing angles.
+    function fill(
+      left: number,
+      right: number,
+      low: number,
+      high: number,
+      before?: number[],
+      after?: number[],
+    ) {
+      if (right <= left || high <= low) return;
+      const panel = box(
+        white,
+        (left + right) / 2,
+        (low + high) / 2,
+        0,
+        right - left,
+        high - low,
+        0.18,
+        group,
+      );
+      const geometry = cube.clone();
+      const { position, normal } = geometry.attributes;
+      for (let i = 0; i < position.count; i++) {
+        const side = normal.getX(i);
+        if (!side) continue;
+        const opening = side < 0 ? before : after;
+        if (!opening) continue;
+        const y = opening[position.getY(i) < 0 ? 2 : 3] ?? low;
+        position.setY(i, (y - low) / (high - low) - 0.5);
+      }
+      panel.geometry = geometry;
     }
     let left = -width / 2;
-    for (const [cx, w, sill, lintel] of openings) {
+    const closed: number[] = [];
+    for (const [index, opening] of openings.entries()) {
+      const [cx, w, sill, lintel] = opening;
       const start = cx - w / 2,
         end = cx + w / 2;
-      fill(left, start, bottom, top);
-      fill(start, end, bottom, sill);
-      fill(start, end, lintel, top);
+      fill(left, start, bottom, top, openings[index - 1], opening);
+      fill(start, end, bottom, sill, closed, closed);
+      fill(start, end, lintel, top, closed, closed);
       left = end;
     }
-    fill(left, width / 2, bottom, top);
+    fill(left, width / 2, bottom, top, openings.at(-1));
   }
   wall(0, 2.51, 2.72, 0.55, 4, 0, [[0, 1.96, 0.55, 3.48]]);
   for (const side of [-1, 1]) {

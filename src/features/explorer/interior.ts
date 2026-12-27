@@ -1,4 +1,7 @@
+import { mixer } from "./plumbing";
 import * as T from "three";
+import { finishFor } from "./finishes";
+import { upholstery } from "./upholstery";
 import { bedrooms } from "./bedrooms";
 
 // Tile joints are drawn in world units, including where a slab is divided by a stair opening.
@@ -15,16 +18,19 @@ function tileMaterial(clay: boolean) {
       );
       const shade =
         (clay ? 10 : 3) * sample +
-        Math.sin(x * 7 + y * 391) * 2 +
-        Math.sin(x * 0.4 + y * 0.25) * 1.2;
+        Math.sin(x * 7 + y * 391) * (clay ? 5 : 2.1) +
+        Math.sin(x * 0.082 + Math.sin(y * 0.053) * 1.3) *
+          Math.cos(y * 0.097 + x * 0.023) *
+          (clay ? 7 : 2.3) +
+        (u === 1 || v === 1 ? 6 : 0);
       const grout = u < 1 || v < 1;
       const color = clay
         ? grout
           ? [130, 99, 83]
-          : [188, 119, 87]
+          : [172, 117, 92]
         : grout
-          ? [158, 155, 144]
-          : [231, 228, 217];
+          ? [135, 132, 124]
+          : [224, 220, 211];
       for (let c = 0; c < 3; c++) data[k + c] = color[c] + shade;
       data[k + 3] = 255;
     }
@@ -33,9 +39,10 @@ function tileMaterial(clay: boolean) {
   map.generateMipmaps = true;
   map.minFilter = T.LinearMipmapLinearFilter;
   map.magFilter = T.LinearFilter;
+  map.anisotropy = 4;
   map.colorSpace = T.SRGBColorSpace;
   map.needsUpdate = true;
-  return new T.MeshStandardMaterial({ map, roughness: clay ? 0.84 : 0.48 });
+  return new T.MeshStandardMaterial({ map, roughness: clay ? 0.77 : 0.36 });
 }
 export function interior(scene: T.Scene) {
   const rooms = new T.Group();
@@ -84,8 +91,7 @@ export function interior(scene: T.Scene) {
   floor(-0.49, 2.2, -3.96, -2.55, 2.505);
   floor(-5.61, 5.61, -4.36, 2.42, 8.18, true);
   floor(-5.61, -0.38, -8.52, -4.36, 8.18, true);
-  const matrices: T.Matrix4[] = [],
-    colors: T.Color[] = [];
+  const batches = new Map<string, { matrix: T.Matrix4; color: T.Color }[]>();
   function box(
     color: string,
     x: number,
@@ -100,8 +106,12 @@ export function interior(scene: T.Scene) {
   ) {
     const m = new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz));
     m.scale(new T.Vector3(w, h, d)).setPosition(x, y, z);
-    matrices.push(m);
-    colors.push(new T.Color(color));
+    const finish = finishFor(color);
+    if (!batches.has(finish)) batches.set(finish, []);
+    batches.get(finish)!.push({
+      matrix: m,
+      color: new T.Color(finish === "plaster" ? "#fbfbfb" : color),
+    });
   }
   // Stair flights rise from the centre of the living room to the covered passage.
   function flight(
@@ -227,8 +237,18 @@ export function interior(scene: T.Scene) {
       );
     const length = side ? 4.02 : 2.28;
     unit(dark, 0, 0.64, 0, length, 0.16, 0.58);
-    unit("#836042", 0, 1.04, 0, length, 0.72, 0.64);
-    unit("#eee5d4", 0, 1.456, 0, length + 0.04, 0.106, 0.77);
+    unit("#836042", 0, side ? 1.04 : 0.95, 0, length, side ? 0.72 : 0.54, 0.64);
+    if (side) unit("#eee5d4", 0, 1.456, 0, length + 0.04, 0.106, 0.77);
+    else {
+      // Separate counter strips leave a real opening into the stainless bowl.
+      for (const [u, v, w, d] of [
+        [-0.705, 0, 0.91, 0.77],
+        [0.855, 0, 0.61, 0.77],
+        [0.15, -0.28, 0.8, 0.21],
+        [0.15, 0.31, 0.8, 0.15],
+      ])
+        unit("#eee5d4", u, 1.456, v, w, 0.106, d);
+    }
     const count = side ? 7 : 4;
     for (let i = 0; i < count; i++) {
       const u = ((i + 0.5) / count - 0.5) * length;
@@ -244,10 +264,17 @@ export function interior(scene: T.Scene) {
       unit(iron, u, 1.31, side ? -0.35 : 0.35, 0.18, 0.026, 0.035);
     }
   }
-  box("#868d87", 3.69, 1.516, -7.84, 0.87, 0.02, 0.48);
-  box("#384541", 3.69, 1.53, -7.84, 0.78, 0.014, 0.385);
-  box(iron, 3.69, 1.685, -8.1, 0.055, 0.36, 0.055);
-  box(iron, 3.69, 1.85, -7.97, 0.055, 0.05, 0.28);
+  for (const side of [-1, 1]) {
+    box("#868d87", 3.69 + side * 0.396, 1.425, -7.84, 0.014, 0.184, 0.407);
+    box("#868d87", 3.69, 1.425, -7.84 + side * 0.2, 0.804, 0.184, 0.014);
+    box("#b8bfbe", 3.69 + side * 0.408, 1.514, -7.84, 0.034, 0.012, 0.443);
+    box("#b8bfbe", 3.69, 1.514, -7.84 + side * 0.211, 0.79, 0.012, 0.021);
+  }
+  box("#697575", 3.69, 1.332, -7.84, 0.8, 0.021, 0.41);
+  disc("#384541", 3.69, 1.344, -7.84, 0.052, 0.004);
+  mixer(rooms, 3.69, 1.51, -8.11);
+  for (let i = 0; i < 6; i++)
+    box("#c4bbab", 2.72 + 0.081 * i, 1.51, -7.84, 0.013, 0.003, 0.41);
   box(iron, 4.908, 1.523, -4.89, 0.52, 0.022, 0.84);
   for (const z of [-5.1, -4.68])
     for (const x of [4.79, 5.03]) disc("#6d7165", x, 1.538, z, 0.094, 0.008);
@@ -270,24 +297,30 @@ export function interior(scene: T.Scene) {
   box("#bdab88", -3.18, 0.568, -0.67, 3.67, 0.022, 3.88);
   for (const x of [-4.89, -1.47])
     box("#886643", x, 0.582, -0.67, 0.04, 0.008, 3.8);
-  box(wood, -4.54, 0.72, -0.6, 1.04, 0.26, 3.15);
-  box("#e6d6bc", -4.88, 1.07, -0.6, 0.29, 0.82, 3.13);
+  const cushion = upholstery(rooms);
+  for (const z of [-2.13, 0.93]) {
+    for (const x of [-4.9, -4.16]) box(dark, x, 0.644, z, 0.075, 0.138, 0.075);
+    cushion("#e6d6bc", -4.52, 1.003, z, 1.05, 0.615, 0.165);
+  }
+  box(wood, -4.54, 0.762, -0.6, 1.04, 0.139, 3.21);
+  cushion("#e6d6bc", -4.88, 1.07, -0.6, 0.29, 0.82, 3.13);
   for (let i = -1; i <= 1; i++) {
-    box("#f4e8d3", -4.434, 0.96, -0.6 + i * 0.99, 0.84, 0.25, 0.972);
-    box(
+    cushion("#f4e8d3", -4.434, 0.96, -0.6 + i * 0.966, 0.84, 0.25, 0.961);
+    cushion(
       "#f2e5d0",
       -4.705,
       1.315,
       -0.6 + i * 0.99,
-      0.244,
-      0.6,
-      0.973,
+      0.32,
+      0.64,
+      0.986,
       0,
       0,
       0.2,
+      true,
     );
     if (i)
-      box(
+      cushion(
         i === 1 ? "#597762" : "#bc724e",
         -4.4,
         1.304,
@@ -298,10 +331,22 @@ export function interior(scene: T.Scene) {
         0.16,
         0.09,
         0.25,
+        true,
       );
   }
   disc("#825338", -2.97, 0.765, -0.58, 0.34, 0.38);
-  disc("#b17b52", -2.97, 0.97, -0.58, 0.72, 0.075);
+  disc(dark, -2.97, 0.94, -0.58, 0.685, 0.039);
+  disc("#b17b52", -2.97, 0.977, -0.58, 0.72, 0.061);
+  disc("#b17b52", -2.97, 1.01, -0.58, 0.72, 0.009, 0.707);
+  disc("#996641", -3.25, 1.02, -0.41, 0.157, 0.013);
+  disc("#fffdf8", -3.25, 1.077, -0.41, 0.066, 0.107, 0.079);
+  disc("#493a2e", -3.25, 1.131, -0.41, 0.071, 0.002);
+  const handle = new T.Mesh(
+    new T.TorusGeometry(0.037, 0.008, 8, 20),
+    new T.MeshStandardMaterial({ color: "#fffdf8" }),
+  );
+  handle.position.set(-3.172, 1.082, -0.41);
+  rooms.add(handle);
   box("#e1d4b9", -2.72, 1.04, -0.73, 0.39, 0.063, 0.27, 0, 0.3);
   box("#526859", -2.7, 1.087, -0.72, 0.36, 0.04, 0.26, 0, 0.19);
   // A slatted timber screen beside the lounge.
@@ -327,6 +372,7 @@ export function interior(scene: T.Scene) {
     const shape = new T.CylinderGeometry(top, r, h, 28);
     const mesh = new T.Mesh(shape, new T.MeshStandardMaterial({ color: c }));
     mesh.position.set(x, y, z);
+    if (c === "#b17b52") mesh.material.name = "timber";
     mesh.castShadow = mesh.receiveShadow = true;
     rooms.add(mesh);
   }
@@ -340,6 +386,7 @@ export function interior(scene: T.Scene) {
       0.58 * size,
       0.32 * size,
     );
+    disc("#a76645", x, y + 0.55 * size, z, 0.329 * size, 0.052 * size);
     disc("#4e402e", x, y + 0.576 * size, z, 0.296 * size, 0.021 * size);
     for (let i = 0; i < 12; i++) {
       const angle = i * 2.4;
@@ -359,9 +406,21 @@ export function interior(scene: T.Scene) {
       rooms.add(mesh);
     }
   }
-  const blade = new T.SphereGeometry(1, 12, 6);
+  const blade = new T.PlaneGeometry(2, 2, 6, 12);
+  const vertices = blade.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    const u = vertices.getX(i),
+      v = vertices.getY(i);
+    vertices.setXYZ(
+      i,
+      u * (1 - v * v),
+      v,
+      1.8 * Math.abs(u) * (1 - v * v) + 2.3 * v * v,
+    );
+  }
+  blade.computeVertexNormals();
   const foliage = ["#335738", "#688741", "#507547"].map(
-    (color) => new T.MeshStandardMaterial({ color }),
+    (color) => new T.MeshStandardMaterial({ color, side: T.DoubleSide }),
   );
   pot(-4.59, 0.56, -3.24, 1.27);
   pot(-1.38, 0.56, -3.26, 1);
@@ -385,18 +444,22 @@ export function interior(scene: T.Scene) {
   for (let i = 0; i < 6; i++)
     box("#a76c45", 4.69 + i * 0.127, 8.68, -1.43, 0.115, 0.069, 4.04);
   for (let i = -1; i < 2; i++)
-    box("#efdebb", 4.98, 8.786, -1.43 + i * 1.27, 0.73, 0.149, 1.224);
-  const solids = new T.InstancedMesh(
-    new T.BoxGeometry(),
-    new T.MeshStandardMaterial(),
-    matrices.length,
-  );
-  matrices.forEach((matrix, i) => {
-    solids.setMatrixAt(i, matrix);
-    solids.setColorAt(i, colors[i]);
-  });
-  solids.castShadow = solids.receiveShadow = true;
-  rooms.add(solids);
+    cushion("#efdebb", 4.98, 8.786, -1.43 + i * 1.27, 0.73, 0.149, 1.224);
+  for (const [name, batch] of batches) {
+    const material = new T.MeshStandardMaterial();
+    material.name = name;
+    const solids = new T.InstancedMesh(
+      new T.BoxGeometry(),
+      material,
+      batch.length,
+    );
+    batch.forEach(({ matrix, color }, i) => {
+      solids.setMatrixAt(i, matrix);
+      solids.setColorAt(i, color);
+    });
+    solids.castShadow = solids.receiveShadow = true;
+    rooms.add(solids);
+  }
   for (const [x, y, z, power] of [
     [-2.6, 3.48, 0.24, 15],
     [3.7, 3.43, -5.38, 19],
@@ -407,7 +470,7 @@ export function interior(scene: T.Scene) {
     [3.66, 7.19, -2.06, 9],
     [2.8, 3.03, -9.13, 2.1],
   ]) {
-    const luminaire = new T.PointLight("#fff1da", power, 6);
+    const luminaire = new T.PointLight("#fffaf1", power * 0.76, 6);
     luminaire.position.set(x, y, z);
     rooms.add(luminaire);
   }
