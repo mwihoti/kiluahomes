@@ -54,20 +54,20 @@ export function entrance(
     }
     box(iron, -side * (span - 0.13), 1.02, 0.14, 0.045, 0.42, 0.06, leaf);
     box(stone, side * 3.52, 1.055, z, 0.54, 2.18, 0.6);
-    box("#e5decb", side * 3.52, 2.17, z, 0.6, 0.09, 0.69);
-    box("#796f60", side * 7.3, 0.63, z, 7.08, 1.32, 0.28);
-    for (let row = 0; row < 5; row++) {
-      for (let i = 0; i < 9; i++) {
-        const shift = (row % 2) * 0.38;
-        const x = 3.79 + i * 0.78 + shift;
+    box("#beb9ae", side * 3.52, 2.17, z, 0.6, 0.09, 0.69);
+    box("#c9c3b5", side * 7.3, 0.63, z, 7.08, 1.32, 0.28);
+    for (let row = 0; row < 6; row++) {
+      for (let i = 0; i < 17; i++) {
+        const shift = (row % 2) * 0.2;
+        const x = 3.79 + i * 0.41 + shift;
         const block = box(
-          masonry[(row * 3 + i * 7) % 4],
-          side * (x + 0.38),
-          row * 0.258 + 0.125,
+          masonry[(row * 5 + i * i * 3 + (i >> 1)) % 4],
+          side * (x + 0.2),
+          row * 0.213 + 0.1,
           z,
-          0.758,
-          0.235,
-          0.31,
+          0.376,
+          0.18,
+          0.3 + ((i * 7 + row) % 3) * 0.008,
         );
         if (!textured.has(block.material)) {
           finish?.(block.material, "lime", 1, 0.4, 1.4);
