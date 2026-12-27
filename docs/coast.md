@@ -8,6 +8,8 @@ The 3D viewer loads seven WebP files from `public/coast`. The sky and reflection
 
 Photos 6, 7, 9, 14 and 15 guide the shade trees, grey cement plinth, slatted gate, block wall and patchy grass over coral sand. The sky lights the outside walls. The rooms seen through the windows from outside are a simple illustration and do not match the furnished interior.
 
+While the camera moves, the viewer draws at up to full resolution and lowers it only if that makes movement smoother. Browsers without a graphics processor get smaller shadows and lighter planting.
+
 ## Villa finishes
 
 Photos 5, 10 and 12 guide the white plaster and pale diagonal floor tiling. Photo 8 shows the kitchen counter positions and photo 11 shows the terracotta terrace. The completed cabinetry, soft furnishings and bathroom fittings illustrate one possible finish.
