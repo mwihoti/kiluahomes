@@ -52,6 +52,11 @@ export default function Villas({
                       "Check availability"
                     )}
                   </span>
+                  {steps.length > 0 && (
+                    <span className="stock">
+                      {left} left · {sold} sold
+                    </span>
+                  )}
                   <span className="spec">
                     <span>
                       <BedDouble />3 beds
