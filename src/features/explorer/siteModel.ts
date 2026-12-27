@@ -431,4 +431,9 @@ export function siteModel(
   visitor.position.set(18.5, 0, 17.8);
   visitor.rotation.y = 0.12;
   scene.add(visitor);
+  for (const x of [-14, 12, 38])
+    rod([x, -0.1, 26.8], [x, 8.4, 26.8], 0.11, bark);
+  for (const y of [8.2, 7.8, 7.4])
+    for (const x of [-14, 12])
+      rod([x, y, 26.8], [x + 26, y, 26.8], 0.012, black);
 }
