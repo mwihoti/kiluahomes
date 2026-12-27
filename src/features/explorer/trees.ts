@@ -113,6 +113,7 @@ export function trees(
     tree.position.set(x, -sunk, z);
     tree.rotation.y = random() * 6.28;
     tree.scale.set(scale, scale * (0.9 + 0.25 * random()), scale);
+    tree.userData.reach = 3.6 * scale;
     const near = Math.hypot(x, z) < 34;
     const variants = near ? kinds : distant;
     const kind = variants[i % variants.length];
