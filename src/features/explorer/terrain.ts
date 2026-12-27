@@ -111,12 +111,14 @@ export function terrain(
         #endif
         dirt*=1.+.13*min(1.,tracks);
         vec3 land=mix(turf,dirt,sand);
+        #ifndef BUILDING
         // The canopy keeps the outer garden in shade.
         land*=1.-.5*smoothstep(19.,30.,length(field)+ragged*3.)*(1.-sand*.7);
         // Soft contact shade along the foot of the house and boundary wall.
         vec2 house=max(abs(field-vec2(0.,-2.1))-vec2(5.5,6.3),0.);
         land*=.6+.4*smoothstep(0.,1.3,length(house));
         land*=.72+.28*smoothstep(0.1,.7,abs(field.y-10.6)+step(abs(field.x),3.3));
+        #endif
         diffuseColor.rgb=land;
         diffuseColor.a=1.-smoothstep(68.,92.,length(field));
         `,
