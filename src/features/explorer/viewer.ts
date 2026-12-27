@@ -22,7 +22,7 @@ export function createVillaViewer(
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
-  const sun = new T.DirectionalLight("#ffedcd", 2.55);
+  const sun = new T.DirectionalLight("#fff2dd", 2.44);
   sun.position.set(-15, 22, 12);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, {
@@ -34,7 +34,7 @@ export function createVillaViewer(
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.00018;
   sun.shadow.normalBias = 0.024;
-  scene.add(new T.HemisphereLight("#e1efff", "#eddab9", 1.68), sun);
+  scene.add(new T.HemisphereLight("#e1efff", "#f7efe4", 1.86), sun);
   // Batch texture arrivals into one shadow pass. Show untextured geometry
   // after a short wait if any of the requests are slow.
   let ready = false;
