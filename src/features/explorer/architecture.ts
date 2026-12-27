@@ -156,10 +156,10 @@ export function architecture(scene: T.Scene, finish?: Finish) {
   box("#f7f6ef", 3.65, 1.496, -8.32, 2.45, 0.06, 0.39);
   wall(2.5, -4.11, 6, 4.46, 7.76, 0, [
     [-1.65, 2.31, 5.6, 7.17],
-    [0.99, 1.74, 5.26, 7.17],
+    [0.99, 1.74, 5.94, 7.17],
   ]);
   windowAt(0.85, 6.385, -4.21, 2.31, 1.57, Math.PI, 2);
-  windowAt(3.49, 6.215, -4.21, 1.74, 1.91, Math.PI, 2);
+  windowAt(3.49, 6.555, -4.21, 1.74, 1.23, Math.PI, 2);
   // An open sliding door connects the main bedroom to the terrace.
   wall(-0.59, -6.21, 4.38, 4.46, 7.76, -Math.PI / 2, [
     [1.02, 1.46, 4.46, 7.28],
