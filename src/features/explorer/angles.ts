@@ -1,4 +1,4 @@
-export const stops = [14, 15, 6, 7, 9, 4, 10, 5, 8, 13, 12, 11];
+export const stops = [14, 15, 6, 7, 9, 4, 10, 5, 8, 12, 13, 11];
 export const wrap = (n: number, length: number) =>
   ((n % length) + length) % length;
 export const frontTargetHeight = 2.77;
