@@ -22,4 +22,5 @@ export function laundry(scene: T.Scene, box: ReturnType<typeof architecture>) {
     base = "#827f76",
     metal = "#475454";
   block("#d3cdc0", 2.57, 0.27, -9.27, 5.92, 0.55, 1.79);
+  block(white, 2.57, 3.65, -9.27, 5.98, 0.23, 1.86);
 }
