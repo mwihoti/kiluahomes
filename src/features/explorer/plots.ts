@@ -1,3 +1,4 @@
+import type { View } from "./angles";
 
 // Both options use the same house. Only the plot around it changes.
 export type PlotType = "standard" | "large";
@@ -23,3 +24,12 @@ export const plotTypes = {
 } as const;
 export const plotFor = (prefix: string): PlotType =>
   prefix === "L" ? "large" : "standard";
+
+type Shot = { from: readonly number[]; to: readonly number[] };
+export const plotShots: Record<PlotType, Partial<Record<View, Shot>>> = {
+  standard: {},
+  large: {
+    Poolside: { from: [-11, 8.5, -29], to: [3, 2.4, -9] },
+    Garden: { from: [28, 11, 6], to: [4.5, 2.2, -3] },
+  },
+};
