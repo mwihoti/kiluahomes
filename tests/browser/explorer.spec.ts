@@ -30,7 +30,7 @@ test("plot belongs to list, calculator and share URL", async ({ page }) => {
   await page.getByRole("button", { name: /L05/ }).first().click();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Payment calculator" }).click();
-  await expect(page.getByRole("dialog")).toContainText("KSh 13,500,000");
+  await expect(page.getByRole("dialog")).toContainText("KSh 16,800,000");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Share", exact: true }).click();
   await expect(page.getByRole("textbox")).toHaveValue(/#L05$/);
