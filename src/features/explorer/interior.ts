@@ -25,10 +25,10 @@ function tileMaterial(clay: boolean) {
       const color = clay
         ? grout
           ? [130, 99, 83]
-          : [188, 119, 87]
+          : [172, 117, 92]
         : grout
-          ? [158, 155, 144]
-          : [231, 228, 217];
+          ? [135, 132, 124]
+          : [224, 220, 211];
       for (let c = 0; c < 3; c++) data[k + c] = color[c] + shade;
       data[k + 3] = 255;
     }
