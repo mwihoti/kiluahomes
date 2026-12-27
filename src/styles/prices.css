@@ -76,3 +76,7 @@
 .codes .sold {
   text-decoration: line-through;
 }
+.codes [aria-pressed="true"] {
+  color: white;
+  background: var(--ink);
+}
