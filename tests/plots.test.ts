@@ -29,3 +29,13 @@ test("each villa option has its own parking", () => {
   assert.equal(cars(build("large")).length, 4);
 });
 
+test("parked cars leave the walk to the front door clear", () => {
+  for (const type of ["standard", "large"] as const)
+    for (const car of cars(build(type))) {
+      const bounds = new T.Box3().setFromObject(car);
+      assert.ok(bounds.min.x > 0.7 || bounds.max.x < -0.7);
+      assert.ok(bounds.max.z < 10.4, "clear of the gate");
+      assert.ok(bounds.min.z > 4.2, "clear of the house");
+    }
+});
+
