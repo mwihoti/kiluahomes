@@ -89,6 +89,7 @@ export function createVillaViewer(
       renderer.shadowMap.needsUpdate = true;
     },
     reduced,
+    finishes.apply,
   );
   function render(time: number) {
     raf = 0;
