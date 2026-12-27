@@ -57,4 +57,18 @@ export function laundry(scene: T.Scene, box: ReturnType<typeof architecture>) {
   block(white, 0.124, 0.972, -9.545, 0.606, 0.84, 0.668);
   block("#314346", 0.434, 1.29, -9.639, 0.02, 0.099, 0.35);
   block("#a4ded8", 0.447, 1.29, -9.641, 0.01, 0.045, 0.12);
+  for (const [x, y, z, r, color] of [
+    [0.44, 1.29, -9.36, 0.056, "#899698"],
+    [0.444, 0.923, -9.545, 0.249, "#acb6b6"],
+    [0.46, 0.923, -9.545, 0.218, "#2c3538"],
+    [0.476, 0.923, -9.545, 0.177, "#536d73"],
+  ] as const) {
+    const part = new T.Mesh(
+      new T.CylinderGeometry(r, r, 0.028, 32),
+      new T.MeshStandardMaterial({ color, roughness: 0.22 }),
+    );
+    part.rotation.z = Math.PI / 2;
+    part.position.set(x, y, z);
+    passage.add(part);
+  }
 }
