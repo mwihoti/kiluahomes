@@ -31,6 +31,12 @@ export function leafMaterial(glow = 0.4, cards = true) {
             diffuseColor.rgb, .76);`,
         )
         .replace(
+          "#include <normal_fragment_begin>",
+          cards
+            ? "vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;"
+            : "#include <normal_fragment_begin>",
+        )
+        .replace(
           "#include <lights_fragment_end>",
           `#include <lights_fragment_end>
           // Leaves see the sky even where the walls need little ambient light.
