@@ -2,6 +2,7 @@ import { ArrowUpRight, Menu, Share2, X } from "lucide-react";
 import { useState } from "react";
 export type Panel =
   | "Walkthrough"
+  | "3D view"
   | "Estate plan"
   | "Gallery"
   | "Calculator"
