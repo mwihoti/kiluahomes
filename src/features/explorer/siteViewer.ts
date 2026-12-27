@@ -259,5 +259,22 @@ export function createSiteViewer(
   return {
     orbit,
     look,
+    play(value: boolean) {
+      if (value && orbiting) orbit(false);
+      if (value) heading = pitch = zoom = 0;
+      if (value && time >= videoLength - 1) time = 0;
+      playing = value;
+      last = 0;
+      update();
+      schedule();
+      return time;
+    },
+    seek(value: number) {
+      if (orbiting) orbit(false);
+      time = T.MathUtils.clamp(value, 0, videoLength);
+      heading = pitch = zoom = 0;
+      update();
+      schedule();
+    },
   };
 }
