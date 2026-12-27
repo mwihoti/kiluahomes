@@ -193,6 +193,8 @@ function skyDome(radius: number, map: T.Texture | null = null) {
 export function skyLight(renderer: T.WebGLRenderer, texture: T.Texture) {
   const studio = new T.Scene(),
     dome = skyDome(10, texture);
+  // Offset the camera's blue cast in the open shade.
+  dome.material.color.set("#fff0dd");
   studio.add(dome);
   // Sunlit sand and pale paving bounce warmer light than the source field.
   const floor = new T.Mesh(
