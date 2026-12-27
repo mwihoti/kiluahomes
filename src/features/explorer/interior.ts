@@ -37,9 +37,10 @@ function tileMaterial(clay: boolean) {
   map.generateMipmaps = true;
   map.minFilter = T.LinearMipmapLinearFilter;
   map.magFilter = T.LinearFilter;
+  map.anisotropy = 4;
   map.colorSpace = T.SRGBColorSpace;
   map.needsUpdate = true;
-  return new T.MeshStandardMaterial({ map, roughness: clay ? 0.84 : 0.48 });
+  return new T.MeshStandardMaterial({ map, roughness: clay ? 0.77 : 0.36 });
 }
 export function interior(scene: T.Scene) {
   const rooms = new T.Group();
