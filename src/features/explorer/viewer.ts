@@ -93,6 +93,11 @@ export function createVillaViewer(
     modest ? 0.45 : 1,
   );
   batch(scene);
+  if (modest)
+    for (const tree of scene.children.filter((o) => o.name === "Shade tree")) {
+      if (Math.hypot(tree.position.x, tree.position.z) > 42) scene.remove(tree);
+      for (const part of tree.children) part.castShadow = false;
+    }
   let gate = 0,
     destination = 0,
     gateTime = 0;
