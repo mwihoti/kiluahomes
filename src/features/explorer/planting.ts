@@ -2,6 +2,7 @@ import * as T from "three";
 import type { Finish } from "./surfaces";
 import { boughs, card, cluster, leafMaterial, sprigs } from "./foliage";
 import { bare } from "./terrain";
+import { plotTypes } from "./plots";
 
 // An arching blade with a folded midrib and shaded root.
 function blade(steps: number) {
@@ -56,6 +57,7 @@ export function planting(
   finish: Finish,
   random: () => number,
   density = 1,
+  plot: { extra: number; pool: boolean; rear: number } = plotTypes.standard,
 ) {
   const leaves = cluster(card()),
     spikes = cluster(blade(3)),
