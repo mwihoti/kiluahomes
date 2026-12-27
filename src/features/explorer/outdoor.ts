@@ -53,4 +53,8 @@ export function outdoor(
       );
   park("#7c2a22", 9.1, 7.2, Math.PI / 2);
   park("#c6cbcd", 11.9, 7.2, Math.PI / 2);
+  // A shaded dining and lounge deck beside the pool.
+  const [cx, cz, w, d] = [10.4, -14.6, 5.6, 6.4];
+  const deck = box("#9d8a76", cx, 0.04, cz, w, 0.14, d);
+  finish(deck.material, "teak", 3, 3, 1.7);
 }
