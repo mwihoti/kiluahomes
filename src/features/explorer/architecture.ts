@@ -152,7 +152,8 @@ export function architecture(scene: T.Scene, finish?: Finish) {
         Math.PI,
         w > 1 ? 2 : 1,
       );
-  windowAt(3.65, 2.455, -8.415, 2.4, 1.87, Math.PI, 2);
+  // The kitchen pass-through has deep white reveals on the laundry side.
+  box("#f7f6ef", 3.65, 1.496, -8.32, 2.45, 0.06, 0.39);
   wall(2.5, -4.11, 6, 4.46, 7.76, 0, [
     [-1.65, 2.31, 5.6, 7.17],
     [0.99, 1.74, 5.26, 7.17],
