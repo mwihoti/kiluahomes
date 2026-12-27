@@ -5,10 +5,12 @@ import {
   TreePalm,
   Calculator,
   Map as MapIcon,
+  Box,
 } from "lucide-react";
 import { villa, type Plot } from "@/lib/types";
 import { asset } from "@/lib/client";
-import type { Open } from "./Nav";
+import type { Open, Panel } from "./Nav";
+import { plotFor, plotTypes } from "./plots";
 export default function Villas({
   plots,
   open,
@@ -17,7 +19,7 @@ export default function Villas({
 }: {
   plots: Plot[];
   open: Open;
-  choose: (prefix: string) => void;
+  choose: (prefix: string, panel?: Panel) => void;
   demo: boolean;
 }) {
   return (
@@ -38,40 +40,42 @@ export default function Villas({
             )
             .map((p) => p.price!);
           return (
-            <button
-              className="villaCard"
-              key={type}
-              onClick={() => choose(type)}
-            >
-              <img src={asset(i ? -1 : 1)} alt="" loading="lazy" />
-              <span className="cardBody">
-                <span className="cardTitle">{villa(type)}</span>
-                <span className="price">
-                  {prices.length ? (
-                    <>
-                      <small>From</small> KSh {Math.min(...prices) / 1000000}M
-                    </>
-                  ) : (
-                    "Check availability"
-                  )}
-                </span>
-                <span className="spec">
-                  <span>
-                    <BedDouble />3 beds
+            <div className="villaOption" key={type}>
+              <button className="villaCard" onClick={() => choose(type)}>
+                <img src={asset(i ? -1 : 1)} alt="" loading="lazy" />
+                <span className="cardBody">
+                  <span className="cardTitle">{villa(type)}</span>
+                  <span className="price">
+                    {prices.length ? (
+                      <>
+                        <small>From</small> KSh {Math.min(...prices) / 1000000}M
+                      </>
+                    ) : (
+                      "Check availability"
+                    )}
                   </span>
-                  <span>
-                    <Bath />3 baths
-                  </span>
-                  <span>
-                    <TreePalm />
-                    {i ? "Larger plot" : "Garden"}
+                  <span className="spec">
+                    <span>
+                      <BedDouble />3 beds
+                    </span>
+                    <span>
+                      <Bath />3 baths
+                    </span>
+                    <span>
+                      <TreePalm />
+                      {i ? "Larger plot" : "Garden"}
+                    </span>
                   </span>
                 </span>
-              </span>
-              <span className="circle">
-                <ArrowUpRight size={19} />
-              </span>
-            </button>
+                <span className="circle">
+                  <ArrowUpRight size={19} />
+                </span>
+              </button>
+              <button className="link" onClick={() => choose(type, "3D view")}>
+                <Box size={18} />
+                {plotTypes[plotFor(type)].option} in 3D
+              </button>
+            </div>
           );
         })}
       </div>

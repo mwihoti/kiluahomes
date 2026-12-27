@@ -92,10 +92,10 @@ export default function Explorer({
         <Hero open={open} />
         <Villas
           {...props}
-          choose={(p) => {
+          choose={(p, panel = "Villa") => {
             if (!plot || !code.startsWith(p)) pick("");
             type(p);
-            open("Villa");
+            open(panel);
           }}
         />
         {plot && (

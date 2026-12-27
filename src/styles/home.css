@@ -224,7 +224,7 @@ h1 {
   object-fit: cover;
   object-position: 58% center;
 }
-.villaCard:nth-child(2) > img {
+.villaOption:nth-child(2) .villaCard > img {
   object-position: 86% center;
 }
 .cardBody {

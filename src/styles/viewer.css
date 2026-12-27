@@ -213,6 +213,14 @@
     padding-inline: 10px;
   }
 }
+.villaOption {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.villaOption .villaCard {
+  width: 100%;
+}
 .plot-types {
   flex-wrap: wrap;
 }
