@@ -57,7 +57,7 @@ export default function Calculator(
           </div>
           <small>
             {props.demo ? "Example terms for preview. " : ""}Excludes upgrades,
-            financing costs and fees.
+            financing, legal and survey costs.
           </small>
         </>
       ) : (
