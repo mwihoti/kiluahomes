@@ -157,6 +157,7 @@ export function horizon(
           if (pane instanceof T.Mesh && pane.name === "pane") {
             pane.material.dispose();
             pane.material = panes[Math.sign(pane.position.x) + 1];
+            pane.castShadow = false;
           }
         }
       }
