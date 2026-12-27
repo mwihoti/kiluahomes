@@ -36,3 +36,10 @@ export function ladder(plots: Plot[], prefix: string): Tier[] {
     });
 }
 
+export function stock(tiers: Tier[]) {
+  return {
+    left: tiers.reduce((sum, tier) => sum + tier.left, 0),
+    sold: tiers.reduce((sum, tier) => sum + tier.sold, 0),
+  };
+}
+
