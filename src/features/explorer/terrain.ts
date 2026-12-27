@@ -75,6 +75,7 @@ export function terrain(scene: T.Scene, manager?: T.LoadingManager) {
         float grain=dot(dirt,vec3(.333));
         float sand=bare(field,ragged);
         turf*=vec3(1.75,2.75,1.35)*(1.+.16*ragged);
+        dirt=mix(dirt,vec3(grain),.12)*vec3(2.45,2.2,1.95);
         vec3 land=mix(turf,dirt,sand);
         diffuseColor.rgb=land;
         `,
