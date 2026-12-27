@@ -1,8 +1,14 @@
-# The garden in the 3D walkthrough
+# Villa finishes and garden in the 3D walkthrough
 
 The site photographs informed the coconut palms, grassy ground, sandy approach and gate. The planting, pool, sky and distant scenery are illustrative. Select **Site photos** at the gate or **Site photo** in a room to compare the model with construction photographs when local media is installed.
 
 The 3D viewer loads seven WebP files from `public/coast`. The sky and reflections share one panoramic image. The palms, grasses, shrubs and flowers use seeded geometry so that their positions stay consistent when returning to the villa. The garden can still render with base colours when textures are unavailable.
+
+## Villa finishes
+
+Photos 5, 10 and 12 guide the white plaster and pale diagonal floor tiling. Photo 8 shows the kitchen counter positions and photo 11 shows the terracotta terrace. The completed cabinetry, soft furnishings and bathroom fittings illustrate one possible finish.
+
+The villa reuses the plaster and teak maps at a consistent scale. The viewer generates the floor tiles and fabric weave locally. As you enter the villa, it adds the furniture to a 3D grid of the walls and floors. The renderer samples this grid to shade corners and contact points. Only the mirror in the current en suite renders a live reflection.
 
 ## Asset credits
 
