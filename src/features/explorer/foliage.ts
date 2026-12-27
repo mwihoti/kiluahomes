@@ -52,3 +52,49 @@ export function leafMaterial(glow = 0.4, cards = true) {
   };
   return material;
 }
+
+// Merge static plant parts once. Thousands of tiny instances are expensive
+// on mobile drivers and software WebGL, including in the shadow pass.
+export function cluster(part: T.BufferGeometry) {
+  const { position, uv, color, normal } = part.attributes;
+  const points: number[] = [],
+    normals: number[] = [],
+    colours: number[] = [],
+    coords: number[] = [],
+    indices: number[] = [];
+  const v = new T.Vector3(),
+    n = new T.Vector3();
+  const turn = new T.Matrix3();
+  return {
+    add(
+      matrix: T.Matrix4,
+      tint: T.Color,
+      centre?: T.Vector3,
+      cell: readonly [number, number] = [0, 0],
+    ) {
+      const first = points.length / 3;
+      turn.getNormalMatrix(matrix);
+      for (let i = 0; i < position.count; i++) {
+        v.fromBufferAttribute(position, i).applyMatrix4(matrix);
+        points.push(v.x, v.y, v.z);
+        n.fromBufferAttribute(normal, i).applyMatrix3(turn).normalize();
+        n.normalize();
+        normals.push(n.x, n.y, n.z);
+        const shade = color ? color.getX(i) : 1;
+        colours.push(tint.r * shade, tint.g * shade, tint.b * shade);
+        if (uv) coords.push(cell[0] + uv.getX(i) / 2, cell[1] + uv.getY(i) / 2);
+      }
+      if (part.index) for (const i of part.index.array) indices.push(first + i);
+    },
+    geometry() {
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.Float32BufferAttribute(points, 3));
+      geo.setAttribute("normal", new T.Float32BufferAttribute(normals, 3));
+      geo.setAttribute("color", new T.Float32BufferAttribute(colours, 3));
+      if (coords.length)
+        geo.setAttribute("uv", new T.Float32BufferAttribute(coords, 2));
+      if (indices.length) geo.setIndex(indices);
+      return geo;
+    },
+  };
+}
