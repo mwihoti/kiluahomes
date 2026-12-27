@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { asset, hasMedia } from "@/lib/client";
-import SelectionField, { availability, type Selection } from "./Selection";
+import SelectionField, {
+  availability,
+  offer,
+  type Selection,
+} from "./Selection";
 import type { Open } from "./Nav";
 export default function Plan(props: Selection & { open: Open }) {
   const [mode, set] = useState(hasMedia ? "Plan" : "List");
@@ -23,7 +27,7 @@ export default function Plan(props: Selection & { open: Open }) {
               onClick={() => props.pick(p.code)}
             >
               <b>{p.code}</b>
-              {availability(p)}
+              {offer(p)}
             </button>
           ))}
         </div>
