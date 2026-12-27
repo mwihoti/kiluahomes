@@ -1,3 +1,4 @@
+import { mixer } from "./plumbing";
 import * as T from "three";
 import { finishFor } from "./finishes";
 import { bedrooms } from "./bedrooms";
@@ -235,8 +236,18 @@ export function interior(scene: T.Scene) {
       );
     const length = side ? 4.02 : 2.28;
     unit(dark, 0, 0.64, 0, length, 0.16, 0.58);
-    unit("#836042", 0, 1.04, 0, length, 0.72, 0.64);
-    unit("#eee5d4", 0, 1.456, 0, length + 0.04, 0.106, 0.77);
+    unit("#836042", 0, side ? 1.04 : 0.95, 0, length, side ? 0.72 : 0.54, 0.64);
+    if (side) unit("#eee5d4", 0, 1.456, 0, length + 0.04, 0.106, 0.77);
+    else {
+      // Separate counter strips leave a real opening into the stainless bowl.
+      for (const [u, v, w, d] of [
+        [-0.705, 0, 0.91, 0.77],
+        [0.855, 0, 0.61, 0.77],
+        [0.15, -0.28, 0.8, 0.21],
+        [0.15, 0.31, 0.8, 0.15],
+      ])
+        unit("#eee5d4", u, 1.456, v, w, 0.106, d);
+    }
     const count = side ? 7 : 4;
     for (let i = 0; i < count; i++) {
       const u = ((i + 0.5) / count - 0.5) * length;
@@ -252,10 +263,17 @@ export function interior(scene: T.Scene) {
       unit(iron, u, 1.31, side ? -0.35 : 0.35, 0.18, 0.026, 0.035);
     }
   }
-  box("#868d87", 3.69, 1.516, -7.84, 0.87, 0.02, 0.48);
-  box("#384541", 3.69, 1.53, -7.84, 0.78, 0.014, 0.385);
-  box(iron, 3.69, 1.685, -8.1, 0.055, 0.36, 0.055);
-  box(iron, 3.69, 1.85, -7.97, 0.055, 0.05, 0.28);
+  for (const side of [-1, 1]) {
+    box("#868d87", 3.69 + side * 0.396, 1.425, -7.84, 0.014, 0.184, 0.407);
+    box("#868d87", 3.69, 1.425, -7.84 + side * 0.2, 0.804, 0.184, 0.014);
+    box("#b8bfbe", 3.69 + side * 0.408, 1.514, -7.84, 0.034, 0.012, 0.443);
+    box("#b8bfbe", 3.69, 1.514, -7.84 + side * 0.211, 0.79, 0.012, 0.021);
+  }
+  box("#697575", 3.69, 1.332, -7.84, 0.8, 0.021, 0.41);
+  disc("#384541", 3.69, 1.344, -7.84, 0.052, 0.004);
+  mixer(rooms, 3.69, 1.51, -8.11);
+  for (let i = 0; i < 6; i++)
+    box("#c4bbab", 2.72 + 0.081 * i, 1.51, -7.84, 0.013, 0.003, 0.41);
   box(iron, 4.908, 1.523, -4.89, 0.52, 0.022, 0.84);
   for (const z of [-5.1, -4.68])
     for (const x of [4.79, 5.03]) disc("#6d7165", x, 1.538, z, 0.094, 0.008);
