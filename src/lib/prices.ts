@@ -1,3 +1,4 @@
+import { payments } from "./terms";
 import type { Plot } from "./types";
 
 // Prices step up as plots sell. Each tier is the plots sharing one price.
@@ -46,3 +47,12 @@ export function stock(tiers: Tier[]) {
 // The prices a buyer can still reserve, lowest first.
 export const available = (tiers: Tier[]) => tiers.filter((tier) => tier.left);
 
+export function plan(tier: Tier) {
+  const plot = tier.plots.find((p) => p.status === "available");
+  if (!plot?.minimum || !plot.months) return null;
+  return {
+    percent: plot.minimum,
+    months: plot.months,
+    ...payments(tier.price, plot.minimum, plot.months),
+  };
+}
